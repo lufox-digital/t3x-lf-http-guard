@@ -65,16 +65,43 @@ final class GuardConfigNetworkListTest extends TestCase
         }
     }
 
-    /** Every PHP request reads the policy. To compare each network with every other one, this list would take many seconds. */
+    /** The revision depends on the order as well: family, length, then the text of the network and not its bits. */
+    public function testNetworksOfTheSameLengthAreOrderedByTheirText(): void
+    {
+        $config = GuardConfig::fromArray(['deniedCidrs' => ['9.0.0.0/8', '100.0.0.0/8', '10.0.0.0/8', 'fd00:9::/32', 'fd00:10::/32']]);
+        self::assertSame(['10.0.0.0/8', '100.0.0.0/8', '9.0.0.0/8', 'fd00:10::/32', 'fd00:9::/32'], $config->data['deniedCidrs']);
+    }
+
+    /** Every PHP request reads the policy. To compare each network with every other one, a list of ten times the length would take a hundred times as long. */
     public function testALongListIsReadInTimeInProportionToItsLength(): void
     {
         $networks = [];
         for ($index = 0; $index < 10000; ++$index) {
             $networks[] = '11.' . intdiv($index, 256) . '.' . $index % 256 . '.0/24';
         }
-        $started = hrtime(true);
-        $config  = GuardConfig::fromArray(['deniedCidrs' => [...$networks, '11.0.0.1/32', '11.39.15.128/25']]);
-        self::assertLessThan(3, (hrtime(true) - $started) / 1e9);
+        $short = min(array_map(static fn (int $offset): float => self::processorTimeToRead(array_slice($networks, $offset, 1000)), [0, 1000, 2000]));
+        self::assertLessThan(30 * $short, self::processorTimeToRead($networks));
+        $config = GuardConfig::fromArray(['deniedCidrs' => [...$networks, '11.0.0.1/32', '11.39.15.128/25']]);
         self::assertEqualsCanonicalizing($networks, $config->data['deniedCidrs']);
+    }
+
+    /**
+     * Seconds of the processor, which do not depend on other programs of the machine.
+     *
+     * @param list<string> $networks
+     */
+    private static function processorTimeToRead(array $networks): float
+    {
+        $before = getrusage();
+        GuardConfig::fromArray(['deniedCidrs' => $networks]);
+        $after = getrusage();
+        self::assertIsArray($before);
+        self::assertIsArray($after);
+        $seconds = 0.0;
+        foreach (['ru_utime', 'ru_stime'] as $part) {
+            $seconds += $after[$part . '.tv_sec'] - $before[$part . '.tv_sec'] + ($after[$part . '.tv_usec'] - $before[$part . '.tv_usec']) / 1e6;
+        }
+
+        return $seconds;
     }
 }

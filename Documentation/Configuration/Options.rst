@@ -42,9 +42,9 @@ Mode and addresses
     not remove built-in restrictions. IPv4-mapped IPv6 CIDRs are not
     accepted; configure the corresponding IPv4 CIDR instead.
 
-    TYPO3 reads the whole list in every request and for every command. With
-    1,000 networks, this and the first check take about 7 ms together, so combine
-    adjacent networks in a long list.
+    TYPO3 reads the whole list in every request and for almost every command.
+    With 1,000 networks, this and the first check take about 7 ms together, so
+    combine adjacent networks in a long list.
 
 .. confval:: endpoints
     :type: map<string, array>

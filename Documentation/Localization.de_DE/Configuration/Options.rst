@@ -42,9 +42,9 @@ Modus und Adressen
     keine mitgelieferte Sperre. IPv4-mapped IPv6-CIDRs werden nicht akzeptiert;
     dafür ist die entsprechende IPv4-CIDR zu konfigurieren.
 
-    TYPO3 liest die ganze Liste bei jeder Anfrage und jedem Befehl. Mit 1.000
-    Netzen dauert das zusammen mit der ersten Prüfung etwa 7 ms, in einer langen
-    Liste deshalb benachbarte Netze zusammenfassen.
+    TYPO3 liest die ganze Liste bei jeder Anfrage und fast jedem Befehl. Mit
+    1.000 Netzen dauert das zusammen mit der ersten Prüfung etwa 7 ms, in einer
+    langen Liste deshalb benachbarte Netze zusammenfassen.
 
 .. confval:: endpoints
     :type: map<string, array>
