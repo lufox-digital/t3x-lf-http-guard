@@ -235,8 +235,11 @@ jobs:
           LC_ALL=C sort ../listed-payloads.txt > ../sorted-payloads.txt
           diff -u ../expected-payloads.txt ../sorted-payloads.txt
           sha256sum --strict --check checksums.txt
+          # The attestations of 0.1.x and 0.2.x name the former address of the repository, which --repo refuses.
+          SOURCE=(--repo "$REPO")
+          if [[ "$ARCHIVE_NAME" == nr-http-guard ]]; then SOURCE=(--owner "${REPO%%/*}"); fi
           for archive in "$PREFIX.zip" "$PREFIX.tar.gz"; do
-            gh attestation verify "$archive" --repo "$REPO" \
+            gh attestation verify "$archive" "${SOURCE[@]}" \
               --signer-digest "$SIGNER_SHA" \
               --cert-identity "$SIGNER_ID" --source-digest "$SOURCE_SHA" \
               --source-ref "refs/tags/$TAG" --deny-self-hosted-runners \

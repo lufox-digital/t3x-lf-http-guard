@@ -4,7 +4,7 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ## [Unreleased]
 
-**Breaking changes:** HTTP Guard has a new name: the extension key is now `lf_http_guard` and the Composer package `lufox/lf-http-guard`. An installation of `nr_http_guard` is not updated to this version. [The manual](https://github.com/lufox-digital/typo3_http_guard/blob/v0.3.0/Documentation/Installation/Renaming.rst) describes the switch.
+**Breaking changes:** HTTP Guard has a new name: the extension key is now `lf_http_guard` and the Composer package `lufox/lf-http-guard`. An installation of `nr_http_guard` is not updated to this version. [The manual](https://github.com/lufox-digital/t3x-lf-http-guard/blob/v0.3.0/Documentation/Installation/Renaming.rst) describes the switch.
 
 Without Composer, the policy belongs in `typo3conf/system/additional.php`. Up to 0.2.1 the manual named `typo3conf/AdditionalConfiguration.php`, which TYPO3 ignores when the other file exists. If a policy stands there, move its lines to `typo3conf/system/additional.php`.
 
@@ -211,12 +211,12 @@ Initial alpha for evaluation, distributed as one complete TYPO3 extension.
 
 Independent human security review and a representative operator pilot remain outstanding for production acceptance. This alpha publication does not establish enterprise certification or SLSA level 3. The release workflow verifies artifacts and publication separately; registering the documentation webhook does not by itself confirm that an online manual has been approved and rendered.
 
-[Unreleased]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.2.1...HEAD
-[0.2.1]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.1.5...v0.2.0
-[0.1.5]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.1.4...v0.1.5
-[0.1.4]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/netresearch/typo3_http_guard/tree/v0.1.0
+[Unreleased]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.5...v0.2.0
+[0.1.5]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.4...v0.1.5
+[0.1.4]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/lufox-digital/t3x-lf-http-guard/tree/v0.1.0

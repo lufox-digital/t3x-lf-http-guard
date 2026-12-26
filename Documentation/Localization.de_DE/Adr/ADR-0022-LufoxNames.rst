@@ -43,6 +43,9 @@ wählt:
     * - Composer-Paket
       - :literal:`netresearch/nr-http-guard`
       - :literal:`lufox/lf-http-guard`
+    * - Repository, unterhalb von :literal:`lufox-digital`
+      - :literal:`typo3_http_guard`
+      - :literal:`t3x-lf-http-guard`
     * - Extension-Schlüssel
       - :literal:`nr_http_guard`
       - :literal:`lf_http_guard`
@@ -80,7 +83,8 @@ wählt:
 *   Aufzeichnungen behalten die Namen ihrer Zeit: ADR-0001 bis ADR-0018, die
     datierten Nachweise in diesem Handbuch, unter :file:`Build/Reports/` und im
     Ordner :file:`evidence` des Sicherheitskorpus sowie das Changelog der
-    veröffentlichten Releases.
+    veröffentlichten Releases. Außer unter :file:`Build/Reports/` führen
+    Links darin zur jetzigen Adresse des Repositorys.
 
 :ref:`rename-lufox` beschreibt den Umstieg einer bestehenden Installation.
 
@@ -113,7 +117,7 @@ Folgen
 Das erste Release mit den neuen Namen ist eine inkompatible Änderung. Das TER
 kündigt es einer Installation von :literal:`nr_http_guard` nie an. Composer nennt
 das neue Paket, sobald das frühere als aufgegeben gekennzeichnet ist, unten in
-Schritt 5. Einstellungen, die nichts prüft, etwa ein Log-Writer für die frühere
+Schritt 2. Einstellungen, die nichts prüft, etwa ein Log-Writer für die frühere
 Komponente, verlieren ihre Wirkung ohne Meldung. Die Seite über den Umstieg
 nennt sie.
 
@@ -136,25 +140,45 @@ Das erste Release benötigt deshalb diese Schritte, die kein Workflow ausführt:
     hochgeladenen Version, und docs.typo3.org rendert ein Handbuch unter dem Paketnamen in
     :file:`composer.json`. Beides lässt sich später nur mit einem weiteren
     Release ändern.
-2.  Danach, und bevor die neuen Namen den Branch :literal:`main` erreichen,
-    :literal:`netresearch/nr-http-guard` auf Packagist auf
-    `typo3_http_guard-0.2 <https://github.com/lufox-digital/typo3_http_guard-0.2>`_
-    zeigen lassen, ein eigenes Repository, das mit diesem Release endet. Dort vor
-    dem ersten Push GitHub Actions abschalten, sonst starten die mitkopierten
-    Workflows. Bevor die Adresse bei Packagist geändert wird, braucht das neue
-    Repository alle Tags bis zu diesem Release, denn Packagist blendet jede Version
-    aus, deren Tag dort fehlt. Seine :file:`composer.json` darf den Eintrag
-    :literal:`abandoned` noch nicht enthalten; ihn setzt erst Schritt 5. Ein
-    späteres Release mit den früheren Namen bietet Packagist unter dem früheren
-    Paketnamen nur an, wenn das neue Repository dessen Tag enthält.
+2.  Danach, und bevor die neuen Namen den Branch :literal:`main` erreichen, dem
+    früheren Paket ein eigenes Repository geben. Packagist folgt einem Repository,
+    das umbenannt wird, deshalb kommt es auf die Reihenfolge an:
 
-    Hat das bisherige Repository ein Security Advisory für das frühere Paket
-    veröffentlicht, prüfen, ob es in der GitHub Advisory Database steht, und es
-    sonst auch im neuen Repository veröffentlichen. Laut seinem Quellcode entfernt
-    Packagist in Schritt 4 ein Advisory, das nur aus dem bisherigen Repository
-    stammt, weil dann kein Paket des betroffenen Herstellers mehr darauf zeigt. Ein
-    späteres Advisory für das frühere Paket auch im neuen Repository veröffentlichen
-    und auf der Packagist-Seite dieses Pakets „Fetch advisories“ wählen.
+    1.  Ein zweites Repository vorbereiten, in dem GitHub Actions abgeschaltet ist
+        und das alle Tags bis zu diesem Release enthält, denn Packagist blendet jede
+        Version aus, deren Tag dort fehlt. Der Eintrag :literal:`abandoned` in
+        seiner :file:`composer.json` nennt :literal:`lufox/lf-http-guard` als
+        Ersatz.
+    2.  Dieses Repository in :literal:`t3x-lf-http-guard` umbenennen und direkt
+        danach das zweite in :literal:`typo3_http_guard`. Die Adresse, die Packagist
+        kennt, führt dann zum zweiten Repository.
+    3.  Direkt danach GitHub ein früheres Push-Ereignis dieses Repositorys erneut an
+        Packagist zustellen lassen. Packagist liest dann die bekannte Adresse und
+        übernimmt das zweite Repository, weil es denselben Eigentümer hat. Kommt
+        vorher ein neuer Push, ändert Packagist die Adresse des früheren Pakets in
+        :literal:`t3x-lf-http-guard`. Dann beide zurück umbenennen, das Ereignis
+        zustellen lassen, damit Packagist wieder die frühere Adresse liest, und die
+        Unterschritte 2 und 3 wiederholen.
+    4.  Die Metadaten für Composer unterhalb von
+        :literal:`https://repo.packagist.org/p2/` prüfen:
+        :literal:`netresearch/nr-http-guard.json` muss alle Tags und den Ersatz
+        enthalten, :literal:`netresearch/nr-http-guard~dev.json` keinen Branch dieses
+        Repositorys. Die Seite auf Packagist kann den früheren Stand länger zeigen.
+        Danach das zweite Repository archivieren.
+
+    Links auf Issues, Pull Requests, Releases und Workflow-Läufe unterhalb der
+    Adresse :literal:`lufox-digital/typo3_http_guard` führen seitdem ins Leere
+    oder zu anderen Inhalten. Sie stehen jetzt unterhalb von
+    :literal:`lufox-digital/t3x-lf-http-guard`.
+
+    Ein Advisory für das frühere Paket muss im zweiten Repository veröffentlicht
+    werden. Dafür und für jede andere Änderung dort zuerst die Archivierung
+    aufheben und das Repository danach wieder archivieren. Laut seinem Quellcode
+    entfernt Packagist ein Advisory, das nur aus diesem Repository stammt, weil kein
+    Paket des betroffenen Herstellers mehr darauf zeigt.
+
+    Bis Schritt 5 nennt Composer einen Ersatz, der sich noch nicht
+    installieren lässt, deshalb diese Zeit kurz halten.
 3.  Den Schlüssel :literal:`lf_http_guard` im TER registrieren; am 26. Dezember
     2026 erledigt. Das geht ohne Upload, muss aber vor Schritt 4 geschehen: Das TER importiert
     TYPO3-Pakete selbst von Packagist, und den Schlüssel eines solchen Pakets
@@ -170,17 +194,11 @@ Das erste Release benötigt deshalb diese Schritte, die kein Workflow ausführt:
     :literal:`main` übernimmt. Fehlt beim Tag der Schlüssel oder das Paket,
     scheitert der Job für diese Registry, nachdem das Release auf GitHub
     öffentlich ist.
-5.  Sobald Packagist die Version 0.3.0 anbietet, das frühere Paket als aufgegeben
-    kennzeichnen, mit :literal:`lufox/lf-http-guard` als Ersatz, und zwar in der
-    :file:`composer.json` auf dem Default-Branch seines Repositorys. Vorher nennte
-    Composer ein Paket, das sich nicht installieren lässt, und
-    :literal:`composer audit` meldete einen Fehler, den kein Projekt beheben kann.
-    Danach auf der Packagist-Seite des früheren Pakets „Update“ und „Fetch
-    advisories“ wählen und prüfen, ob sie den Ersatz nennt und jedes
-    veröffentlichte Advisory noch aufführt. Nach einer Änderung der Adresse
-    richtet Packagist keinen Webhook ein und liest den Eintrag sonst womöglich erst
-    Wochen später. Ein aufgegebenes Paket liest es nie von selbst, „Update“ deshalb
-    auch nach jedem späteren Release dort wählen.
+5.  Sobald Packagist die Version 0.3.0 anbietet, prüfen, ob Composer den Ersatz
+    installiert, den es für das frühere Paket nennt. Ein aufgegebenes Paket liest
+    Packagist nie von selbst, deshalb auf der Packagist-Seite des früheren Pakets
+    nach jeder späteren Änderung dort „Update“ und nach einem Advisory „Fetch
+    advisories“ wählen.
 6.  Nach dem Upload ins TER die Freigabe des Handbuchs auf docs.typo3.org
     anfordern. Bis dahin führen die Links darauf in :file:`README.md` und
     :file:`SECURITY.md` ins Leere.

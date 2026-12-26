@@ -133,8 +133,8 @@ read :ref:`rename-lufox-buttons` as well.
     TYPO3 ignores that file when :file:`typo3conf/system/additional.php` exists, and
     nothing reports it. Move its lines first, and then repeat step 1.
 
-    The lines above have no effect in a project without a policy of its own. Until
-    step 8, change a policy only above them, under the old key.
+    The lines that copy the policy have no effect in a project without a policy of
+    its own. Until step 8, change a policy only above them, under the old key.
 
     If other files add or change a part of the policy, for example the
     :file:`ext_localconf.php` of an extension, store this part under both keys

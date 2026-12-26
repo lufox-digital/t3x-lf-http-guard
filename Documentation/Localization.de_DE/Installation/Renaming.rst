@@ -136,8 +136,8 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :file:`typo3conf/system/additional.php` vorhanden ist, und nichts meldet das.
     Ihre Zeilen zuerst dorthin verschieben und dann Schritt 1 wiederholen.
 
-    In einem Projekt ohne eigene Policy haben die Zeilen oben keine Wirkung. Bis
-    Schritt 8 eine Policy nur oberhalb dieser Zeilen ändern, unter dem alten
+    In einem Projekt ohne eigene Policy haben die Zeilen, die sie kopieren, keine
+    Wirkung. Bis Schritt 8 eine Policy nur oberhalb dieser Zeilen ändern, unter dem alten
     Schlüssel.
 
     Ergänzen oder ändern andere Dateien einen Teil der Policy, etwa die

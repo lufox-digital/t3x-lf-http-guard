@@ -41,6 +41,9 @@ The extension has the names of Lufox in every place where it chooses the name:
     * - Composer package
       - :literal:`netresearch/nr-http-guard`
       - :literal:`lufox/lf-http-guard`
+    * - Repository, below :literal:`lufox-digital`
+      - :literal:`typo3_http_guard`
+      - :literal:`t3x-lf-http-guard`
     * - Extension key
       - :literal:`nr_http_guard`
       - :literal:`lf_http_guard`
@@ -77,7 +80,8 @@ The extension has the names of Lufox in every place where it chooses the name:
 *   Records keep the names of their time: ADR-0001 to ADR-0018, the dated
     evidence in this manual, below :file:`Build/Reports/` and in the folder
     :file:`evidence` of the security corpus, and the changelog of the published
-    releases.
+    releases. Except below :file:`Build/Reports/`, links in them lead to the
+    present address of the repository.
 
 :ref:`rename-lufox` describes the switch for an existing installation.
 
@@ -109,7 +113,7 @@ Consequences
 
 The first release with the new names is a breaking change. TER never announces it
 to an installation of :literal:`nr_http_guard`. Composer names the new package
-once the former one is marked as abandoned, in step 5 below. Settings that
+once the former one is marked as abandoned, in step 2 below. Settings that
 nothing checks, such as a log writer for the former component, lose their effect
 without a message. The page about the switch names them.
 
@@ -131,24 +135,43 @@ The first release therefore needs these steps, which no workflow does:
     names the new package: the description in TER belongs to an uploaded version, and
     docs.typo3.org renders a manual under the package name in
     :file:`composer.json`. Neither can change later without another release.
-2.  Then, and before the new names reach the branch :literal:`main`, let
-    :literal:`netresearch/nr-http-guard` on Packagist point to
-    `typo3_http_guard-0.2 <https://github.com/lufox-digital/typo3_http_guard-0.2>`_,
-    a repository of its own that ends with this release. Switch GitHub Actions
-    off there before the first push, otherwise the copied workflows start. Before
-    you change Packagist, the new repository needs all tags up to this release,
-    because Packagist hides each version whose tag it lacks. Its
-    :file:`composer.json` must not contain the entry :literal:`abandoned` yet;
-    step 5 sets it. Packagist offers a later release with the former names under
-    the former package name only if the new repository has its tag.
+2.  Then, and before the new names reach the branch :literal:`main`, give the
+    former package a repository of its own. Packagist follows a repository that is
+    renamed, so the order matters:
 
-    If this repository has published a security advisory for the former package,
-    check that the GitHub Advisory Database lists it, and otherwise publish it in
-    the new repository too. According to its source code, Packagist drops an
-    advisory in step 4 that comes only from this repository, because no package of
-    the affected vendor points to it any more. Publish a later advisory for the
-    former package in the new repository too, and choose "Fetch advisories" on the
-    Packagist page of that package.
+    1.  Prepare a second repository with GitHub Actions switched off and with all
+        tags up to this release, because Packagist hides each version whose tag it
+        lacks. The entry :literal:`abandoned` in its :file:`composer.json` names
+        :literal:`lufox/lf-http-guard` as the replacement.
+    2.  Rename this repository to :literal:`t3x-lf-http-guard` and directly
+        afterwards the second one to :literal:`typo3_http_guard`. The address that
+        Packagist knows then leads to the second repository.
+    3.  Directly afterwards, let GitHub deliver an earlier push event of this
+        repository to Packagist again. Packagist then reads the known address and
+        accepts the second repository, because it has the same owner. If a new push
+        comes first, Packagist changes the address of the former package to
+        :literal:`t3x-lf-http-guard`. Then rename both back, let the event be
+        delivered so that Packagist reads the former address again, and repeat
+        the sub-steps 2 and 3.
+    4.  Check the metadata for Composer below
+        :literal:`https://repo.packagist.org/p2/`:
+        :literal:`netresearch/nr-http-guard.json` must list all tags and the
+        replacement, and :literal:`netresearch/nr-http-guard~dev.json` no branch of
+        this repository. The page on Packagist can show the former state longer.
+        Then archive the second repository.
+
+    Links to issues, pull requests, releases and workflow runs below the address
+    :literal:`lufox-digital/typo3_http_guard` lead nowhere since then, or to
+    other content. They are now below :literal:`lufox-digital/t3x-lf-http-guard`.
+
+    An advisory for the former package has to be published in the second
+    repository. For this and for every other change there, end the archiving first
+    and archive the repository again afterwards. According to its source code,
+    Packagist drops an advisory that comes only from this repository, because no
+    package of the affected vendor points to it any more.
+
+    Until step 5, Composer names a replacement that cannot be installed yet, so
+    keep this time short.
 3.  Register the key :literal:`lf_http_guard` in TER; done on 26 December 2026.
     This needs no upload, but it has to come before step 4: TER imports TYPO3
     packages from Packagist by itself and does not let anybody register the key
@@ -163,17 +186,11 @@ The first release therefore needs these steps, which no workflow does:
     tag, submit :literal:`lufox/lf-http-guard` to Packagist, which takes the name
     from :literal:`main`. If the key or the package is missing at the tag, the
     job for that registry fails after the release on GitHub is public.
-5.  As soon as Packagist offers version 0.3.0, mark the former package as
-    abandoned, with :literal:`lufox/lf-http-guard` as the replacement, in the
-    :file:`composer.json` on the default branch of its repository. Before that,
-    Composer would name a package that cannot be installed, and
-    :literal:`composer audit` would report an error that no project can solve.
-    Then choose "Update" and "Fetch advisories" on the Packagist page of the
-    former package, and check that it names the replacement and still lists every
-    published advisory. After a change of the address, Packagist sets up no
-    webhook and may otherwise read the entry only weeks later. It never reads an
-    abandoned package by itself, so choose "Update" after every later release
-    there as well.
+5.  As soon as Packagist offers version 0.3.0, check that Composer installs the
+    replacement that it names for the former package. Packagist never reads an
+    abandoned package by itself, so choose "Update" on the Packagist page of the
+    former package after every later change there, and "Fetch advisories" after an
+    advisory.
 6.  After the upload to TER, request the approval of the manual on
     docs.typo3.org. Until then, the links to it in :file:`README.md` and
     :file:`SECURITY.md` lead nowhere.
