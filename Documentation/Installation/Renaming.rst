@@ -215,10 +215,11 @@ read :ref:`rename-lufox-buttons` as well.
     needs the entry from above too. If its vendor offers no such version, undo the
     corrections and stay with 0.2.1.
 
-    Then note this :literal:`policyRevision` as well, and compare with it in steps 7
-    and 8. If the live system has a policy of its own, its value differs: deploy the
-    corrections there on their own first, and note its value too. If you return to
-    code without the corrections, the value from step 1 applies again.
+    Repeat the three commands after each such change. Then note the last
+    :literal:`policyRevision` as well, and compare with it in steps 7 and 8. If the
+    live system has a policy of its own, its value differs: deploy the corrections
+    there on their own first, and note its value too. If you return to code without
+    the corrections, the value from step 1 applies again.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
     the interfaces. The new package has no aliases for the old class names, and
@@ -270,7 +271,8 @@ read :ref:`rename-lufox-buttons` as well.
 
     The old version stays installed until :literal:`composer update` succeeds. If
     this command names Guzzle, the lock file holds a version that is too old. Then
-    use :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"` instead. If
+    use :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"` instead, again
+    with the packages that you have added to the first command. If
     :file:`composer.json` lists HTTP Guard under :literal:`require-dev`, add
     :literal:`--dev` to the first two commands. Composer 2.9.0 and 2.9.1 can
     refuse the update if another installed package, for example TYPO3, has a known

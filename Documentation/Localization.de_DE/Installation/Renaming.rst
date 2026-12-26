@@ -229,8 +229,9 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     Anbieter keine solche Version an, die Korrekturen rückgängig machen und bei
     0.2.1 bleiben.
 
-    Dann auch diese :literal:`policyRevision` notieren und in den Schritten 7 und 8
-    mit ihr vergleichen. Hat das Live-System eine eigene Policy, ist sein Wert ein
+    Nach jeder solchen Änderung die drei Befehle wiederholen. Dann auch die letzte
+    :literal:`policyRevision` notieren und in den Schritten 7 und 8 mit ihr
+    vergleichen. Hat das Live-System eine eigene Policy, ist sein Wert ein
     anderer: Die Korrekturen dort zuerst allein ausliefern und auch dessen Wert
     notieren. Bei der Rückkehr zu Code ohne die Korrekturen gilt wieder der Wert aus
     Schritt 1.
@@ -289,8 +290,8 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     Die alte Version bleibt installiert, bis :literal:`composer update` gelingt.
     Nennt dieser Befehl Guzzle, enthält die Lock-Datei eine zu alte Version. Dann
     stattdessen :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`
-    verwenden. Steht HTTP Guard in der :file:`composer.json` unter
-    :literal:`require-dev`, die ersten beiden Befehle mit :literal:`--dev`
+    verwenden, ebenfalls mit den Paketen, die im ersten Befehl ergänzt wurden. Steht
+    HTTP Guard in der :file:`composer.json` unter :literal:`require-dev`, die ersten beiden Befehle mit :literal:`--dev`
     aufrufen. Composer 2.9.0 und 2.9.1 können das Update ablehnen, wenn für ein
     anderes installiertes Paket, zum Beispiel TYPO3, eine Sicherheitslücke bekannt
     ist, deshalb zuerst Composer selbst aktualisieren.
