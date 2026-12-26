@@ -28,6 +28,9 @@ final class DocumentedSwitchTest extends TestCase
     /** An identifier between the former and the present one of the guard. */
     private const LISTENER = 'my-site/boot';
 
+    /** An identifier before both of them. */
+    private const EARLIER_LISTENER = 'acme-core/handler';
+
     private const POLICY = [
         'mode'        => 'observe',
         'deniedCidrs' => ['198.51.100.0/24'],
@@ -89,25 +92,39 @@ final class DocumentedSwitchTest extends TestCase
     /** TYPO3 orders listeners by their identifiers, so a listener can run at another time than with the former version. */
     public function testAListenerWithoutAnEntryRunsAfterTheGuardNowAndRanBeforeItWithTheFormerName(): void
     {
-        self::assertSame([self::LISTENER, self::FORMER_LISTENER], $this->orderOf(self::FORMER_LISTENER, []));
+        self::assertSame([self::LISTENER, self::FORMER_LISTENER], $this->orderOf(self::FORMER_LISTENER, [self::LISTENER => []]));
         $listener = $this->registeredListener();
-        self::assertSame([$listener, self::LISTENER], $this->orderOf($listener, []));
+        self::assertSame([$listener, self::LISTENER], $this->orderOf($listener, [self::LISTENER => []]));
     }
 
     #[DataProvider('pagesWithEntries')]
     public function testThePrintedEntriesPlaceAListenerBesideTheOneOfTheGuard(string $page, bool $worksWithBothVersions): void
     {
-        $text = (string) file_get_contents(dirname(__DIR__, 2) . '/Documentation/' . $page);
-        preg_match_all("/:literal:`(before|after): '([^']+)'`/", $text, $entries, PREG_SET_ORDER);
-        $relations = array_unique(array_column($entries, 1));
-        sort($relations);
-        self::assertSame(['after', 'before'], $relations, $page);
-        foreach ($entries as [, $relation, $identifiers]) {
-            foreach ([$this->registeredListener(), ...$worksWithBothVersions ? [self::FORMER_LISTENER] : []] as $guard) {
-                self::assertContains($guard, explode(',', $identifiers), $relation);
+        foreach ($this->printedEntries($page) as $relation => $identifiers) {
+            foreach ($this->guards($worksWithBothVersions) as $guard) {
+                self::assertContains($guard, $identifiers, $relation);
                 self::assertSame(
                     $relation === 'before' ? [self::LISTENER, $guard] : [$guard, self::LISTENER],
-                    $this->orderOf($guard, [$relation => explode(',', $identifiers)]),
+                    $this->orderOf($guard, [self::LISTENER => [$relation => $identifiers]]),
+                    $relation . ' ' . $guard,
+                );
+            }
+        }
+    }
+
+    /** The pages therefore ask for an entry at every listener that adds a handler or changes the policy. */
+    #[DataProvider('pagesWithEntries')]
+    public function testOnePrintedEntryMovesEveryListenerWithoutAnEntryBehindTheGuard(string $page, bool $worksWithBothVersions): void
+    {
+        $entries = $this->printedEntries($page);
+        foreach ($this->guards($worksWithBothVersions) as $guard) {
+            self::assertSame([self::EARLIER_LISTENER, $guard], $this->orderOf($guard, [self::EARLIER_LISTENER => []]));
+            foreach ($entries as $relation => $identifiers) {
+                $printed = [self::LISTENER => [$relation => $identifiers]];
+                self::assertContains(self::EARLIER_LISTENER, $this->after($guard, [self::EARLIER_LISTENER => [], ...$printed]), $relation . ' ' . $guard);
+                self::assertNotContains(
+                    self::EARLIER_LISTENER,
+                    $this->after($guard, [self::EARLIER_LISTENER => ['before' => $entries['before']], ...$printed]),
                     $relation . ' ' . $guard,
                 );
             }
@@ -123,17 +140,50 @@ final class DocumentedSwitchTest extends TestCase
         }
     }
 
-    /**
-     * @param array<string,list<string>> $entry of the listener of a project
-     *
-     * @return list<int|string> both listeners in the order in which TYPO3 calls them
-     */
-    private function orderOf(string $guard, array $entry): array
+    /** @return array{after:list<string>,before:list<string>} the identifiers that the page prints in an entry */
+    private function printedEntries(string $page): array
     {
-        return array_values(array_intersect(
-            array_keys((new DependencyOrderingService())->orderByDependencies([self::LISTENER => $entry, $guard => []])),
-            [self::LISTENER, $guard],
-        ));
+        $text = (string) file_get_contents(dirname(__DIR__, 2) . '/Documentation/' . $page);
+        preg_match_all("/:literal:`(before|after): '([^']+)'`/", $text, $entries, PREG_SET_ORDER);
+        $printed = [];
+        foreach ($entries as [, $relation, $identifiers]) {
+            self::assertSame($printed[$relation] ?? $identifiers, $identifiers, $page);
+            $printed[$relation] = $identifiers;
+        }
+        self::assertArrayHasKey('after', $printed, $page);
+        self::assertArrayHasKey('before', $printed, $page);
+
+        return ['after' => explode(',', $printed['after']), 'before' => explode(',', $printed['before'])];
+    }
+
+    /** @return list<string> the listener of the guard under every name that a page speaks of */
+    private function guards(bool $worksWithBothVersions): array
+    {
+        return [$this->registeredListener(), ...$worksWithBothVersions ? [self::FORMER_LISTENER] : []];
+    }
+
+    /**
+     * @param array<string,array<string,list<string>>> $listeners of a project, by their identifiers, each with its own entry
+     *
+     * @return list<int|string> all listeners in the order in which TYPO3 calls them
+     */
+    private function orderOf(string $guard, array $listeners): array
+    {
+        $listeners[$guard] = [];
+
+        return array_values(array_intersect(array_keys((new DependencyOrderingService())->orderByDependencies($listeners)), array_keys($listeners)));
+    }
+
+    /**
+     * @param array<string,array<string,list<string>>> $listeners
+     *
+     * @return list<int|string> the listeners that TYPO3 calls after the one of the guard
+     */
+    private function after(string $guard, array $listeners): array
+    {
+        $order = $this->orderOf($guard, $listeners);
+
+        return array_slice($order, (int) array_search($guard, $order, true) + 1);
     }
 
     private function registeredListener(): string

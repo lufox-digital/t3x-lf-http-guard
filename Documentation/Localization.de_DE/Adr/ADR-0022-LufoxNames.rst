@@ -141,17 +141,20 @@ Das erste Release benötigt deshalb diese Schritte, die kein Workflow ausführt:
     `typo3_http_guard-0.2 <https://github.com/lufox-digital/typo3_http_guard-0.2>`_
     zeigen lassen, ein eigenes Repository, das mit diesem Release endet. Dort vor
     dem ersten Push GitHub Actions abschalten, sonst starten die mitkopierten
-    Workflows. Alle Tags bis zu diesem Release dorthin pushen, bevor die Adresse
-    bei Packagist geändert wird: Packagist blendet jede Version aus, deren Tag im
-    neuen Repository fehlt. Ein späteres Release mit den früheren Namen bietet
-    Packagist unter dem früheren Paketnamen nur an, wenn dieses Repository dessen
-    Tag enthält. Hat das bisherige Repository ein Security Advisory für das frühere
-    Paket veröffentlicht, prüfen, ob es in der GitHub Advisory Database steht, und
-    es sonst auch im neuen Repository veröffentlichen. Laut seinem Quellcode
-    entfernt Packagist in Schritt 4 ein Advisory, das nur aus dem bisherigen
-    Repository stammt, weil dann kein Paket des betroffenen Herstellers mehr darauf
-    zeigt. Nach Schritt 4 auf der Packagist-Seite des früheren Pakets „Fetch
-    advisories“ wählen und prüfen, ob das Advisory dort noch steht.
+    Workflows. Bevor die Adresse bei Packagist geändert wird, braucht das neue
+    Repository alle Tags bis zu diesem Release, denn Packagist blendet jede Version
+    aus, deren Tag dort fehlt. Seine :file:`composer.json` darf den Eintrag
+    :literal:`abandoned` noch nicht enthalten; ihn setzt erst Schritt 5. Ein
+    späteres Release mit den früheren Namen bietet Packagist unter dem früheren
+    Paketnamen nur an, wenn das neue Repository dessen Tag enthält.
+
+    Hat das bisherige Repository ein Security Advisory für das frühere Paket
+    veröffentlicht, prüfen, ob es in der GitHub Advisory Database steht, und es
+    sonst auch im neuen Repository veröffentlichen. Laut seinem Quellcode entfernt
+    Packagist in Schritt 4 ein Advisory, das nur aus dem bisherigen Repository
+    stammt, weil dann kein Paket des betroffenen Herstellers mehr darauf zeigt. Ein
+    späteres Advisory für das frühere Paket auch im neuen Repository veröffentlichen
+    und auf der Packagist-Seite dieses Pakets „Fetch advisories“ wählen.
 3.  Den Schlüssel :literal:`lf_http_guard` im TER registrieren; am 26. Dezember
     2026 erledigt. Das geht ohne Upload, muss aber vor Schritt 4 geschehen: Das TER importiert
     TYPO3-Pakete selbst von Packagist, und den Schlüssel eines solchen Pakets
@@ -172,11 +175,12 @@ Das erste Release benötigt deshalb diese Schritte, die kein Workflow ausführt:
     :file:`composer.json` auf dem Default-Branch seines Repositorys. Vorher nennte
     Composer ein Paket, das sich nicht installieren lässt, und
     :literal:`composer audit` meldete einen Fehler, den kein Projekt beheben kann.
-    Danach auf der Packagist-Seite des früheren Pakets „Update“ wählen und prüfen,
-    ob sie den Ersatz nennt: Nach einer Änderung der Adresse richtet Packagist
-    keinen Webhook ein und liest den Eintrag sonst womöglich erst Wochen später. Ein
-    aufgegebenes Paket liest es nie von selbst, „Update“ deshalb auch nach jedem
-    späteren Release dort wählen.
+    Danach auf der Packagist-Seite des früheren Pakets „Update“ und „Fetch
+    advisories“ wählen und prüfen, ob sie den Ersatz nennt und jedes
+    veröffentlichte Advisory noch aufführt. Nach einer Änderung der Adresse
+    richtet Packagist keinen Webhook ein und liest den Eintrag sonst womöglich erst
+    Wochen später. Ein aufgegebenes Paket liest es nie von selbst, „Update“ deshalb
+    auch nach jedem späteren Release dort wählen.
 6.  Nach dem Upload ins TER die Freigabe des Handbuchs auf docs.typo3.org
     anfordern. Bis dahin führen die Links darauf in :file:`README.md` und
     :file:`SECURITY.md` ins Leere.

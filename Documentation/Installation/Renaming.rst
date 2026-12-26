@@ -108,6 +108,11 @@ read :ref:`rename-lufox-buttons` as well.
             --exclude-dir=nr_http_guard --exclude-dir=lf_http_guard \
             typo3conf/system typo3conf/ext
 
+    If an extension of another vendor requires the old package, check first that it
+    has a version for :literal:`lufox/lf-http-guard`. In a Composer project,
+    :literal:`composer why netresearch/nr-http-guard` lists the packages that
+    require it. Without such a version, stay with 0.2.1.
+
 3.  Store the policy under the new key, usually in
     :file:`config/system/additional.php`, without Composer in
     :file:`typo3conf/system/additional.php`. Its content stays the same. Each
@@ -140,7 +145,13 @@ read :ref:`rename-lufox-buttons` as well.
         no longer restricts the clients of HTTP Guard.
     *   The component in the filters of your log analysis.
 
-5.  Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
+5.  Adapt your own code. In a classic installation, change the names and the
+    requirements only during step 6, after you have deactivated your extensions:
+    while the old version is active, the new names can make every page end with
+    status 500, and deactivating your extension can fail. Only the corrections of
+    the order below come before step 6.
+
+    Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
     the interfaces. The new package has no aliases for the old class names, and
     a forgotten name often causes no error: a :php:`catch` block no longer
     matches, or a replaced service has no effect.
@@ -158,26 +169,33 @@ read :ref:`rename-lufox-buttons` as well.
     and :literal:`nr`, for example :literal:`mask`, :literal:`my_site` or
     :literal:`news`, stood before HTTP Guard and now stand after it. If one of
     your extensions has such a key, or one of its listeners such an identifier,
-    look for these three places. The search from step 2 does not find them. The
-    corrections work with both versions, so make them before step 6, in a
-    classic installation too:
+    look for these four places. The search from step 2 does not find them. The
+    corrections work with both versions, so make them before step 6:
 
     *   A listener for the :php:`BootCompletedEvent` that adds a handler to
         :literal:`HTTP.handler` or changes the policy. Give it the entry
         :literal:`before: 'nr-http-guard/register,lf-http-guard/register'`.
         Without it, every request fails because the handler stands behind the
         last one of HTTP Guard, or the change of the policy has no effect, and
-        **nothing reports this**.
+        **nothing reports this**. Give the entry to all such listeners, whatever
+        their identifiers are: as soon as one listener names HTTP Guard in
+        :literal:`before` or :literal:`after`, TYPO3 calls all listeners without an
+        entry of their own after HTTP Guard, also with the old version.
     *   An entry for :php:`Psr\Http\Message\RequestFactoryInterface` in
         :file:`Services.yaml` that creates a :php:`RequestFactory` of the Core or
-        of a class derived from it. TYPO3 no longer starts with it. Remove the
-        entry, or replace :literal:`class` by
-        :literal:`alias: TYPO3\CMS\Core\Http\RequestFactory`.
+        of a class derived from it, or that is an alias of such a service of your
+        own. TYPO3 no longer starts with it. Remove the entry, or let it consist
+        only of :literal:`alias: TYPO3\CMS\Core\Http\RequestFactory` and, if
+        present, :literal:`public`.
     *   A request in an :file:`ext_localconf.php`. HTTP Guard may refuse it now,
         and if your code does not catch the exception, every page ends with
         status 500. Send it in a listener for the :php:`BootCompletedEvent` with
         the entry
         :literal:`after: 'nr-http-guard/register,lf-http-guard/register'`.
+    *   An :file:`ext_localconf.php` that assigns the whole array
+        :php:`$GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects']`. This removes the
+        entry of HTTP Guard, and TYPO3 no longer starts. Set only your own key in
+        it.
 
     Change a requirement for the old package in your extensions too: in
     :file:`composer.json` to :literal:`"lufox/lf-http-guard": "^0.3"` and in
@@ -185,8 +203,14 @@ read :ref:`rename-lufox-buttons` as well.
     :literal:`'lf_http_guard' => '0.3.0-0.3.99'`. With the old name, Composer
     reports a conflict, and the Extension Manager activates the old version
     again. With the new name and :literal:`^0.2`, Composer can install the old
-    code, which does not read the policy under the new key. In a classic
-    installation, make these changes during step 6.
+    code, which does not read the policy under the new key.
+
+    If you publish such an extension, release this change as a new major version:
+    one version works with only one of the two names. Ask users without Composer in
+    its update notes to follow this page and to install the new version in step 6,
+    while your extension is deactivated. If it is still active, the Extension
+    Manager activates both versions of HTTP Guard during the update, and every page
+    ends with status 500.
 
 6.  Exchange the extension.
 
@@ -210,7 +234,10 @@ read :ref:`rename-lufox-buttons` as well.
     Composer does not install both versions of HTTP Guard. If it reports a
     conflict, another package still requires the old one, and
     :literal:`composer why netresearch/nr-http-guard` names it. Add the name of
-    that package to the :literal:`composer update` command.
+    that package to the :literal:`composer update` command. If only a later major
+    version of it supports the new name, allow that version in
+    :file:`composer.json` first. If no version does, undo the change of
+    :file:`composer.json` and stay with 0.2.1.
 
     In a classic installation, use a maintenance window, because no request is
     checked while neither version is active. If the live system gets its files
@@ -220,15 +247,16 @@ read :ref:`rename-lufox-buttons` as well.
     1.  Stop the cron job of the TYPO3 scheduler. TYPO3 can switch off a due
         task whose command or class is missing, and nothing reports this after
         the switch.
-    2.  In the Extension Manager, deactivate your own extensions that use the
-        interfaces. TYPO3 cannot build its service container with them while
-        HTTP Guard is missing.
+    2.  In the Extension Manager, deactivate all extensions that require HTTP
+        Guard or use its interfaces, also those of other vendors. TYPO3 cannot
+        build its service container with them while HTTP Guard is missing.
     3.  Deactivate :literal:`nr_http_guard`.
     4.  Install :literal:`lf_http_guard` from TER and activate it.
-    5.  Change your extensions as described in step 5, reload PHP-FPM and
-        activate them again. Without the reload, OPcache can still hold the
-        former :file:`ext_emconf.php` of your extension, and TYPO3 then
-        activates :literal:`nr_http_guard` again.
+    5.  Change your own extensions as described in step 5, and update those of
+        other vendors to a version for the new name. Reload PHP-FPM and activate
+        them again. Without the reload, OPcache can still hold the former
+        :file:`ext_emconf.php` of such an extension, and TYPO3 then activates
+        :literal:`nr_http_guard` again.
     6.  Run :literal:`extension:setup` and :literal:`cache:flush`.
     7.  Start the cron job again. If it ran in the meantime, look in the
         :guilabel:`Scheduler` module for tasks that are switched off.
@@ -254,23 +282,29 @@ read :ref:`rename-lufox-buttons` as well.
 
     :literal:`policyRevision` must have the value from step 1. With another
     value, a file still changes the policy only under the old key, for example
-    by removing a profile, or a listener from step 5 changes it too late, or the
-    options within an endpoint profile stand in another order, which does not
-    change the rules. :literal:`doctor` must end with exit code 0 in
-    :literal:`enforce` mode. If TYPO3 does not start or :literal:`doctor` fails,
-    and no message names the policy, look at the three places in step 5, also in
-    extensions of other vendors.
+    by removing a profile, or a listener from step 5 or an
+    :file:`ext_localconf.php` changes it too late, or the options within an
+    endpoint profile stand in another order, which does not change the rules.
+
+    :literal:`doctor` must end with exit code 0 in :literal:`enforce` mode. If
+    TYPO3 does not start or :literal:`doctor` fails, and no message names the
+    policy, look at the four places in step 5, also in extensions of other
+    vendors.
 
     Then :ref:`send two real requests <installation-check>`, a permitted and a
     forbidden one, and look for the refused one in the decision log. Repeat the
-    search from step 2: only the settings of steps 3 and 4, and those of other
-    extensions of this vendor, may still have an old name.
+    search from step 2: only the settings of steps 3 and 4, the entries with both
+    identifiers from step 5, and the settings of other extensions of this vendor
+    may still have an old name.
 
 8.  Rename :literal:`nr_http_guard` to :literal:`lf_http_guard` in the policy
     itself, and delete the lines from step 3, which only copy it. Remove the
-    parts under the old key from other files and the old settings from step 4.
-    Keep a log writer under :php:`['LOG']['Netresearch']` if other extensions of
-    this vendor are installed. Run :literal:`cache:flush`, because TYPO3 caches the
+    parts under the old key from other files and the old settings from step 4, and
+    shorten the entries from step 5 to :literal:`lf-http-guard/register`. Keep a
+    log writer under :php:`['LOG']['Netresearch']` if other extensions of this
+    vendor are installed.
+
+    Run :literal:`cache:flush`, because TYPO3 caches the
     :file:`ext_localconf.php` files, and then :literal:`http-guard:config-check`
     again. :literal:`policyRevision` must still have the value from step 1. With
     another value, a part of the policy stood only under the old key, or the new
@@ -394,9 +428,9 @@ policy in place of yours.
 In a classic installation, use a maintenance window as in step 6, because no
 request is checked while neither version is active. Stop the cron job of the
 scheduler and go through step 6 backwards in the Extension Manager: deactivate
-your own extensions, deactivate :literal:`lf_http_guard`, activate
+the same extensions as there, deactivate :literal:`lf_http_guard`, activate
 :literal:`nr_http_guard` (after step 8, install it from TER again first), restore
-your code, reload PHP-FPM, activate your extensions again, run
+the former versions of these extensions, reload PHP-FPM, activate them again, run
 :literal:`cache:flush` and start the cron job again.
 
 If you copy the files back instead, take them from a backup of the live system,
@@ -452,9 +486,9 @@ and only :literal:`policyRevision` shows it:
 An :file:`ext_localconf.php` can change the policy too late as well: if TYPO3
 loads it after the one of another extension that already uses HTTP Guard there.
 With an option only under the old key, TYPO3 does not start. With the option
-under both keys, TYPO3 starts without it. The former version already missed the
-option in this case, so :literal:`policyRevision` does not show it either. Set the
-option in :file:`additional.php`.
+under both keys, TYPO3 starts without it. :literal:`policyRevision` then shows the
+loss only if the former version still applied the option; otherwise steps 1 and 7
+show the same value. Set the option in :file:`additional.php`.
 
 The message stands in the TYPO3 log, and the commands show it. It names the
 first three options with their path, for example
@@ -479,8 +513,9 @@ Store the named options under the new key as well, in the file that sets them:
 extension. If another extension already uses HTTP Guard in its
 :file:`ext_localconf.php`, store them in :file:`additional.php`: a file that TYPO3
 loads later has no effect, also with both keys. If the policy under the new key is
-already complete, remove the old key instead. A change of :file:`additional.php` takes effect at once, a change of
-an :file:`ext_localconf.php` after :literal:`cache:flush`.
+already complete, remove the old key instead. A change of :file:`additional.php`
+takes effect at once, a change of an :file:`ext_localconf.php` after
+:literal:`cache:flush`.
 
 If TYPO3 has to start again before the cause is found, replace the whole policy
 by an empty one at the end of the same :file:`additional.php`:

@@ -135,17 +135,20 @@ The first release therefore needs these steps, which no workflow does:
     :literal:`netresearch/nr-http-guard` on Packagist point to
     `typo3_http_guard-0.2 <https://github.com/lufox-digital/typo3_http_guard-0.2>`_,
     a repository of its own that ends with this release. Switch GitHub Actions
-    off there before the first push, otherwise the copied workflows start. Push
-    all tags up to this release there before you change Packagist, which hides
-    each version whose tag the new repository lacks. It offers a later release
-    with the former names under the former package name only if that repository
-    has its tag. If this repository has published a security advisory for the
-    former package, check that the GitHub Advisory Database lists it, and
-    otherwise publish it in the new repository too. According to its source code,
-    Packagist drops an advisory in step 4 that comes only from this repository,
-    because no package of the affected vendor points to it any more. After
-    step 4, choose "Fetch advisories" on the Packagist page of the former
-    package, and check that it still lists the advisory.
+    off there before the first push, otherwise the copied workflows start. Before
+    you change Packagist, the new repository needs all tags up to this release,
+    because Packagist hides each version whose tag it lacks. Its
+    :file:`composer.json` must not contain the entry :literal:`abandoned` yet;
+    step 5 sets it. Packagist offers a later release with the former names under
+    the former package name only if the new repository has its tag.
+
+    If this repository has published a security advisory for the former package,
+    check that the GitHub Advisory Database lists it, and otherwise publish it in
+    the new repository too. According to its source code, Packagist drops an
+    advisory in step 4 that comes only from this repository, because no package of
+    the affected vendor points to it any more. Publish a later advisory for the
+    former package in the new repository too, and choose "Fetch advisories" on the
+    Packagist page of that package.
 3.  Register the key :literal:`lf_http_guard` in TER; done on 26 December 2026.
     This needs no upload, but it has to come before step 4: TER imports TYPO3
     packages from Packagist by itself and does not let anybody register the key
@@ -165,11 +168,12 @@ The first release therefore needs these steps, which no workflow does:
     :file:`composer.json` on the default branch of its repository. Before that,
     Composer would name a package that cannot be installed, and
     :literal:`composer audit` would report an error that no project can solve.
-    Then choose "Update" on the Packagist page of the former package, and check
-    that it names the replacement: after a change of the address, Packagist sets
-    up no webhook and may otherwise read the entry only weeks later. It never
-    reads an abandoned package by itself, so choose "Update" after every later
-    release there as well.
+    Then choose "Update" and "Fetch advisories" on the Packagist page of the
+    former package, and check that it names the replacement and still lists every
+    published advisory. After a change of the address, Packagist sets up no
+    webhook and may otherwise read the entry only weeks later. It never reads an
+    abandoned package by itself, so choose "Update" after every later release
+    there as well.
 6.  After the upload to TER, request the approval of the manual on
     docs.typo3.org. Until then, the links to it in :file:`README.md` and
     :file:`SECURITY.md` lead nowhere.
