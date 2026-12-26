@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\EventListener;
+namespace Lufox\LfHttpGuard\EventListener;
 
 use Closure;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticBootState;
-use Netresearch\NrHttpGuard\Http\MiddlewareRegistry;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
+use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
 use TYPO3\CMS\Core\Core\Event\BootCompletedEvent;
 
 final readonly class RegisterGuardListener
@@ -28,7 +28,7 @@ final readonly class RegisterGuardListener
             ($this->registry)()->bootCompleted();
             $this->boot->registered                   = true;
             DiagnosticBootState::$registeredInProcess = true;
-        } catch (\Netresearch\HttpGuard\PolicyException $exception) {
+        } catch (\Lufox\HttpGuard\PolicyException $exception) {
             $argv = $_SERVER['argv'] ?? [];
             if (!is_array($argv) || !$this->boot->isDiagnosticInvocation($argv) || !in_array(
                 $exception->reasonCode(),

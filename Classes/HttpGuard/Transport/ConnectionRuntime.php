@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Transport;
+namespace Lufox\HttpGuard\Transport;
 
-use Netresearch\HttpGuard\NativeOperation;
-use Netresearch\HttpGuard\PolicyException;
+use Lufox\HttpGuard\NativeOperation;
+use Lufox\HttpGuard\PolicyException;
 
 /** Capability and environment checks of the non-HTTP transports. Every doubt is a refusal. */
 final class ConnectionRuntime

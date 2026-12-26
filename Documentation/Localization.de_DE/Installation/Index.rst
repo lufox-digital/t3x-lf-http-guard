@@ -17,13 +17,13 @@ Mit Composer
 ============
 
 Die veröffentlichte 0.2-Reihe aus
-`Packagist <https://packagist.org/packages/netresearch/nr-http-guard>`_
+`Packagist <https://packagist.org/packages/lufox/lf-http-guard>`_
 installieren:
 
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require netresearch/nr-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.2
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
@@ -55,9 +55,9 @@ zusätzliches :literal:`netresearch/http-guard`.
 Klassisch ohne Composer
 ======================
 
-:literal:`nr_http_guard` aus dem
+:literal:`lf_http_guard` aus dem
 `TYPO3 Extension Repository
-<https://extensions.typo3.org/extension/nr_http_guard>`_ installieren.
+<https://extensions.typo3.org/extension/lf_http_guard>`_ installieren.
 Anschließend die Extension im Extension Manager aktivieren
 und die Caches neu aufbauen. Der Standardmodus schützt öffentliche Anfragen
 ohne eigene Policy-Konfiguration.
@@ -65,7 +65,7 @@ ohne eigene Policy-Konfiguration.
 Das TER-Paket enthält die Extension-Dateien direkt auf der Archivebene.
 Die Quellarchive aus den
 `GitHub-Releases <https://github.com/lufox-digital/typo3_http_guard/releases>`_
-enthalten einen Ordner :file:`nr-http-guard/`. Beide Archive enthalten kein
+enthalten einen Ordner :file:`lf-http-guard/`. Beide Archive enthalten kein
 zusätzliches Vendor-Verzeichnis. Die offizielle TYPO3-Installation stellt
 Guzzle, PSR-Komponenten und Symfony bereit.
 
@@ -77,8 +77,8 @@ Guzzle, PSR-Komponenten und Symfony bereit.
 2. Die Extension aus dem TER installieren oder das dort heruntergeladene
    ZIP im Extension Manager importieren. Für eine manuelle Installation
    aus einem GitHub-Release das Quellarchiv entpacken und den **Inhalt**
-   seines Ordners :file:`nr-http-guard/` nach
-   :file:`typo3conf/ext/nr_http_guard/` kopieren. Die
+   seines Ordners :file:`lf-http-guard/` nach
+   :file:`typo3conf/ext/lf_http_guard/` kopieren. Die
    :file:`composer.json` der Extension muss direkt in diesem Zielordner
    liegen. Anschließend die Extension im Extension Manager aktivieren.
 3. System- und Dependency-Injection-Caches neu aufbauen. Das mitgelieferte
@@ -198,20 +198,13 @@ Updates und Deinstallation
 Welche Versionen der Extension Composer installiert, entscheidet die
 Versionsbedingung. Mit :literal:`^0.1`, das dieses Handbuch bis Version 0.1.5
 nannte, bleibt :literal:`composer update` bei dieser Version und nennt keine
-spätere; :literal:`composer outdated netresearch/nr-http-guard` nennt sie.
+spätere; :literal:`composer outdated lufox/lf-http-guard` nennt sie.
 Zuerst den :ref:`changelog` lesen, dann die Versionsbedingung ändern:
 
 .. code-block:: bash
     :caption: Von 0.1.x oder 0.2.0 auf 0.2.1 wechseln
 
-    composer require netresearch/nr-http-guard:^0.2.1
-
-Version 0.2.1 benötigt in der Reihe 8.x Guzzle 8.5.5 oder später. Enthält die
-Lock-Datei Guzzle 8.2.0 bis 8.5.4, bleibt
-:literal:`composer update netresearch/nr-http-guard` bei 0.2.0 und weist nicht
-darauf hin. Der Befehl oben endet stattdessen mit einem Fehler. Dann die beiden
-Befehle unter :ref:`installation-composer` verwenden, die Guzzle mit
-aktualisieren.
+    composer require lufox/lf-http-guard:^0.2
 
 Die anderen Pakete im Dependency-Lock des Projekts werden innerhalb der
 unterstützten Bereiche aktualisiert. Ein kompatibles Patch- oder Minor-Update
@@ -261,7 +254,7 @@ ersetzen:
     :literal:`opcache.validate_timestamps=0` hilft dann nur ein Neuladen von
     PHP.
 
-Wird der Ordner :file:`typo3conf/ext/nr_http_guard` von Hand ersetzt, zuerst den
+Wird der Ordner :file:`typo3conf/ext/lf_http_guard` von Hand ersetzt, zuerst den
 Cronjob des TYPO3-Schedulers anhalten. Sind die Caches gerade erst geleert
 worden, eine Seite aufrufen, bevor der alte Ordner entfernt wird. Bis der neue
 Ordner vollständig ist, keinen Befehl ausführen und das Install Tool nicht

@@ -7,9 +7,9 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
-use Netresearch\NrHttpGuard\Http\RequestFactoryCompatibility;
+use Lufox\LfHttpGuard\Http\RequestFactoryCompatibility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -46,8 +46,8 @@ final class RequestFactoryCompatibilityTest extends TestCase
         self::assertContains(
             RequestFactoryCompatibility::replacementClass(),
             [
-                \Netresearch\NrHttpGuard\Http\GuardedRequestFactory13::class,
-                \Netresearch\NrHttpGuard\Http\GuardedRequestFactory14::class,
+                \Lufox\LfHttpGuard\Http\GuardedRequestFactory13::class,
+                \Lufox\LfHttpGuard\Http\GuardedRequestFactory14::class,
             ],
         );
     }

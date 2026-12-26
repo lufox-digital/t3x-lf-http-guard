@@ -7,16 +7,16 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Transport;
+namespace Lufox\HttpGuard\Transport;
 
 use Closure;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\PolicyEngine;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\RequestPolicyContext;
-use Netresearch\HttpGuard\TargetNormalizer;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyEngine;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\RequestPolicyContext;
+use Lufox\HttpGuard\TargetNormalizer;
 use Psr\Http\Message\RequestInterface;
 
 final class TerminalGuardMiddleware
@@ -82,18 +82,18 @@ final class TerminalGuardMiddleware
 
                     return $next($request, $options);
                 }
-                $refused = $this->invocations->refusal($options['nr_http_guard_envelope'] ?? null);
+                $refused = $this->invocations->refusal($options['lf_http_guard_envelope'] ?? null);
                 if ($refused !== null) {
                     // A handler of the project repeats what the guard has refused and reported. That changes nothing.
                     return Create::rejectionFor(new PolicyException($refused));
                 }
                 $envelope = $this->invocations->assert(
-                    $options['nr_http_guard_envelope'] ?? null,
-                    $options['nr_http_guard_invocation'] ?? null,
-                    $options['nr_http_guard_context'] ?? null,
+                    $options['lf_http_guard_envelope'] ?? null,
+                    $options['lf_http_guard_invocation'] ?? null,
+                    $options['lf_http_guard_context'] ?? null,
                     $this->context,
                 );
-                if (array_key_exists('nr_http_guard_grant', $options)) {
+                if (array_key_exists('lf_http_guard_grant', $options)) {
                     throw new PolicyException('grant_invalid');
                 }
                 $target = (new TargetNormalizer())->normalize($request);
@@ -106,7 +106,7 @@ final class TerminalGuardMiddleware
                 ) !== [])) {
                     throw new PolicyException('option_forbidden');
                 }
-                unset($options['nr_http_guard_context'], $options['nr_http_guard_envelope'], $options['nr_http_guard_invocation']);
+                unset($options['lf_http_guard_context'], $options['lf_http_guard_envelope'], $options['lf_http_guard_invocation']);
                 $leaf = $sanitizer->sanitize($target->canonicalRequest, $options, $envelope->expectedHandler);
                 RuntimeSupport::assertSupported();
 
