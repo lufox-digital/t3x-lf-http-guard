@@ -39,10 +39,11 @@ Caches neu aufbauen:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 cache:flush
 
-Composer registriert die Extension automatisch. Bei einer klassischen
+Composer registriert die Extension automatisch. Lehnt es den ersten Befehl wegen
+eines älteren Guzzle ab, hilft :ref:`installation-composer`. Bei einer klassischen
 Installation :literal:`nr_http_guard` aus dem
 `TER <https://extensions.typo3.org/extension/nr_http_guard>`_ installieren.
 Anschließend die Extension im Extension

@@ -83,14 +83,14 @@ Install the published 0.2 series from
 [Packagist](https://packagist.org/packages/netresearch/nr-http-guard):
 
 ```bash
-composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
+composer require netresearch/nr-http-guard:^0.2.1
 ```
 
-The option permits Composer to update the packages that the extension needs, for
-example an older Guzzle 8 in the lock file. Composer registers the extension
-automatically. Version 0.2.1 is an alpha for
-evaluation; see [the installation guide](Documentation/Installation/Index.rst)
-for the supported Core and transport requirements.
+Composer registers the extension automatically. If it refuses the command because
+the lock file holds an older Guzzle, use the two commands in
+[the installation guide](Documentation/Installation/Index.rst), which also names
+the supported Core and transport requirements. Version 0.2.1 is an alpha for
+evaluation.
 
 ### Classic TYPO3
 

@@ -25,14 +25,22 @@ class ReleaseTextsTest(unittest.TestCase):
                 self.assertIn(command, page.partition('.. _installation-composer:')[2].partition('\n.. _')[0])
                 self.assertIn(command, page.partition('.. _installation-update:')[2].partition('\n.. _')[0])
 
-    def test_the_printed_commands_let_composer_update_the_dependencies(self):
-        """With an older Guzzle 8 in the lock file, Composer keeps or installs a former version and does not say so."""
+    def test_the_printed_commands_never_leave_a_former_version_in_place(self):
+        """With an older Guzzle 8 in the lock file, Composer keeps or installs a version that the constraint still admits, and does not say so."""
+        requirement = f"{self.manifest['name']}:^{self.version.removesuffix('.0')}"
         pages = [ROOT / 'README.md', *(manual / page for manual in MANUALS for page in ('Index.rst', 'Installation/Index.rst'))]
         for page in pages:
-            commands = [line.strip() for line in page.read_text().splitlines() if line.strip().startswith(f"composer require {self.manifest['name']}:")]
+            commands = [line.strip() for line in page.read_text().splitlines() if line.strip().startswith('composer require ')]
             with self.subTest(page=str(page.relative_to(ROOT))):
                 self.assertTrue(commands)
-                self.assertEqual([command for command in commands if not command.endswith(' --with-dependencies')], [])
+                self.assertEqual([command for command in commands if command.split()[-1] != requirement], [])
+                self.assertEqual([command for command in commands if '--with' in command], [], 'This can also change Guzzle 7 to 8, or fail because of TYPO3.')
+
+    def test_the_manual_names_a_way_to_update_guzzle_together_with_the_extension(self):
+        for manual in MANUALS:
+            section = (manual / 'Installation/Index.rst').read_text().partition('.. _installation-composer:')[2].partition('\n.. _')[0]
+            with self.subTest(manual=str(manual.relative_to(ROOT))):
+                self.assertIn(f"composer update {self.manifest['name']} \"guzzlehttp/*\" symfony/console\n", section)
 
     def test_the_section_about_updates_names_the_option_that_blocks_the_way_back(self):
         """A version without connection profiles rejects the key, and then not even cache:flush works."""

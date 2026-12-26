@@ -37,11 +37,12 @@ For a Composer project, install the published 0.2 series and rebuild caches:
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 cache:flush
 
-Composer registers the extension automatically. For a classic installation,
-install :literal:`nr_http_guard` from
+Composer registers the extension automatically. If it refuses the first command
+because of an older Guzzle, see :ref:`installation-composer`. For a classic
+installation, install :literal:`nr_http_guard` from
 `TER <https://extensions.typo3.org/extension/nr_http_guard>`_, then activate
 it in the Extension Manager and rebuild caches.
 Default protection is active without endpoint configuration.

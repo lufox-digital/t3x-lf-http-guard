@@ -4,6 +4,25 @@
 Changelog
 =========
 
+.. _changelog-unreleased:
+
+Unveröffentlicht
+================
+
+In einer Installation ohne Composer gehört die Policy in
+:file:`typo3conf/system/additional.php`. Das Handbuch von 0.2.1 und jeder früheren
+Version nennt :file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 und 14.3
+beachten diese Datei nicht, wenn die andere vorhanden ist, und nichts meldet das.
+Steht dort eine Policy, ihre Zeilen in die andere Datei übernehmen. Der Befehl
+:literal:`http-guard:config-check` zeigt die Revision und die Zahl der Profile der
+Policy, die gilt. Siehe :ref:`configuration`.
+
+Das Handbuch nennt Befehle, mit denen Composer 0.2.1 auch dann installiert, wenn
+die Lock-Datei ein älteres Guzzle oder :literal:`symfony/console` enthält, siehe
+:ref:`installation-composer`. Es nennt auch den Eintrag, den ein Event-Listener
+braucht, der einen Handler ergänzt oder die Policy ändert, siehe
+:ref:`security-coverage`.
+
 .. _changelog-021:
 
 Version 0.2.1 (2026-12-26)
@@ -17,11 +36,16 @@ Sicherheitskorrekturen. Das Handbuch von Version 0.3.0 wird den Wechsel
 beschreiben.
 
 Dieses Release behebt Fehler von 0.2.0. Im Composer-Projekt mit
-:literal:`composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies`
-aktualisieren. Enthält die Lock-Datei Guzzle 8.2.0 bis 8.5.4, bleibt
-:literal:`composer update netresearch/nr-http-guard` bei 0.2.0 und weist nicht
-darauf hin. Nach einem Update zuerst PHP-FPM neu laden, dann alle Caches leeren.
-Alle Schritte: :ref:`installation-update`.
+:literal:`composer require netresearch/nr-http-guard:^0.2.1` aktualisieren. Lehnt
+Composer das ab, weil die Lock-Datei Guzzle 8.2.0 bis 8.5.4 enthält, die beiden
+Befehle unter :ref:`installation-composer` verwenden. Mit einem solchen Guzzle
+bleibt :literal:`composer update netresearch/nr-http-guard` allein bei 0.2.0 und
+weist nicht darauf hin.
+
+Nach einem Update zuerst PHP-FPM neu laden, dann :literal:`cache:flush` ausführen.
+Die Schaltfläche :guilabel:`Alle Caches leeren` im Backend ersetzt diesen Befehl
+nicht: Außerhalb des Development-Kontexts behält sie den bisherigen
+Service-Container. Alle Schritte: :ref:`installation-update`.
 
 In der Reihe 8.x von Guzzle installiert Composer 8.5.5 oder später. Guzzle 8.0.0
 bis 8.5.4 kann einen Request an einen anderen Host oder Port senden, als eine
@@ -85,14 +109,6 @@ Ist die TYPO3-Einstellung :literal:`HTTP.allow_redirects` :php:`null`, wird wie
 ohne den Guard keinem Redirect gefolgt. Der Modus :literal:`enforce` ersetzte
 den Wert durch höchstens fünf Redirects.
 
-In einer Installation ohne Composer gehört die Policy in
-:file:`typo3conf/system/additional.php`. Bisher nannte das Handbuch
-:file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 und 14.3 beachten diese
-Datei nicht, wenn die andere vorhanden ist, und nichts meldet das. Eine Policy
-von dort deshalb verschieben. Der Befehl :literal:`http-guard:config-check` zeigt
-die Revision und die Zahl der Profile der Policy, die gilt. Siehe
-:ref:`configuration`.
-
 .. _changelog-020:
 
 Version 0.2.0 (2026-12-26)
@@ -106,11 +122,10 @@ Bereich, betreffen die beschriebenen Wege an der Policy vorbei jedes Release von
 
 Ein Composer-Projekt mit einer Versionsbedingung wie :literal:`^0.1` erhält
 diese Version nicht, und :literal:`composer update` weist nicht darauf hin.
-Dafür ist :literal:`composer require netresearch/nr-http-guard:^0.2`
-auszuführen. Nach einem Update ohne Composer sind sofort alle Caches zu leeren.
-Bis dahin behält TYPO3 den Service-Container des bisherigen Releases, und der
-Guard prüft den HTTP-Client im Container nur wie dieses. Siehe
-:ref:`installation-update`.
+Direkt auf 0.2.1 aktualisieren; den Befehl nennt der Abschnitt
+:ref:`changelog-021`. Ohne Composer behält TYPO3 den Service-Container des
+bisherigen Releases, bis seine Caches geleert sind, und der Guard prüft den
+HTTP-Client im Container nur wie dieses. Siehe :ref:`installation-update`.
 
 Eine abgelehnte Anfrage scheitert für Code, der die Exceptions von Guzzle
 fängt, jetzt wie ein nicht erreichbarer Server, denn :php:`PolicyException`

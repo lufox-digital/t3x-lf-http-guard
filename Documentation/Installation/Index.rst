@@ -22,14 +22,23 @@ Install the published 0.2 series from
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
-The option permits Composer to update the packages that the extension needs, for
-example an older Guzzle 8 in the lock file. If the project requires Guzzle
-itself, use :literal:`--with-all-dependencies` instead.
+If Guzzle or :literal:`symfony/console` in the lock file is too old, for example
+Guzzle 8.5.4, Composer refuses the first command. Then let it update both as well:
+
+.. code-block:: bash
+    :caption: With an older Guzzle in the lock file
+
+    composer require --no-update netresearch/nr-http-guard:^0.2.1
+    composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console
+
+Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
+It also releases the TYPO3 Core, and Composer 2.9 or later then fails if the
+installed TYPO3 version has a known security advisory.
 
 Composer registers the extension automatically. After rebuilding caches,
 ordinary RequestFactory calls use the protected default. Version 0.2.1
@@ -183,12 +192,13 @@ The constraint decides which versions of the extension Composer installs. With
 .. code-block:: bash
     :caption: Change from 0.1.x or 0.2.0 to 0.2.1
 
-    composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
+    composer require netresearch/nr-http-guard:^0.2.1
 
 Version 0.2.1 needs Guzzle 8.5.5 or later on the 8.x line. When the lock file
 holds Guzzle 8.2.0 to 8.5.4, :literal:`composer update netresearch/nr-http-guard`
-stays on 0.2.0 and does not say so. If the project requires Guzzle itself, use
-:literal:`--with-all-dependencies` instead of :literal:`--with-dependencies`.
+stays on 0.2.0 and does not say so. The command above ends with an error instead.
+Then use the two commands in :ref:`installation-composer` that also update
+Guzzle.
 
 Update the other packages in the project dependency lock within the supported
 ranges. A compatible dependency patch or minor does not require updating the
@@ -224,7 +234,8 @@ Without access to PHP-FPM or without a command line, replace the steps:
     OPcache last, so the first time TYPO3 can still build the service container
     from the former files.
 *   If the backend answers with an error, use the Install Tool. It opens in this
-    state as well. Create the file :file:`typo3conf/ENABLE_INSTALL_TOOL`, open
+    state as well. Create the file :file:`typo3conf/ENABLE_INSTALL_TOOL` (in a
+    Composer project :file:`var/transient/ENABLE_INSTALL_TOOL`), open
     :literal:`/?__typo3_install` on TYPO3 14.3 or :literal:`/typo3/install.php`
     on TYPO3 13.4, log in with the password of the Install Tool and choose
     :guilabel:`Maintenance > Flush cache` twice.

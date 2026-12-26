@@ -4,6 +4,24 @@
 Changelog
 =========
 
+.. _changelog-unreleased:
+
+Unreleased
+==========
+
+In an installation without Composer, the policy belongs in
+:file:`typo3conf/system/additional.php`. The manual of 0.2.1 and every version
+before it names :file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and
+14.3 ignore that file when the other one exists, and nothing reports it. If a
+policy stands there, move its lines to the other file. The command
+:literal:`http-guard:config-check` shows the revision and the number of profiles
+of the policy that applies. See :ref:`configuration`.
+
+The manual names commands with which Composer installs 0.2.1 also when the lock
+file holds an older Guzzle or :literal:`symfony/console`, see
+:ref:`installation-composer`. It also says which entry an event listener needs
+that adds a handler or changes the policy, see :ref:`security-coverage`.
+
 .. _changelog-021:
 
 Version 0.2.1 (2026-12-26)
@@ -16,10 +34,15 @@ extension is called :literal:`lf_http_guard` and
 security fixes. The manual of version 0.3.0 will describe the switch.
 
 This release fixes faults of 0.2.0. In a Composer project, update with
-:literal:`composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies`.
-When the lock file holds Guzzle 8.2.0 to 8.5.4,
-:literal:`composer update netresearch/nr-http-guard` stays on 0.2.0 and does not
-say so. After an update, reload PHP-FPM first and then flush all caches. See
+:literal:`composer require netresearch/nr-http-guard:^0.2.1`. If Composer refuses
+this because the lock file holds Guzzle 8.2.0 to 8.5.4, use the two commands in
+:ref:`installation-composer`. With such a Guzzle,
+:literal:`composer update netresearch/nr-http-guard` alone stays on 0.2.0 and does
+not say so.
+
+After an update, reload PHP-FPM first and then run :literal:`cache:flush`. The
+button :guilabel:`Flush all caches` in the backend does not replace this command:
+outside the development context it keeps the former service container. See
 :ref:`installation-update` for every step.
 
 On the 8.x line of Guzzle, Composer installs 8.5.5 or later. Guzzle 8.0.0 to
@@ -80,13 +103,6 @@ When the TYPO3 setting :literal:`HTTP.allow_redirects` is :php:`null`, no
 redirect is followed, as without the guard. Enforce mode replaced the value by a
 limit of five redirects.
 
-In an installation without Composer, the policy belongs in
-:file:`typo3conf/system/additional.php`. Until now the manual named
-:file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and 14.3 ignore that
-file when the other one exists, and nothing reports it, so move a policy from
-there. The command :literal:`http-guard:config-check` shows the revision and the
-number of profiles of the policy that applies. See :ref:`configuration`.
-
 .. _changelog-020:
 
 Version 0.2.0 (2026-12-26)
@@ -99,11 +115,11 @@ policy that it describes affect every release from 0.1.0 to 0.1.5. The extension
 remains an alpha for evaluation.
 
 A Composer project with a constraint such as :literal:`^0.1` does not get this
-version, and :literal:`composer update` does not say so. Run
-:literal:`composer require netresearch/nr-http-guard:^0.2`. After an update
-without Composer, flush all caches at once. Until then TYPO3 keeps the service
-container of the former release, and the guard judges the HTTP client in the
-container only as that release did. See :ref:`installation-update`.
+version, and :literal:`composer update` does not say so. Update directly to 0.2.1;
+:ref:`changelog-021` names the command. Without Composer, TYPO3 keeps the service
+container of the former release until its caches are flushed, and the guard judges
+the HTTP client in the container only as that release did. See
+:ref:`installation-update`.
 
 A refused request now fails like an unreachable server for code that catches
 the exceptions of Guzzle, because :php:`PolicyException` extends
