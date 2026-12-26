@@ -16,8 +16,12 @@ den bisherigen Namen erscheinen keine weiteren Versionen, auch keine
 Sicherheitskorrekturen. Das Handbuch von Version 0.3.0 wird den Wechsel
 beschreiben.
 
-Dieses Release behebt Fehler von 0.2.0. Nach einem Update ohne Composer sind
-sofort alle Caches zu leeren. Siehe :ref:`installation-update`.
+Dieses Release behebt Fehler von 0.2.0. Im Composer-Projekt mit
+:literal:`composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies`
+aktualisieren. Enthält die Lock-Datei Guzzle 8.2.0 bis 8.5.4, bleibt
+:literal:`composer update netresearch/nr-http-guard` bei 0.2.0 und weist nicht
+darauf hin. Nach einem Update zuerst PHP-FPM neu laden, dann alle Caches leeren.
+Alle Schritte: :ref:`installation-update`.
 
 In der Reihe 8.x von Guzzle installiert Composer 8.5.5 oder später. Guzzle 8.0.0
 bis 8.5.4 kann einen Request an einen anderen Host oder Port senden, als eine
@@ -80,6 +84,14 @@ solche Factory nur Request-Objekte erzeugt. Siehe
 Ist die TYPO3-Einstellung :literal:`HTTP.allow_redirects` :php:`null`, wird wie
 ohne den Guard keinem Redirect gefolgt. Der Modus :literal:`enforce` ersetzte
 den Wert durch höchstens fünf Redirects.
+
+In einer Installation ohne Composer gehört die Policy in
+:file:`typo3conf/system/additional.php`. Bisher nannte das Handbuch
+:file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 und 14.3 beachten diese
+Datei nicht, wenn die andere vorhanden ist, und nichts meldet das. Eine Policy
+von dort deshalb verschieben. Der Befehl :literal:`http-guard:config-check` zeigt
+die Revision und die Zahl der Profile der Policy, die gilt. Siehe
+:ref:`configuration`.
 
 .. _changelog-020:
 

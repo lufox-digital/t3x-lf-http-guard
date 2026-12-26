@@ -10,7 +10,9 @@ Last release under the names `nr_http_guard` and `netresearch/nr-http-guard`. Th
 
 This release fixes faults of 0.2.0. Among them is a way in which a request option that names a file could make PHP contact an FTP server that the policy had not judged. The extension remains an alpha for evaluation.
 
-After an update without Composer, flush all caches at once. The manual names the order of the steps.
+In a Composer project, update with `composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies`. When the lock file holds Guzzle 8.2.0 to 8.5.4, `composer update netresearch/nr-http-guard` stays on 0.2.0 and does not say so.
+
+After an update, reload PHP-FPM first and then flush all caches. The manual names every step, also for a site without access to PHP-FPM.
 
 ### Security
 
@@ -30,6 +32,7 @@ After an update without Composer, flush all caches at once. The manual names the
 ### Changed
 
 - The manual says that services which use `ConnectionClientFactoryInterface` have to be changed or disabled before the way back to a version before 0.2.0.
+- The manual names `typo3conf/system/additional.php` as the place of the policy in an installation without Composer. Until now it named `typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and 14.3 ignore that file when the other one exists, and nothing reports it, so move a policy from there. `http-guard:config-check` shows the revision and the number of profiles of the policy that applies.
 
 ## [0.2.0] - 2026-12-26
 

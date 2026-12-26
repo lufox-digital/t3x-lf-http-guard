@@ -23,10 +23,14 @@ installieren:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
+
+Mit dieser Option darf Composer auch die Pakete aktualisieren, die die Extension
+benötigt, zum Beispiel ein älteres Guzzle 8 in der Lock-Datei. Verlangt das
+Projekt Guzzle selbst, stattdessen :literal:`--with-all-dependencies` verwenden.
 
 Composer registriert die Extension automatisch. Nach dem Neuaufbau der
 Caches gilt für gewöhnliche RequestFactory-Aufrufe der geschützte
@@ -187,9 +191,15 @@ spätere; :literal:`composer outdated netresearch/nr-http-guard` nennt sie.
 Zuerst den :ref:`changelog` lesen, dann die Versionsbedingung ändern:
 
 .. code-block:: bash
-    :caption: Von 0.1.x auf 0.2.x wechseln
+    :caption: Von 0.1.x oder 0.2.0 auf 0.2.1 wechseln
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
+
+Version 0.2.1 benötigt in der Reihe 8.x Guzzle 8.5.5 oder später. Enthält die
+Lock-Datei Guzzle 8.2.0 bis 8.5.4, bleibt
+:literal:`composer update netresearch/nr-http-guard` bei 0.2.0 und weist nicht
+darauf hin. Verlangt das Projekt Guzzle selbst, :literal:`--with-all-dependencies`
+statt :literal:`--with-dependencies` verwenden.
 
 Die anderen Pakete im Dependency-Lock des Projekts werden innerhalb der
 unterstützten Bereiche aktualisiert. Ein kompatibles Patch- oder Minor-Update

@@ -37,7 +37,7 @@ For a Composer project, install the published 0.2 series and rebuild caches:
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies
     vendor/bin/typo3 cache:flush
 
 Composer registers the extension automatically. For a classic installation,

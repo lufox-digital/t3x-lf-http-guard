@@ -15,8 +15,12 @@ extension is called :literal:`lf_http_guard` and
 :literal:`lufox/lf-http-guard`. The former names get no further versions, also no
 security fixes. The manual of version 0.3.0 will describe the switch.
 
-This release fixes faults of 0.2.0. After an update without Composer, flush all
-caches at once. See :ref:`installation-update`.
+This release fixes faults of 0.2.0. In a Composer project, update with
+:literal:`composer require netresearch/nr-http-guard:^0.2.1 --with-dependencies`.
+When the lock file holds Guzzle 8.2.0 to 8.5.4,
+:literal:`composer update netresearch/nr-http-guard` stays on 0.2.0 and does not
+say so. After an update, reload PHP-FPM first and then flush all caches. See
+:ref:`installation-update` for every step.
 
 On the 8.x line of Guzzle, Composer installs 8.5.5 or later. Guzzle 8.0.0 to
 8.5.4 can send a request to another host or port than an application has read
@@ -75,6 +79,13 @@ factory only creates request objects. See :ref:`adr-0016-decision`.
 When the TYPO3 setting :literal:`HTTP.allow_redirects` is :php:`null`, no
 redirect is followed, as without the guard. Enforce mode replaced the value by a
 limit of five redirects.
+
+In an installation without Composer, the policy belongs in
+:file:`typo3conf/system/additional.php`. Until now the manual named
+:file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and 14.3 ignore that
+file when the other one exists, and nothing reports it, so move a policy from
+there. The command :literal:`http-guard:config-check` shows the revision and the
+number of profiles of the policy that applies. See :ref:`configuration`.
 
 .. _changelog-020:
 
