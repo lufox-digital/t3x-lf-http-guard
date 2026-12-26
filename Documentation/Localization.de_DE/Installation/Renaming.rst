@@ -19,9 +19,10 @@ beginnt mit :ref:`installation`.
 Packagist führt das frühere Paket als aufgegeben und nennt das neue als Ersatz.
 Nach einem Update auf 0.2.1 endet :literal:`composer audit` deshalb mit einem
 Fehler, obwohl es zu dieser Version keine Sicherheitsmeldung gibt. Der Umstieg
-beseitigt diese Ursache. Bis dahin macht
-:literal:`composer config audit.abandoned report` aus dem Fehler einen Hinweis, und
-zwar für jedes aufgegebene Paket des Projekts.
+beseitigt diese Ursache. Mit TYPO3 13.4 kann der Fehler bleiben, denn
+:literal:`doctrine/annotations` ist ebenso markiert.
+:literal:`composer config audit.abandoned report` macht aus dem Fehler einen
+Hinweis, und zwar für jedes aufgegebene Paket des Projekts.
 :literal:`composer config --unset audit.abandoned` nimmt das zurück.
 
 .. _rename-lufox-names:
@@ -235,21 +236,27 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         :literal:`configuration_invalid`, in allen Extensions nach Listenern für
         das :php:`BootCompletedEvent` suchen, auch in denen anderer Anbieter. Ändert
         einer die Policy und hat keinen Eintrag, seinen Teil in der
-        :file:`additional.php` oberhalb der Zeilen aus Schritt 3 eintragen. Ergänzt
-        einer einen Handler, braucht auch er den Eintrag von oben. Bietet sein
-        Anbieter keine solche Version an, die Korrekturen rückgängig machen und bei
-        0.2.1 bleiben. Nach jeder dieser Änderungen die drei Befehle noch einmal
-        ausführen.
+        :file:`additional.php` unterhalb der Policy und oberhalb der Zeilen aus
+        Schritt 3 eintragen. Ergänzt einer einen Handler, braucht auch er den Eintrag
+        von oben. Bietet sein Anbieter keine solche Version an, die Korrekturen
+        rückgängig machen und bei 0.2.1 bleiben. Nach jeder dieser Änderungen die
+        drei Befehle noch einmal ausführen. Bleibt die :literal:`policyRevision`
+        gleich, nachdem ein Teil der Policy eingetragen wurde, wirkt er an dieser
+        Stelle nicht.
     3.  Die :literal:`policyRevision` des letzten Laufs notieren und in den
         Schritten 7 und 8 mit ihr vergleichen. Bei der Rückkehr zu Code ohne die
         Korrekturen gilt wieder der anfangs notierte Wert.
 
     Den Befehl aus Schritt 1 auch auf dem Live-System ausführen, bevor dort etwas
-    ausgeliefert wird. Zeigt er dort einen anderen Wert als auf dem Staging-System
-    oder sind dort andere Extensions aktiv, die Korrekturen dort zuerst allein
-    ausliefern, diese Prüfung dort wiederholen und den Wert des Live-Systems
-    notieren. Ein Teil der Policy, der dort verloren geht, gehört in die
-    :file:`additional.php` dieses Systems.
+    ausgeliefert wird, und den Wert notieren. Weicht er von dem des Staging-Systems
+    ab oder sind dort andere Extensions aktiv, auch in den Extensions des
+    Live-Systems nach solchen Listenern suchen. Dann dort die Korrekturen und die
+    Änderungen aus Punkt 2 zusammen ausliefern, sonst noch nichts: Mit den
+    Korrekturen allein kann das Live-System Anfragen senden, die seine Policy
+    verbietet, oder gar keine mehr. Hat es eine eigene :file:`additional.php`,
+    gehören die verlorenen Teile der Policy in diese Datei. Die Prüfung dort
+    wiederholen und in den Schritten 7 und 8 mit dem Wert des Live-Systems
+    vergleichen.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
@@ -366,13 +373,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         vendor/bin/typo3 http-guard:config-check
         vendor/bin/typo3 http-guard:doctor
 
-    :literal:`policyRevision` muss den Wert aus Schritt 1 haben oder den, der nach
-    den Korrekturen in Schritt 5 notiert wurde. Bei einem anderen Wert ändert noch
-    eine Datei die Policy nur unter dem alten Schlüssel, zum Beispiel indem sie ein
-    Profil entfernt, oder ein Listener aus Schritt 5 oder eine
-    :file:`ext_localconf.php` ändert sie zu spät, oder die Optionen innerhalb eines
-    Endpoint-Profils stehen in einer anderen Reihenfolge, was die Regeln nicht
-    ändert.
+    :literal:`policyRevision` muss den Wert haben, der auf demselben System notiert
+    wurde, in Schritt 1 oder nach den Korrekturen in Schritt 5. Bei einem anderen
+    Wert ändert noch eine Datei die Policy nur unter dem alten Schlüssel, zum
+    Beispiel indem sie ein Profil entfernt, oder ein Listener aus Schritt 5 oder
+    eine :file:`ext_localconf.php` ändert sie zu spät, oder die Optionen innerhalb
+    eines Endpoint-Profils stehen in einer anderen Reihenfolge, was die Regeln
+    nicht ändert.
 
     :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden und
     darf in keinem Modus :literal:`configuration_invalid` melden. Startet TYPO3
@@ -421,7 +428,10 @@ können Seiten mit dem Status 500 enden:
 
 1.  Den Cronjob des TYPO3-Schedulers anhalten.
 2.  :file:`typo3conf/ext`, :file:`typo3conf/autoload` und die Einstellungen aus
-    den Schritten 3 und 4 kopieren. Den Ordner
+    den Schritten 3 und 4 kopieren. Hat das Live-System eine eigene Policy oder
+    andere eigene Einstellungen, die Dateien mit ihnen nicht kopieren, denn das
+    würde sie ersetzen. Stattdessen die Änderungen aus den Schritten 3 und 4 in den
+    Dateien des Live-Systems vornehmen. Den Ordner
     :file:`typo3conf/ext/nr_http_guard` auf dem Live-System behalten, bis der
     nächste Schritt erledigt ist, auch wenn das Staging-System ihn nicht mehr
     hat.
@@ -505,8 +515,11 @@ auf dem Rückweg. :ref:`installation-update` zeigt, wie sich das Install Tool
         der Caches danach. Ohne eigenen Log-Writer enthält das Log unter
         :file:`typo3temp/var/log/` nur abgelehnte Anfragen. Gibt es kein solches
         Ereignis, eine abgelehnte Anfrage auslösen, wie :ref:`installation-check`
-        beschreibt. Im Modus :literal:`disabled` schreibt HTTP Guard keine
-        Ereignisse, der Vergleich entfällt.
+        beschreibt. Im Modus :literal:`disabled` beurteilt HTTP Guard keine Anfrage,
+        deshalb gibt es normalerweise kein Ereignis für den Vergleich. Dann in allen
+        Extensions nach den Listenern aus Schritt 5 suchen. Ein Ereignis mit dem
+        Ursachencode :literal:`configuration_invalid` weist auf einen Handler hinter
+        HTTP Guard hin.
     * - :literal:`http-guard:config-check` mit der neuen Version
       - Dasselbe Feld eines Ereignisses der neuen Version, ebenfalls neuer als die
         letzte Änderung und das Leeren der Caches danach. Ein solches Ereignis hat

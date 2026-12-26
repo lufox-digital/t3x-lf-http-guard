@@ -18,8 +18,9 @@ This page describes the switch. A new installation starts with
 
 Packagist marks the former package as abandoned and names the new one. After an
 update to 0.2.1, :literal:`composer audit` therefore ends with an error, although
-no security advisory exists for this version. The switch removes this cause. Until
-then, :literal:`composer config audit.abandoned report` turns the error into a
+no security advisory exists for this version. The switch removes this cause. With
+TYPO3 13.4 the error can stay, because :literal:`doctrine/annotations` has the same
+mark. :literal:`composer config audit.abandoned report` turns the error into a
 notice, for every abandoned package of the project, and
 :literal:`composer config --unset audit.abandoned` takes that back.
 
@@ -222,20 +223,25 @@ read :ref:`rename-lufox-buttons` as well.
         :literal:`configuration_invalid`, look for listeners for the
         :php:`BootCompletedEvent` in all extensions, also in those of other vendors.
         If one changes the policy and has no entry, store its part in
-        :file:`additional.php` above the lines from step 3. If one adds a handler,
-        it needs the entry from above too. If its vendor offers no such version,
-        undo the corrections and stay with 0.2.1. After each of these changes, run
-        the three commands again.
+        :file:`additional.php`, below the policy and above the lines from step 3. If
+        one adds a handler, it needs the entry from above too. If its vendor offers
+        no such version, undo the corrections and stay with 0.2.1. After each of
+        these changes, run the three commands again. If :literal:`policyRevision`
+        stays the same after you have stored a part of the policy, this part has no
+        effect at its place.
     3.  Note the :literal:`policyRevision` of the last run, and compare with it in
         steps 7 and 8. If you return to code without the corrections, the value from
         the beginning applies again.
 
     Run the command from step 1 on the live system too, before you deploy anything
-    there. If it shows another value than on the staging system, or if other
-    extensions are active there, deploy the corrections there on their own first,
-    repeat this check there and note the value of the live system. A part of the
-    policy that gets lost there belongs in the :file:`additional.php` of that
-    system.
+    there, and note its value. If it differs from the one of the staging system, or
+    if other extensions are active there, look for such listeners in the extensions
+    of the live system as well. Then deploy the corrections and the changes from
+    item 2 there together, and nothing else yet: with the corrections alone, the
+    live system can send requests that its policy forbids, or none at all. If it has
+    an :file:`additional.php` of its own, the lost parts of the policy belong in that
+    file. Repeat the check there, and compare with the value of the live system in
+    steps 7 and 8.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
     the interfaces. The new package has no aliases for the old class names, and
@@ -348,8 +354,8 @@ read :ref:`rename-lufox-buttons` as well.
         vendor/bin/typo3 http-guard:config-check
         vendor/bin/typo3 http-guard:doctor
 
-    :literal:`policyRevision` must have the value from step 1, or the one that
-    you noted after the corrections in step 5. With another value, a file still
+    :literal:`policyRevision` must have the value that you noted on the same system,
+    in step 1 or after the corrections in step 5. With another value, a file still
     changes the policy only under the old key, for example by removing a profile,
     or a listener from step 5 or an :file:`ext_localconf.php` changes it too late,
     or the options within an endpoint profile stand in another order, which does
@@ -397,9 +403,11 @@ maintenance window, because pages can end with status 500 in the meantime:
 
 1.  Stop the cron job of the TYPO3 scheduler.
 2.  Copy :file:`typo3conf/ext`, :file:`typo3conf/autoload` and the settings of
-    steps 3 and 4. Keep the folder :file:`typo3conf/ext/nr_http_guard` on the
-    live system until the next step is done, even if the staging system no
-    longer has it.
+    steps 3 and 4. If the live system has a policy or other settings of its own,
+    do not copy the files that hold them: that would replace them. Make the changes
+    of steps 3 and 4 in the files of the live system instead. Keep the folder
+    :file:`typo3conf/ext/nr_http_guard` on the live system until the next step is
+    done, even if the staging system no longer has it.
 3.  Copy :file:`typo3conf/PackageStates.php` **last of all**. This file holds
     the list of active extensions. If other extensions are active on the live
     system than on the staging system, keep the file of the live system and the
@@ -477,7 +485,9 @@ even while every page ends with status 500.
         writer of your own, the log in :file:`typo3temp/var/log/` holds only
         refused requests. If there is no such event, cause a refused request, as
         :ref:`installation-check` describes. In :literal:`disabled` mode, HTTP Guard
-        writes no events, so there is nothing to compare.
+        judges no request, so there is normally no event to compare. Then look for
+        the listeners from step 5 in all extensions. An event with the reason code
+        :literal:`configuration_invalid` points to a handler behind HTTP Guard.
     * - :literal:`http-guard:config-check` with the new version
       - The same field of an event of the new version, again newer than your last
         change and the cache flush after it. Such an event has the component
