@@ -175,6 +175,19 @@ final class MiddlewareRegistryContractTest extends TestCase
         self::assertSame($before, $GLOBALS['TYPO3_CONF_VARS']);
     }
 
+    /** TYPO3 boots a second container when it sets up an extension: a part of the policy under the former key counts there as well. */
+    public function testALaterChangeUnderTheFormerKeyIsNoticed(): void
+    {
+        $this->fixture                                          = new AdapterRuntimeFixture(register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'];
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->bootCompleted();
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']['deniedCidrs'] = ['203.0.113.0/24'];
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('configuration_invalid');
+        $this->fixture->middleware->bootCompleted();
+    }
+
     #[DataProvider('guardSides')]
     public function testBothRegisteredMiddlewareCallbacksRevalidateBeforeAnOfflineLeaf(string $side): void
     {

@@ -10,9 +10,11 @@ declare(strict_types=1);
 namespace Lufox\LfHttpGuard\EventListener;
 
 use Closure;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
 use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
 use TYPO3\CMS\Core\Core\Event\BootCompletedEvent;
+use UnexpectedValueException;
 
 final readonly class RegisterGuardListener
 {
@@ -35,6 +37,11 @@ final readonly class RegisterGuardListener
                 ['configuration_invalid', 'transport_unsupported', 'proxy_unsupported'],
                 true,
             )) {
+                $explanation = $exception->reasonCode() === 'configuration_invalid' ? (new ConfigurationLoader())->explanation() : '';
+                if ($explanation !== '') {
+                    // The page stays an error, and the message in the log of TYPO3 names the setting.
+                    throw new UnexpectedValueException($exception->getMessage() . '. ' . $explanation, 1798297200, $exception);
+                }
                 throw $exception;
             }
             $this->boot->recordAndBlock($exception->reasonCode());
