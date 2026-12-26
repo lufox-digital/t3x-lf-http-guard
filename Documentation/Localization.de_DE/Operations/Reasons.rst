@@ -63,12 +63,13 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
     * - :literal:`configuration_invalid`
       - Schemafehler, widersprüchliche Registry oder Middlewareposition oder ein
         Request der RequestFactory oder des HTTP-Clients im Container, bevor
-        der Guard registriert ist. Bei :literal:`http-guard:doctor` auch ein
-        Service-Container aus den Dateien von 0.2.0 oder früher nach einem
-        Update.
+        der Guard registriert ist. Auch eine Policy, deren Optionen nur unter
+        dem früheren Schlüssel :literal:`nr_http_guard` stehen.
       - :literal:`config-check`, :literal:`doctor` und Serviceverdrahtung
         prüfen; fehlerhaften Deploymentstand beheben. Nach einem Update zuerst
-        die Schritte unter :ref:`installation-update` ausführen. Scheitert nur
+        die Schritte unter :ref:`installation-update` ausführen. Für den
+        früheren Schlüssel listet :literal:`config-check` die Optionen auf, und
+        :ref:`rename-lufox-refusal` nennt die Abhilfe. Scheitert nur
         :literal:`typo3 setup`, ist zu prüfen, ob eine
         :file:`ext_localconf.php` es nicht verträgt, zweimal zu laufen, zum
         Beispiel weil sie das ganze Array :literal:`HTTP.handler` zuweist,

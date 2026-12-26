@@ -115,6 +115,11 @@ schedules, separately from historical measurements.
 
 ## Publication and production use
 
+The first release with the Lufox names, version 0.3.0, needs further steps on
+Packagist, in TER and on docs.typo3.org, some of them before the names reach
+`main`. [ADR-0022](Documentation/Adr/ADR-0022-LufoxNames.rst#adr-0022-consequences)
+lists them.
+
 Contributions do not authorize a new release or deployment. Published alpha
 artifacts and their verification are documented in
 [Release provenance](Documentation/Development/ReleaseProvenance.rst).

@@ -25,19 +25,20 @@ to verified IP addresses.
 Version 0.2.1 is an alpha release. It includes the security core, the TYPO3
 adapter, the address rules and this manual in **one** extension with the key
 :literal:`lf_http_guard`. A classic installation requires neither a Composer
-command nor an additional HTTP Guard package.
+command nor an additional HTTP Guard package. The 0.1 and 0.2 releases have the
+former name :literal:`nr_http_guard`; see :ref:`rename-lufox`.
 
 .. _http-guard-start:
 
 Install and activate
 ====================
 
-For a Composer project, install the published 0.2 series and rebuild caches:
+For a Composer project, install the extension and rebuild caches:
 
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.2
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
 
 Composer registers the extension automatically. For a classic installation,

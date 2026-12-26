@@ -4,6 +4,22 @@
 Changelog
 =========
 
+.. _changelog-unreleased:
+
+Unveröffentlicht
+================
+
+Die Extension hat einen neuen Namen. Der Extension-Schlüssel
+:literal:`nr_http_guard` heißt jetzt :literal:`lf_http_guard`, das
+Composer-Paket :literal:`netresearch/nr-http-guard` heißt
+:literal:`lufox/lf-http-guard`, und die Namespaces beginnen mit :php:`Lufox`
+statt :php:`Netresearch`. Policy, Log-Einstellungen und eine Hostliste für HTTP
+Guard ziehen auf die neuen Namen um. Optionen, die nur unter dem früheren
+Schlüssel stehen, stoppen TYPO3 mit einer Meldung, die sie nennt. Befehle,
+Optionen, Ursachencodes und Policyrevisionen bleiben gleich. Diese Änderung ist
+für jede Installation nicht abwärtskompatibel: :ref:`rename-lufox` beschreibt
+den Umstieg, :ref:`adr-0022` die Gründe.
+
 .. _changelog-021:
 
 Version 0.2.1 (2026-12-26)
