@@ -242,7 +242,9 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     stattdessen :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`
     verwenden. Steht HTTP Guard in der :file:`composer.json` unter
     :literal:`require-dev`, die ersten beiden Befehle mit :literal:`--dev`
-    aufrufen.
+    aufrufen. Composer 2.9.0 und 2.9.1 lehnen das Update ab, wenn für die
+    installierte TYPO3-Version eine Sicherheitslücke bekannt ist, deshalb zuerst
+    Composer selbst aktualisieren.
 
     Composer installiert nicht beide Versionen von HTTP Guard. Meldet es einen
     Konflikt, benötigt ein anderes Paket noch das alte, und

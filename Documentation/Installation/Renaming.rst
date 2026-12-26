@@ -229,7 +229,9 @@ read :ref:`rename-lufox-buttons` as well.
     this command names Guzzle, the lock file holds a version that is too old. Then
     use :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"` instead. If
     :file:`composer.json` lists HTTP Guard under :literal:`require-dev`, add
-    :literal:`--dev` to the first two commands.
+    :literal:`--dev` to the first two commands. Composer 2.9.0 and 2.9.1 refuse
+    the update if the installed TYPO3 version has a known security advisory, so
+    update Composer itself first.
 
     Composer does not install both versions of HTTP Guard. If it reports a
     conflict, another package still requires the old one, and

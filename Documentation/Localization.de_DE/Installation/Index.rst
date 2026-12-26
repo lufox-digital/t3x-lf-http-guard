@@ -40,6 +40,8 @@ Guzzle 8.5.4, lehnt Composer den ersten Befehl ab. Dann beide mit aktualisieren:
 Die Option :literal:`--with-all-dependencies`, die Composer vorschlägt, nicht
 verwenden. Sie gibt auch den TYPO3 Core frei, und Composer ab Version 2.9 bricht
 dann ab, wenn für die installierte TYPO3-Version eine Sicherheitslücke bekannt ist.
+Mit Composer 2.9.0 und 2.9.1 scheitern in einem solchen Projekt auch die beiden
+Wege oben, deshalb zuerst Composer selbst aktualisieren.
 
 Composer registriert die Extension automatisch. Nach dem Neuaufbau der
 Caches gilt für gewöhnliche RequestFactory-Aufrufe der geschützte
