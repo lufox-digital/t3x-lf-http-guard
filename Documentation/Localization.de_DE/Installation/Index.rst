@@ -45,7 +45,7 @@ Wege oben, deshalb zuerst Composer selbst aktualisieren.
 
 Composer registriert die Extension automatisch. Nach dem Neuaufbau der
 Caches gilt für gewöhnliche RequestFactory-Aufrufe der geschützte
-Standardmodus. Version 0.2.1 ist eine Alpha-Version zur Evaluierung. Die
+Standardmodus. Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Die
 aufgelösten Dependencies sind vor dem Deployment mit
 :ref:`installation-requirements` abzugleichen. Eine separate
 HTTP-Guard-Bibliothek ist nicht nötig.

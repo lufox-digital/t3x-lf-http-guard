@@ -4,10 +4,10 @@
 Changelog
 =========
 
-.. _changelog-unreleased:
+.. _changelog-030:
 
-Unreleased
-==========
+Version 0.3.0 (2026-12-27)
+==========================
 
 The extension has a new name. The extension key :literal:`nr_http_guard` is now
 :literal:`lf_http_guard`, the Composer package
@@ -35,6 +35,10 @@ The manual names commands with which Composer installs the extension also when t
 lock file holds an older Guzzle or :literal:`symfony/console`, see
 :ref:`installation-composer`. It also says which entry an event listener needs
 that adds a handler or changes the policy, see :ref:`security-coverage`.
+
+Public Fetch sends the :literal:`User-Agent` :literal:`HTTP-Guard-PublicFetch/0.3`. The
+operator of a server may have a rule for the former value
+:literal:`HTTP-Guard-PublicFetch/0.2`.
 
 .. _changelog-021:
 

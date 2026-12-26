@@ -4,10 +4,10 @@
 Changelog
 =========
 
-.. _changelog-unreleased:
+.. _changelog-030:
 
-Unveröffentlicht
-================
+Version 0.3.0 (2026-12-27)
+==========================
 
 Die Extension hat einen neuen Namen. Der Extension-Schlüssel
 :literal:`nr_http_guard` heißt jetzt :literal:`lf_http_guard`, das
@@ -38,6 +38,10 @@ installiert, wenn die Lock-Datei ein älteres Guzzle oder
 :literal:`symfony/console` enthält, siehe :ref:`installation-composer`. Es nennt
 auch den Eintrag, den ein Event-Listener braucht, der einen Handler ergänzt oder
 die Policy ändert, siehe :ref:`security-coverage`.
+
+Public Fetch sendet den Header :literal:`User-Agent` mit dem Wert
+:literal:`HTTP-Guard-PublicFetch/0.3`. Der Betreiber eines Servers kann eine
+Regel für den bisherigen Wert :literal:`HTTP-Guard-PublicFetch/0.2` haben.
 
 .. _changelog-021:
 

@@ -43,7 +43,7 @@ installed TYPO3 version has a known security advisory. With Composer 2.9.0 and
 first.
 
 Composer registers the extension automatically. After rebuilding caches,
-ordinary RequestFactory calls use the protected default. Version 0.2.1
+ordinary RequestFactory calls use the protected default. Version 0.3.0
 is an alpha for evaluation. Review the project's resolved dependencies
 against :ref:`installation-requirements` before deployment. No separate HTTP
 Guard library is needed.
