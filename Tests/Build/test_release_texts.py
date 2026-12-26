@@ -25,10 +25,19 @@ class ReleaseTextsTest(unittest.TestCase):
             with self.subTest(manual=str(manual.relative_to(ROOT))):
                 self.assertIn(command, page.partition('.. _installation-composer:')[2].partition('\n.. _')[0])
                 self.assertIn(f':literal:`^{line}`', page.partition('.. _installation-update:')[2].partition('\n.. _')[0])
-                self.assertIn(command, (manual / 'Installation/Renaming.rst').read_text())
+                self.assert_the_switch_never_leaves_a_project_without_the_guard((manual / 'Installation/Renaming.rst').read_text(), line)
         for page in [*ROOT.glob('*.md'), *(ROOT / 'Documentation').rglob('*.rst')]:
             with self.subTest(page=str(page.relative_to(ROOT))):
                 self.assertLessEqual(set(re.findall(rf"{self.manifest['name']}:\^([\d.]+)", page.read_text())), {line})
+
+    def assert_the_switch_never_leaves_a_project_without_the_guard(self, page, line):
+        """After a failed "composer require" without --no-update, composer.json names neither package, and the next update removes the guard."""
+        name = self.manifest['name']
+        self.assertIn('\n'.join((
+            '        composer remove --no-update netresearch/nr-http-guard',
+            f'        composer require --no-update {name}:^{line}',
+            f'        composer update {name} --with-dependencies',
+        )), page)
 
     def test_the_section_about_updates_names_the_option_that_blocks_the_way_back(self):
         """A version without connection profiles rejects the key, and then not even cache:flush works."""

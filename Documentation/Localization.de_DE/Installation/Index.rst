@@ -32,8 +32,8 @@ Composer registriert die Extension automatisch. Nach dem Neuaufbau der
 Caches gilt für gewöhnliche RequestFactory-Aufrufe der geschützte
 Standardmodus. Version 0.2.1 ist eine Alpha-Version zur Evaluierung. Die
 aufgelösten Dependencies sind vor dem Deployment mit
-:ref:`installation-requirements` abzugleichen. Die Extension benötigt kein
-zusätzliches :literal:`netresearch/http-guard`.
+:ref:`installation-requirements` abzugleichen. Eine separate
+HTTP-Guard-Bibliothek ist nicht nötig.
 
 .. note::
     Die Releases der Reihen 0.1 und 0.2 heißen :literal:`nr_http_guard`, als

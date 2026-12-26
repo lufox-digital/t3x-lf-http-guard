@@ -30,8 +30,8 @@ Install the extension from
 Composer registers the extension automatically. After rebuilding caches,
 ordinary RequestFactory calls use the protected default. Version 0.2.1
 is an alpha for evaluation. Review the project's resolved dependencies
-against :ref:`installation-requirements` before deployment. The extension
-does not require an additional :literal:`netresearch/http-guard` package.
+against :ref:`installation-requirements` before deployment. No separate HTTP
+Guard library is needed.
 
 .. note::
     The 0.1 and 0.2 releases are called :literal:`nr_http_guard`, as a Composer

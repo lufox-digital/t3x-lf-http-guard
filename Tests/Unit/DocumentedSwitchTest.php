@@ -11,14 +11,22 @@ namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use Lufox\HttpGuard\GuardConfig;
 use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Service\DependencyOrderingService;
 
-/** The code for config/system/additional.php that the manual prints for the switch from nr_http_guard, run below the policy of a project. */
+/** What the manual prints for the switch from nr_http_guard: code for config/system/additional.php, run below the policy of a project, and entries for listeners. */
 final class DocumentedSwitchTest extends TestCase
 {
     /** The releases 0.1.x and 0.2.x of the extension have this key. */
     private const FORMER_KEY = 'nr_http_guard';
+
+    private const FORMER_LISTENER = 'nr-http-guard/register';
+
+    /** An identifier between the former and the present one of the guard. */
+    private const LISTENER = 'my-site/boot';
 
     private const POLICY = [
         'mode'        => 'observe',
@@ -76,6 +84,65 @@ final class DocumentedSwitchTest extends TestCase
                 ];
             }
         }
+    }
+
+    /** TYPO3 orders listeners by their identifiers, so a listener can run at another time than with the former version. */
+    public function testAListenerWithoutAnEntryRunsAfterTheGuardNowAndRanBeforeItWithTheFormerName(): void
+    {
+        self::assertSame([self::LISTENER, self::FORMER_LISTENER], $this->orderOf(self::FORMER_LISTENER, []));
+        $listener = $this->registeredListener();
+        self::assertSame([$listener, self::LISTENER], $this->orderOf($listener, []));
+    }
+
+    #[DataProvider('pagesWithEntries')]
+    public function testThePrintedEntriesPlaceAListenerBesideTheOneOfTheGuard(string $page, bool $worksWithBothVersions): void
+    {
+        $text = (string) file_get_contents(dirname(__DIR__, 2) . '/Documentation/' . $page);
+        preg_match_all("/:literal:`(before|after): '([^']+)'`/", $text, $entries, PREG_SET_ORDER);
+        $relations = array_unique(array_column($entries, 1));
+        sort($relations);
+        self::assertSame(['after', 'before'], $relations, $page);
+        foreach ($entries as [, $relation, $identifiers]) {
+            foreach ([$this->registeredListener(), ...$worksWithBothVersions ? [self::FORMER_LISTENER] : []] as $guard) {
+                self::assertSame(
+                    $relation === 'before' ? [self::LISTENER, $guard] : [$guard, self::LISTENER],
+                    $this->orderOf($guard, [$relation => explode(',', $identifiers)]),
+                    $relation . ' ' . $guard,
+                );
+            }
+        }
+    }
+
+    /** @return iterable<string,array{string,bool}> */
+    public static function pagesWithEntries(): iterable
+    {
+        foreach (['English' => '', 'German' => 'Localization.de_DE/'] as $language => $directory) {
+            yield $language . ', switch' => [$directory . 'Installation/Renaming.rst', true];
+            yield $language . ', security' => [$directory . 'Security/Index.rst', false];
+        }
+    }
+
+    /**
+     * @param array<string,list<string>> $entry of the listener of a project
+     *
+     * @return list<int|string> both listeners in the order in which TYPO3 calls them
+     */
+    private function orderOf(string $guard, array $entry): array
+    {
+        return array_values(array_intersect(
+            array_keys((new DependencyOrderingService())->orderByDependencies([self::LISTENER => $entry, $guard => []])),
+            [self::LISTENER, $guard],
+        ));
+    }
+
+    private function registeredListener(): string
+    {
+        $services = Yaml::parseFile(dirname(__DIR__, 2) . '/Configuration/Services.yaml', Yaml::PARSE_CUSTOM_TAGS);
+        self::assertIsArray($services);
+        $identifier = $services['services'][RegisterGuardListener::class]['tags'][0]['identifier'] ?? null;
+        self::assertIsString($identifier);
+
+        return $identifier;
     }
 
     /** Runs the one PHP block of the page that contains this text. */

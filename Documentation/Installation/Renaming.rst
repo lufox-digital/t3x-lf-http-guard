@@ -91,6 +91,9 @@ read :ref:`rename-lufox-buttons` as well.
             composer.json config packages
         grep -rnE "['\"]Netresearch['\"]" config packages
 
+    Add further folders with code of your own to both commands, for example
+    :file:`src`, :file:`local_packages` or :file:`Tests`.
+
     A classic installation has its settings and extensions below
     :file:`typo3conf/`. Leave out HTTP Guard itself, which contains old names in
     both versions:
@@ -149,10 +152,41 @@ read :ref:`rename-lufox-buttons` as well.
     and a listener that sends a request before the registration can stop every
     page.
 
-    Change a requirement for the old package in :file:`composer.json` and
-    :file:`ext_emconf.php` of your extensions too. Otherwise Composer reports a
-    conflict, and the Extension Manager activates the old version again. In a
-    classic installation, make these changes during step 6.
+    The new name also changes an order. TYPO3 loads extensions that do not
+    depend on each other in the order of their keys, and it calls the listeners
+    of an event in the order of their identifiers. Names between :literal:`lf`
+    and :literal:`nr`, for example :literal:`mask`, :literal:`my_site` or
+    :literal:`news`, stood before HTTP Guard and now stand after it. If one of
+    your extensions has such a key, or one of its listeners such an identifier,
+    look for these three places. The search from step 2 does not find them. The
+    corrections work with both versions, so make them before step 6, in a
+    classic installation too:
+
+    *   A listener for the :php:`BootCompletedEvent` that adds a handler to
+        :literal:`HTTP.handler` or changes the policy. Give it the entry
+        :literal:`before: 'nr-http-guard/register,lf-http-guard/register'`.
+        Without it, every request fails because the handler stands behind the
+        last one of HTTP Guard, or the change of the policy has no effect, and
+        **nothing reports this**.
+    *   An entry for :php:`Psr\Http\Message\RequestFactoryInterface` in
+        :file:`Services.yaml` that creates a :php:`RequestFactory` of the Core or
+        of a class derived from it. TYPO3 no longer starts with it. Remove the
+        entry, or replace :literal:`class` by
+        :literal:`alias: TYPO3\CMS\Core\Http\RequestFactory`.
+    *   A request in an :file:`ext_localconf.php`. HTTP Guard may refuse it now,
+        and if your code does not catch the exception, every page ends with
+        status 500. Send it in a listener for the :php:`BootCompletedEvent` with
+        the entry
+        :literal:`after: 'nr-http-guard/register,lf-http-guard/register'`.
+
+    Change a requirement for the old package in your extensions too: in
+    :file:`composer.json` to :literal:`"lufox/lf-http-guard": "^0.3"` and in
+    :file:`ext_emconf.php` to
+    :literal:`'lf_http_guard' => '0.3.0-0.3.99'`. With the old name, Composer
+    reports a conflict, and the Extension Manager activates the old version
+    again. With the new name and :literal:`^0.2`, Composer can install the old
+    code, which does not read the policy under the new key. In a classic
+    installation, make these changes during step 6.
 
 6.  Exchange the extension.
 
@@ -162,14 +196,18 @@ read :ref:`rename-lufox-buttons` as well.
         :caption: Exchange the package in a Composer project
 
         composer remove --no-update netresearch/nr-http-guard
-        composer require lufox/lf-http-guard:^0.3
+        composer require --no-update lufox/lf-http-guard:^0.3
+        composer update lufox/lf-http-guard --with-dependencies
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
 
-    Composer does not install both packages. If it reports a conflict, another
-    package still requires the old one, and
-    :literal:`composer why netresearch/nr-http-guard` names it. Update that
-    package in the same :literal:`composer require` command.
+    The old version stays installed until :literal:`composer update` succeeds. If
+    this command names a package such as Guzzle that your project requires itself,
+    use :literal:`--with-all-dependencies` in place of the last option.
+    Composer does not install both versions of HTTP Guard. If it reports a
+    conflict, another package still requires the old one, and
+    :literal:`composer why netresearch/nr-http-guard` names it. Add the name of
+    that package to the :literal:`composer update` command.
 
     In a classic installation, use a maintenance window, because no request is
     checked while neither version is active. If the live system gets its files
@@ -194,10 +232,12 @@ read :ref:`rename-lufox-buttons` as well.
 
     In another order, every page can end with status 500, and the Extension
     Manager no longer opens: when one of your extensions misses HTTP Guard, or
-    when both versions are active, which TYPO3 does not prevent. Then remove the
-    entries of your extensions from :file:`typo3conf/PackageStates.php`, and
-    also the entry :literal:`lf_http_guard` if both versions stand there. Reload
-    PHP-FPM, run :literal:`cache:flush` and continue in the right order.
+    when both versions are active, which TYPO3 does not prevent. A request in an
+    :file:`ext_localconf.php` has the same effect. Then remove the entries of
+    your extensions from :file:`typo3conf/PackageStates.php`, and also the entry
+    :literal:`lf_http_guard` if both versions stand there. Reload PHP-FPM, run
+    :literal:`dumpautoload` and :literal:`cache:flush`, and continue in the right
+    order.
 
 7.  Restart PHP-FPM and all long-lived workers, then open a page and check the
     result. If the page ends with status 500, run :literal:`cache:flush` and
@@ -211,13 +251,17 @@ read :ref:`rename-lufox-buttons` as well.
 
     :literal:`policyRevision` must have the value from step 1. With another
     value, a file still changes the policy only under the old key, for example
-    by removing a profile, or the options within an endpoint profile stand in
-    another order, which does not change the rules. :literal:`doctor` must end
-    with exit code 0 in :literal:`enforce` mode. Then
-    :ref:`send two real requests <installation-check>`, a permitted and a forbidden
-    one, and look for the refused one in the decision log. Repeat the search from
-    step 2: only the settings of steps 3 and 4, and those of other extensions of
-    this vendor, may still have an old name.
+    by removing a profile, or a listener from step 5 changes it too late, or the
+    options within an endpoint profile stand in another order, which does not
+    change the rules. :literal:`doctor` must end with exit code 0 in
+    :literal:`enforce` mode. If TYPO3 does not start or :literal:`doctor` fails,
+    and no message names the policy, look at the three places in step 5, also in
+    extensions of other vendors.
+
+    Then :ref:`send two real requests <installation-check>`, a permitted and a
+    forbidden one, and look for the refused one in the decision log. Repeat the
+    search from step 2: only the settings of steps 3 and 4, and those of other
+    extensions of this vendor, may still have an old name.
 
 8.  Rename :literal:`nr_http_guard` to :literal:`lf_http_guard` in the policy
     itself, and delete the lines from step 3, which only copy it. Remove the
@@ -252,7 +296,9 @@ maintenance window, because pages can end with status 500 in the meantime:
     system than on the staging system, keep the file of the live system and the
     folders of these extensions. Replace only the entry :literal:`nr_http_guard`
     by :literal:`lf_http_guard` in it, both the key and the path, and then run
-    :literal:`dumpautoload`.
+    :literal:`dumpautoload`. TYPO3 sorts the list again when somebody activates or
+    deactivates an extension, so check the places in step 5 even if every page
+    works now.
 4.  Reload PHP-FPM, then run :literal:`extension:setup` and
     :literal:`cache:flush`.
 5.  Start the cron job again and continue with step 7.
@@ -385,7 +431,7 @@ holds does not stop TYPO3. Only :literal:`policyRevision` shows it, which step 7
 compares. A further entry in a list of a profile or of a static host does stop
 TYPO3, because it permits more.
 
-In three rare cases TYPO3 also starts although a rule of the project is missing,
+In four rare cases TYPO3 also starts although a rule of the project is missing,
 and only :literal:`policyRevision` shows it:
 
 *   Another file removes a part of the policy only under the old key, for example
@@ -396,11 +442,27 @@ and only :literal:`policyRevision` shows it:
 *   The policy was moved to the new key instead of being copied, and another
     file still shortens a list of a profile only under the old key.
 *   The new key has no value, and an extension adds its own part under it.
+*   An extension changes the policy after HTTP Guard has read it: in a listener
+    for the :php:`BootCompletedEvent` that runs later than
+    :literal:`lf-http-guard/register`, or in an :file:`ext_localconf.php` that
+    TYPO3 loads after the one of an extension that already uses HTTP Guard
+    there. Set the option in :file:`additional.php`, or give the listener the
+    entry from step 5.
 
 The message stands in the TYPO3 log, and the commands show it. It names the
 first three options with their path, for example
 :literal:`endpoints.acme-feed`; :literal:`http-guard:config-check` lists all of
-them. HTTP Guard does not start with the rest of the policy or with the default
+them. It contains no host names: a static host is named by its position under the
+old key, so :literal:`resolver.staticHosts#2` is the second one.
+
+If an extension needs the HTTP client while TYPO3 still starts, only
+:literal:`configuration_invalid` can appear. With a listener that runs after the
+registration of HTTP Guard, this affects the :literal:`http-guard:*` commands:
+open a page and read the log. With an earlier listener or an
+:file:`ext_localconf.php`, the message is missing everywhere: compare the two
+keys by hand.
+
+HTTP Guard does not start with the rest of the policy or with the default
 policy: profiles, :literal:`deniedCidrs` or other rules of the project would be
 missing, and nobody would notice.
 

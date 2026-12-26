@@ -65,7 +65,7 @@ The extension has the names of Lufox in every place where it chooses the name:
     holds an option that the policy lacks or sets differently, and when the new
     key has no value. It uses neither the rest of the policy nor its default
     policy instead, because rules of the project would then be lost, and nobody
-    would notice. :ref:`rename-lufox-refusal` names three rare cases that it does
+    would notice. :ref:`rename-lufox-refusal` names four rare cases that it does
     not recognize.
 *   :file:`composer.json` and :file:`ext_emconf.php` declare a conflict with
     the former package, because two guards in one installation register
@@ -109,9 +109,14 @@ Consequences
 
 The first release with the new names is a breaking change. TER never announces it
 to an installation of :literal:`nr_http_guard`. Composer names the new package
-once the former one is marked as abandoned, in step 2 below. Settings that
+once the former one is marked as abandoned, in step 5 below. Settings that
 nothing checks, such as a log writer for the former component, lose their effect
 without a message. The page about the switch names them.
+
+The names also decide an order. TYPO3 sorts extensions without a dependency by
+their key and event listeners by their identifier, so HTTP Guard now comes before
+names such as :literal:`mask` or :literal:`news`. The page about the switch names
+the code that this affects.
 
 Packagist lists every tag and branch of a repository under each package that
 points to it, whatever name :file:`composer.json` contains. The two packages
@@ -129,24 +134,35 @@ The first release therefore needs these steps, which no workflow does:
 2.  Then, and before the new names reach the branch :literal:`main`, let
     :literal:`netresearch/nr-http-guard` on Packagist point to
     `typo3_http_guard-0.2 <https://github.com/lufox-digital/typo3_http_guard-0.2>`_,
-    a repository of its own that ends with this release. The
-    :file:`composer.json` on its default branch marks the package as abandoned,
-    with :literal:`lufox/lf-http-guard` as the replacement. Switch GitHub Actions
-    off there before the first push, otherwise the copied workflows start. Packagist offers a
-    later release with the former names under the former package name only if
-    that repository has its tag.
+    a repository of its own that ends with this release. Switch GitHub Actions
+    off there before the first push, otherwise the copied workflows start.
+    Packagist offers a later release with the former names under the former
+    package name only if that repository has its tag. If this repository has
+    published a security advisory for the former package, publish it there too
+    before you change Packagist. According to its source code, Packagist drops an
+    advisory once no package of the affected vendor points to the repository that
+    published it.
 3.  Register the key :literal:`lf_http_guard` in TER; done on 26 December 2026.
     This needs no upload, but it has to come before step 4: TER imports TYPO3
     packages from Packagist by itself and does not let anybody register the key
     of such a package.
-4.  Between the merge and the tag, submit :literal:`lufox/lf-http-guard` to
-    Packagist, which takes the name from :literal:`main`. If the key or the
-    package is missing at the tag, the job for that registry fails after the
-    release on GitHub is public. Set the version 0.3.0 and the conflict with
-    :literal:`netresearch/nr-http-guard` in :file:`composer.json` only after the
-    merge: Packagist gives each branch the package name of :literal:`main`, so
-    before the merge the entry is a conflict of the package with itself.
-5.  After the upload to TER, request the approval of the manual on
-    docs.typo3.org.
-6.  Then change the links to package and manual in :file:`.bestpractices.json`,
+4.  Merge the new names only shortly before the tag. From the merge until the
+    release, README and manual name a package that has no usable version yet.
+    Prepare the change that sets version 0.3.0 and the conflict with
+    :literal:`netresearch/nr-http-guard` in :file:`composer.json`, and merge it
+    directly afterwards. Do not push its branch before step 2 is done: Packagist
+    gives each branch the package name of :literal:`main`, so until then the
+    entry is a conflict of the package with itself. Between the merge and the
+    tag, submit :literal:`lufox/lf-http-guard` to Packagist, which takes the name
+    from :literal:`main`. If the key or the package is missing at the tag, the
+    job for that registry fails after the release on GitHub is public.
+5.  As soon as Packagist offers version 0.3.0, mark the former package as
+    abandoned, with :literal:`lufox/lf-http-guard` as the replacement, in the
+    :file:`composer.json` on the default branch of its repository. Before that,
+    Composer would name a package that cannot be installed, and
+    :literal:`composer audit` would report an error that no project can solve.
+6.  After the upload to TER, request the approval of the manual on
+    docs.typo3.org. Until then, the links to it in :file:`README.md` and
+    :file:`SECURITY.md` lead nowhere.
+7.  Then change the links to package and manual in :file:`.bestpractices.json`,
     which lead to a release with the former names.

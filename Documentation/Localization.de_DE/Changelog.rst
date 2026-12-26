@@ -14,11 +14,16 @@ Die Extension hat einen neuen Namen. Der Extension-Schlüssel
 Composer-Paket :literal:`netresearch/nr-http-guard` heißt
 :literal:`lufox/lf-http-guard`, und die Namespaces beginnen mit :php:`Lufox`
 statt :php:`Netresearch`. Policy, Log-Einstellungen und eine Hostliste für HTTP
-Guard ziehen auf die neuen Namen um. Optionen, die nur unter dem früheren
-Schlüssel stehen, stoppen TYPO3 mit einer Meldung, die sie nennt. Befehle,
-Optionen, Ursachencodes und Policyrevisionen bleiben gleich. Diese Änderung ist
-für jede Installation nicht abwärtskompatibel: :ref:`rename-lufox` beschreibt
-den Umstieg, :ref:`adr-0022` die Gründe.
+Guard ziehen auf die neuen Namen um. Solange der frühere Schlüssel Optionen
+enthält, die unter dem neuen fehlen oder dort einen anderen Wert haben, stoppt
+TYPO3 mit einer Meldung, die sie nennt. TYPO3 stoppt auch, wenn der neue Schlüssel
+keinen Wert hat. Befehle, Optionen, Ursachencodes und Policyrevisionen bleiben
+gleich.
+
+Die Namen ändern auch die Reihenfolge, in der TYPO3 Extensions lädt und
+Event-Listener aufruft, was eigene Extensions betreffen kann. Diese Änderung ist
+für jede Installation nicht abwärtskompatibel: :ref:`rename-lufox` beschreibt den
+Umstieg, :ref:`adr-0022` die Gründe.
 
 .. _changelog-021:
 
