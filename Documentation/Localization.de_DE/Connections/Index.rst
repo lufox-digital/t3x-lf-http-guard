@@ -96,7 +96,7 @@ Erste Schritte
 
     Ausgabe und Exitcodes beschreibt :ref:`connections-operations`.
 3.  Die Entwicklung injiziert
-    :php:`Netresearch\HttpGuard\ConnectionClientFactoryInterface` in einen
+    :php:`Lufox\HttpGuard\ConnectionClientFactoryInterface` in einen
     Service und nennt dort das Profil: :ref:`connections-usage`. Für SFTP
     und entfernte Befehle geht es mit :ref:`connections-ssh` weiter.
 4.  Eine erlaubte Operation und eine Ablehnung über den echten Codepfad

@@ -15,9 +15,9 @@ Eine Extension, zwei interne Namespaces
     * - Pfad
       - Aufgabe
     * - :file:`Classes/`
-      - TYPO3-Adapter unter :php:`Netresearch\NrHttpGuard`.
+      - TYPO3-Adapter unter :php:`Lufox\LfHttpGuard`.
     * - :file:`Classes/HttpGuard/`
-      - Enthaltener Sicherheitskern unter :php:`Netresearch\HttpGuard`.
+      - Enthaltener Sicherheitskern unter :php:`Lufox\HttpGuard`.
     * - :file:`Configuration/`
       - TYPO3-Services, Aliases und RequestFactory-Registrierung.
     * - :file:`Resources/Private/HttpGuard/data/`

@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard;
+namespace Lufox\HttpGuard;
 
 interface OutboundPolicyExceptionInterface extends \Psr\Http\Client\ClientExceptionInterface
 {

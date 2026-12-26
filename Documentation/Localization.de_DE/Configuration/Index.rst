@@ -5,7 +5,7 @@ Konfiguration
 =============
 
 Die Policy liegt ausschließlich unter
-:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']`.
+:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`.
 Sie wird als unveränderlicher Snapshot geladen. Änderungen an
 :literal:`HTTP.allowed_hosts` oder Vaults bisherigen Hostlisten erzeugen
 keine HTTP-Guard-Endpoint-Freigabe.

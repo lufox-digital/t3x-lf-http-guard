@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use PHPUnit\Framework\TestCase;
 
 final class ConfigurationLoaderTest extends TestCase
@@ -38,14 +38,14 @@ final class ConfigurationLoaderTest extends TestCase
         $config                     = $loader->load();
         self::assertSame('enforce', $config->mode);
         self::assertSame([], $config->data['endpoints']);
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = ['mode' => 'disabled'];
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = ['mode' => 'disabled'];
         self::assertSame($config, $loader->load());
         self::assertSame('enforce', $loader->load()->mode);
     }
 
     public function testWrongDeployedTypeFailsClosed(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = 'disabled';
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = 'disabled';
         $this->expectException(PolicyException::class);
         $this->expectExceptionMessage('configuration_invalid');
         (new ConfigurationLoader())->load();
@@ -53,7 +53,7 @@ final class ConfigurationLoaderTest extends TestCase
 
     public function testUnknownFieldsAreConfigurationErrors(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = ['allowPrivate' => true];
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = ['allowPrivate' => true];
         $this->expectException(PolicyException::class);
         (new ConfigurationLoader())->load();
     }

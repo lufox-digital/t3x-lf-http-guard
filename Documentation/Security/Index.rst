@@ -239,7 +239,7 @@ handler behind it does not run. Code that adds a handler to the stack of a
 client with :php:`push()`, for example to sign or to log each request, puts it
 there. In observe and disabled mode such a handler runs, and it can change the
 request after the guard has judged it. Add it with
-:php:`before('nr/http-guard-terminal', ...)` or :php:`unshift()` instead.
+:php:`before('lf/http-guard-terminal', ...)` or :php:`unshift()` instead.
 
 The extension cannot contain arbitrary PHP code execution. These
 paths require their own integration:
@@ -247,7 +247,7 @@ paths require their own integration:
 * Early bootstrap calls before registration. The guard registers its handlers
   in a listener for :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`. A
   listener of another extension for the same event may run before it: give one
-  that sends requests the entry :literal:`after: 'nr-http-guard/register'`. In
+  that sends requests the entry :literal:`after: 'lf-http-guard/register'`. In
   enforce mode the guarded RequestFactory and the HTTP client of the container
   refuse earlier calls with :literal:`configuration_invalid`. In observe and
   disabled mode they are sent without a report.
@@ -262,7 +262,7 @@ paths require their own integration:
   array instead. The same applies to a client in the container that a project
   creates with a factory of its own or with an expression.
 * A client from whose stack code has removed the last handler of the guard with
-  :php:`remove('nr/http-guard-terminal')`. It sends without the guard and
+  :php:`remove('lf/http-guard-terminal')`. It sends without the guard and
   without a report, in enforce mode too. For the client of the container, this
   affects every service of the process.
 * A RequestFactory of the Core's own class. Code gets it from
