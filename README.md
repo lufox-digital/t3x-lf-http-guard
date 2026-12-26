@@ -73,24 +73,25 @@ internal access; a user-supplied endpoint ID does not grant that permission.
 
 The extension key is `lf_http_guard` and its Composer package name is
 `lufox/lf-http-guard`. The security core, policy data and manual are included
-in this one extension.
+in this one extension. The 0.1 and 0.2 releases have the former name
+`nr_http_guard`, Composer package `netresearch/nr-http-guard`; see
+[how to switch](Documentation/Installation/Renaming.rst).
 
 ## Installation
 
 ### Composer projects
 
-Install the published 0.2 series from
+Install the extension from
 [Packagist](https://packagist.org/packages/lufox/lf-http-guard):
 
 ```bash
-composer require lufox/lf-http-guard:^0.2
+composer require lufox/lf-http-guard:^0.3
 ```
 
-Composer registers the extension automatically. If it refuses the command because
-the lock file holds an older Guzzle, use the two commands in
-[the installation guide](Documentation/Installation/Index.rst), which also names
-the supported Core and transport requirements. Version 0.2.1 is an alpha for
-evaluation.
+Composer registers the extension automatically. Version 0.2.1 is an alpha for
+evaluation; see [the installation guide](Documentation/Installation/Index.rst)
+for the supported Core and transport requirements. An installation of
+`nr_http_guard` is not updated to the new name.
 
 ### Classic TYPO3
 

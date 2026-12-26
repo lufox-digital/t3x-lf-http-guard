@@ -8,7 +8,10 @@ The policy is configured exclusively in
 :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`.
 It is loaded as an immutable snapshot. Changes to
 :literal:`HTTP.allowed_hosts` or Vault's legacy host lists do not
-create an HTTP Guard endpoint permission.
+create an HTTP Guard endpoint permission. TYPO3 does not start while the former
+key :literal:`nr_http_guard` holds options that this one lacks or sets
+differently, or while this one exists without a value; see
+:ref:`rename-lufox-refusal`.
 
 Add the examples to the project configuration in
 :file:`config/system/additional.php`, without Composer in

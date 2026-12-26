@@ -313,7 +313,9 @@ agent review do not substitute for enforcement at the actual transport.
 Alpha acceptance
 ================
 
-Version 0.2.1 is an alpha for evaluation. The user-authorized alpha
+Version 0.2.1 is an alpha for evaluation. The 0.1 and 0.2 releases have the
+former name :literal:`nr_http_guard` and get no security fixes from 0.3.0 on; see
+:ref:`rename-lufox`. The user-authorized alpha
 scope requires independent agent review, resolved findings and green
 applicable checks; it adds no separate human approval or operator-pilot gate.
 Neither activity is claimed completed. Both remain recommendations when

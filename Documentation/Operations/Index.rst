@@ -35,9 +35,7 @@ and :literal:`legacy-report` send neither target HTTP nor DNS requests.
       - Actual versions, registry, cURL, proxy variable names and declared
         coverage. :literal:`protected` applies only in supported enforce
         mode without a proxy conflict, and only when TYPO3's client factory
-        creates clients that contain the handlers of the guard. After an update
-        from 0.2.0 or earlier, it applies only once the caches have been
-        flushed; see :ref:`installation-update`.
+        creates clients that contain the handlers of the guard.
     * - :literal:`legacy-report`
       - Inventory of existing HTTP contexts, host lists and options.
         Does not create profiles or automatic permissions.
@@ -180,9 +178,10 @@ Rollback
 
 For a deliberate rollback, restore the previous policy, extension and
 dependency lock together. A version before 0.2.0 rejects a policy with
-:literal:`connections`. Then reload PHP-FPM and flush the caches in the order of
-:ref:`installation-update`, restart workers and repeat functional and audit
-checks. Alternatively, explicitly deploy
+:literal:`connections`. Rebuild caches (without Composer as described in
+:ref:`installation-update`), restart workers and repeat functional and audit
+checks. The way back to the former name of the extension has an order of its own;
+see :ref:`rename-lufox-back`. Alternatively, explicitly deploy
 :literal:`observe` or :literal:`disabled`. Both reduce the additional
 protection and must be identified operationally as unprotected.
 :literal:`doctor` reports the deliberately unprotected mode with exit
