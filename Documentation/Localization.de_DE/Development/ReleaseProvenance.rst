@@ -37,7 +37,9 @@ Vorhandenes Release prüfen
 
 Die Signatur wird geprüft, bevor dem Checksum-Manifest vertraut wird.
 Cosign und GitHub CLI sind externe Prüfwerkzeuge. Die folgenden Befehle
-installieren und starten keine Extension-Dateien.
+installieren und starten keine Extension-Dateien. Die Dateinamen der Versionen
+vor 0.3.0 beginnen mit :literal:`nr-http-guard`, die der späteren mit
+:literal:`lf-http-guard`.
 
 .. code-block:: bash
     :caption: Vorhandene v0.1.1-Assets herunterladen

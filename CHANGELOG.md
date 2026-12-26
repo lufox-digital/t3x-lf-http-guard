@@ -4,6 +4,12 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ## [Unreleased]
 
+**Breaking changes:** HTTP Guard has a new name: the extension key is now `lf_http_guard` and the Composer package `lufox/lf-http-guard`. An installation of `nr_http_guard` is not updated to this version. [The manual](Documentation/Installation/Renaming.rst) describes the switch.
+
+### Changed
+
+- **Breaking:** Give the extension the names of Lufox. The extension key `nr_http_guard` is now `lf_http_guard`, the Composer package `netresearch/nr-http-guard` is now `lufox/lf-http-guard`, and the namespaces `Netresearch\NrHttpGuard` and `Netresearch\HttpGuard` are now `Lufox\LfHttpGuard` and `Lufox\HttpGuard`. The policy moves to `$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`, the log settings to `['LOG']['Lufox']['HttpGuard']`, and a host list for the clients of HTTP Guard to `['HTTP']['allowed_hosts']['lf_http_guard']`. The keys in `HTTP.handler` begin with `lf/http-guard-`, and the event listener is `lf-http-guard/register`. Options that only the former key holds, or a new key without a value, stop TYPO3 with a message that names these options or the missing value; `http-guard:config-check` and `http-guard:doctor` list them in the new fields `message` and `problems`. Commands, options, reason codes and policy revisions stay the same. [The manual](Documentation/Installation/Renaming.rst) describes the switch, ADR-0022 the reasons.
+
 ## [0.2.1] - 2026-12-26
 
 Last release under the names `nr_http_guard` and `netresearch/nr-http-guard`. The extension continues as `lf_http_guard` and `lufox/lf-http-guard` from version 0.3.0 on. The former names get no further versions, also no security fixes, so plan the switch. Its steps will be in the manual of version 0.3.0.

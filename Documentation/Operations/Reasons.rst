@@ -60,11 +60,13 @@ investigation; it does not permit an automatic replacement transport.
     * - :literal:`configuration_invalid`
       - Schema error, inconsistent registry or middleware position, or a
         request of the RequestFactory or of the container's HTTP client before
-        the guard is registered. In :literal:`http-guard:doctor` also a service
-        container from the files of 0.2.0 or earlier after an update.
+        the guard is registered. Also a policy whose options stand only under
+        the former key :literal:`nr_http_guard`.
       - Check :literal:`config-check`, :literal:`doctor` and service wiring;
         correct the invalid deployment configuration. After an update, first
-        take the steps in :ref:`installation-update`. If only
+        take the steps in :ref:`installation-update`. For the former key,
+        :literal:`config-check` lists the options, and
+        :ref:`rename-lufox-refusal` says what to do. If only
         :literal:`typo3 setup` fails, check whether an
         :file:`ext_localconf.php` does not tolerate running twice, for
         example because it assigns the whole array :literal:`HTTP.handler`
