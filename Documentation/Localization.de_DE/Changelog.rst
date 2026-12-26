@@ -37,10 +37,12 @@ beschreiben.
 
 Dieses Release behebt Fehler von 0.2.0. Im Composer-Projekt mit
 :literal:`composer require netresearch/nr-http-guard:^0.2.1` aktualisieren. Lehnt
-Composer das ab, weil die Lock-Datei Guzzle 8.2.0 bis 8.5.4 enthält, die beiden
-Befehle unter :ref:`installation-composer` verwenden. Mit einem solchen Guzzle
-bleibt :literal:`composer update netresearch/nr-http-guard` allein bei 0.2.0 und
-weist nicht darauf hin.
+Composer das ab, weil die Lock-Datei Guzzle 8.2.0 bis 8.5.4 enthält, zuerst
+:literal:`composer require --no-update netresearch/nr-http-guard:^0.2.1` und dann
+:literal:`composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`
+ausführen. Mit einem solchen Guzzle bleibt
+:literal:`composer update netresearch/nr-http-guard` allein bei 0.2.0 und weist
+nicht darauf hin.
 
 Nach einem Update zuerst PHP-FPM neu laden, dann :literal:`cache:flush` ausführen.
 Die Schaltfläche :guilabel:`Alle Caches leeren` im Backend ersetzt diesen Befehl
