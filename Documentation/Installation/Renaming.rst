@@ -16,12 +16,19 @@ version from 0.3.0 on, security fixes included, until the project switches.
 This page describes the switch. A new installation starts with
 :ref:`installation`.
 
-Packagist marks the former package as abandoned and names the new one. After an
-update to 0.2.1, :literal:`composer audit` therefore ends with an error, although
-no security advisory exists for this version. The switch removes this cause. With
-TYPO3 13.4 the error can stay, because :literal:`doctrine/annotations` has the same
-mark. :literal:`composer config audit.abandoned report` turns the error into a
-notice, for every abandoned package of the project, and
+Packagist marks the former package as abandoned and names the new one. Do not
+follow this hint with :literal:`composer require lufox/lf-http-guard` alone: beside
+the former package, Composer then installs version 0.2.1 of the new one, which still
+has the old names, and ends with an error.
+:literal:`composer remove lufox/lf-http-guard` takes that back. The steps below lead
+to version 0.3.
+
+Because of the same mark, :literal:`composer audit` ends with an error after an
+update to 0.2.1, although no security advisory exists for this version. The switch
+removes this cause. With TYPO3 13.4 the error can stay, because
+:literal:`doctrine/annotations` is marked as well.
+:literal:`composer config audit.abandoned report` turns the error into a notice, for
+every abandoned package of the project, and
 :literal:`composer config --unset audit.abandoned` takes that back.
 
 .. _rename-lufox-names:
@@ -226,9 +233,13 @@ read :ref:`rename-lufox-buttons` as well.
         :file:`additional.php`, below the policy and above the lines from step 3. If
         one adds a handler, it needs the entry from above too. If its vendor offers
         no such version, undo the corrections and stay with 0.2.1. After each of
-        these changes, run the three commands again. If :literal:`policyRevision`
-        stays the same after you have stored a part of the policy, this part has no
-        effect at its place.
+        these changes, run the three commands again, and test every stored part with
+        :ref:`http-guard:policy-check <operations-diagnostics>`: a URL in a network
+        that it denies must give the reason code :literal:`address_forbidden`, and
+        the URL of an endpoint profile, with :literal:`--endpoint` and its ID, the
+        :literal:`decision` :literal:`allow`. :literal:`policyRevision` alone does
+        not show whether a part has an effect, because another part can change it at
+        the same time.
     3.  Note the :literal:`policyRevision` of the last run, and compare with it in
         steps 7 and 8. If you return to code without the corrections, the value from
         the beginning applies again.
@@ -240,8 +251,8 @@ read :ref:`rename-lufox-buttons` as well.
     item 2 there together, and nothing else yet: with the corrections alone, the
     live system can send requests that its policy forbids, or none at all. If it has
     an :file:`additional.php` of its own, the lost parts of the policy belong in that
-    file. Repeat the check there, and compare with the value of the live system in
-    steps 7 and 8.
+    file, and before step 6 also the changes of steps 3 and 4. Repeat the check
+    there, and compare with the value of the live system in steps 7 and 8.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
     the interfaces. The new package has no aliases for the old class names, and
@@ -362,16 +373,19 @@ read :ref:`rename-lufox-buttons` as well.
     not change the rules.
 
     :literal:`doctor` must end with exit code 0 in :literal:`enforce` mode, and must
-    not report :literal:`configuration_invalid` in any mode. If TYPO3 does not start
-    or :literal:`doctor` fails, and no message names an option of the policy, look at
-    the entries for the event listener and at the four places in step 5, also in
-    extensions of other vendors.
+    not report :literal:`configuration_invalid` in any mode. Exit code 2 in the modes
+    :literal:`observe` and :literal:`disabled` and the reason code
+    :literal:`proxy_unsupported` do not come from the switch: the old version reports
+    them too. If TYPO3 does not start or :literal:`doctor` fails in another way, and
+    no message names an option of the policy, look at the entries for the event
+    listener and at the four places in step 5, also in extensions of other vendors.
 
-    Then :ref:`send two real requests <installation-check>`, a permitted and a
-    forbidden one, and look for the refused one in the decision log. Repeat the
-    search from step 2: in your own code and settings, only the settings of steps 3
-    and 4, the entries with both identifiers from step 5, and the settings of other
-    extensions of this vendor may still have an old name.
+    Then send two real requests, a permitted and a forbidden one, and look for the
+    refused one in the decision log. :ref:`installation-check` describes a way
+    without PHP code. Repeat the search from step 2: in your own code and settings,
+    only the settings of steps 3 and 4, the entries with both identifiers from
+    step 5, and the settings of other extensions of this vendor may still have an old
+    name.
 
 8.  Rename :literal:`nr_http_guard` to :literal:`lf_http_guard` in the policy
     itself, and delete the lines from step 3, which only copy it. Remove the
@@ -492,11 +506,14 @@ even while every page ends with status 500.
       - The same field of an event of the new version, again newer than your last
         change and the cache flush after it. Such an event has the component
         :literal:`Lufox.HttpGuard`.
+    * - :literal:`http-guard:policy-check` for a denied network
+      - A request to a URL in this network, as in step 7. Its event in the decision
+        log must have the reason code :literal:`address_forbidden`.
     * - :literal:`http-guard:doctor`
-      - A permitted and a refused request, as in step 7. The permitted one must
-        reach its target. In :literal:`enforce` mode, the refused one has the
-        :literal:`decision` :literal:`deny` in the decision log and does not reach
-        its target.
+      - A permitted and a refused request with the RequestFactory, as in step 7. The
+        permitted one must reach its target. In :literal:`enforce` mode, the refused
+        one has the :literal:`decision` :literal:`deny` in the decision log and does
+        not reach its target.
 
 .. _rename-lufox-back:
 

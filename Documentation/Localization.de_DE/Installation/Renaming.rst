@@ -17,9 +17,15 @@ Projekt umsteigt. Diese Seite beschreibt den Umstieg. Eine neue Installation
 beginnt mit :ref:`installation`.
 
 Packagist führt das frühere Paket als aufgegeben und nennt das neue als Ersatz.
-Nach einem Update auf 0.2.1 endet :literal:`composer audit` deshalb mit einem
-Fehler, obwohl es zu dieser Version keine Sicherheitsmeldung gibt. Der Umstieg
-beseitigt diese Ursache. Mit TYPO3 13.4 kann der Fehler bleiben, denn
+Diesem Hinweis nicht mit :literal:`composer require lufox/lf-http-guard` allein
+folgen: Neben dem früheren Paket installiert Composer dann Version 0.2.1 des neuen,
+die noch die alten Namen hat, und endet mit einem Fehler.
+:literal:`composer remove lufox/lf-http-guard` nimmt das zurück. Zu Version 0.3
+führen die Schritte unten.
+
+Wegen derselben Markierung endet :literal:`composer audit` nach einem Update auf
+0.2.1 mit einem Fehler, obwohl es zu dieser Version keine Sicherheitsmeldung gibt.
+Der Umstieg beseitigt diese Ursache. Mit TYPO3 13.4 kann der Fehler bleiben, denn
 :literal:`doctrine/annotations` ist ebenso markiert.
 :literal:`composer config audit.abandoned report` macht aus dem Fehler einen
 Hinweis, und zwar für jedes aufgegebene Paket des Projekts.
@@ -240,9 +246,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         Schritt 3 eintragen. Ergänzt einer einen Handler, braucht auch er den Eintrag
         von oben. Bietet sein Anbieter keine solche Version an, die Korrekturen
         rückgängig machen und bei 0.2.1 bleiben. Nach jeder dieser Änderungen die
-        drei Befehle noch einmal ausführen. Bleibt die :literal:`policyRevision`
-        gleich, nachdem ein Teil der Policy eingetragen wurde, wirkt er an dieser
-        Stelle nicht.
+        drei Befehle noch einmal ausführen und jeden eingetragenen Teil mit
+        :ref:`http-guard:policy-check <operations-diagnostics>` prüfen: Eine URL in
+        einem Netz, das er verbietet, muss den Ursachencode
+        :literal:`address_forbidden` ergeben, die URL eines Endpoint-Profils mit
+        :literal:`--endpoint` und seiner ID die :literal:`decision`
+        :literal:`allow`. Die :literal:`policyRevision` allein zeigt nicht, ob ein
+        Teil wirkt, denn ein anderer kann sie zugleich ändern.
     3.  Die :literal:`policyRevision` des letzten Laufs notieren und in den
         Schritten 7 und 8 mit ihr vergleichen. Bei der Rückkehr zu Code ohne die
         Korrekturen gilt wieder der anfangs notierte Wert.
@@ -254,9 +264,9 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     Änderungen aus Punkt 2 zusammen ausliefern, sonst noch nichts: Mit den
     Korrekturen allein kann das Live-System Anfragen senden, die seine Policy
     verbietet, oder gar keine mehr. Hat es eine eigene :file:`additional.php`,
-    gehören die verlorenen Teile der Policy in diese Datei. Die Prüfung dort
-    wiederholen und in den Schritten 7 und 8 mit dem Wert des Live-Systems
-    vergleichen.
+    gehören die verlorenen Teile der Policy in diese Datei und vor Schritt 6 auch
+    die Änderungen aus den Schritten 3 und 4. Die Prüfung dort wiederholen und in den
+    Schritten 7 und 8 mit dem Wert des Live-Systems vergleichen.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
@@ -382,17 +392,20 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     nicht ändert.
 
     :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden und
-    darf in keinem Modus :literal:`configuration_invalid` melden. Startet TYPO3
-    nicht oder schlägt :literal:`doctor` fehl, und keine Meldung nennt eine Option
-    der Policy, die Einträge für den Event-Listener und die vier Stellen aus
-    Schritt 5 prüfen, auch in Extensions anderer Anbieter.
+    darf in keinem Modus :literal:`configuration_invalid` melden. Der Exitcode 2 in
+    den Modi :literal:`observe` und :literal:`disabled` und der Ursachencode
+    :literal:`proxy_unsupported` kommen nicht vom Umstieg: Die alte Version meldet
+    sie auch. Startet TYPO3 nicht oder schlägt :literal:`doctor` auf andere Weise
+    fehl, und keine Meldung nennt eine Option der Policy, die Einträge für den
+    Event-Listener und die vier Stellen aus Schritt 5 prüfen, auch in Extensions
+    anderer Anbieter.
 
-    Danach :ref:`zwei echte Anfragen senden <installation-check>`, eine erlaubte
-    und eine verbotene, und die abgelehnte im Entscheidungsprotokoll suchen. Die
-    Suche aus Schritt 2 wiederholen: Im eigenen Code und in den eigenen
-    Einstellungen dürfen nur die Einstellungen aus den Schritten 3 und 4, die
-    Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen anderer
-    Extensions dieses Anbieters noch einen alten Namen haben.
+    Danach zwei echte Anfragen senden, eine erlaubte und eine verbotene, und die
+    abgelehnte im Entscheidungsprotokoll suchen. :ref:`installation-check` beschreibt
+    einen Weg ohne PHP-Code. Die Suche aus Schritt 2 wiederholen: Im eigenen Code und
+    in den eigenen Einstellungen dürfen nur die Einstellungen aus den Schritten 3 und
+    4, die Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen
+    anderer Extensions dieses Anbieters noch einen alten Namen haben.
 
 8.  :literal:`nr_http_guard` in der Policy selbst in :literal:`lf_http_guard`
     umbenennen und die Zeilen aus Schritt 3 löschen, denn sie kopieren die
@@ -524,11 +537,15 @@ auf dem Rückweg. :ref:`installation-update` zeigt, wie sich das Install Tool
       - Dasselbe Feld eines Ereignisses der neuen Version, ebenfalls neuer als die
         letzte Änderung und das Leeren der Caches danach. Ein solches Ereignis hat
         die Komponente :literal:`Lufox.HttpGuard`.
+    * - :literal:`http-guard:policy-check` für ein verbotenes Netz
+      - Eine Anfrage an eine URL in diesem Netz, wie in Schritt 7. Ihr Ereignis im
+        Entscheidungsprotokoll muss den Ursachencode :literal:`address_forbidden`
+        haben.
     * - :literal:`http-guard:doctor`
-      - Eine erlaubte und eine abgelehnte Anfrage wie in Schritt 7. Die erlaubte
-        muss ihr Ziel erreichen. Die abgelehnte hat im Modus :literal:`enforce` im
-        Entscheidungsprotokoll die :literal:`decision` :literal:`deny` und erreicht
-        ihr Ziel nicht.
+      - Eine erlaubte und eine abgelehnte Anfrage mit der RequestFactory, wie in
+        Schritt 7. Die erlaubte muss ihr Ziel erreichen. Die abgelehnte hat im Modus
+        :literal:`enforce` im Entscheidungsprotokoll die :literal:`decision`
+        :literal:`deny` und erreicht ihr Ziel nicht.
 
 .. _rename-lufox-back:
 
