@@ -188,6 +188,24 @@ final class MiddlewareRegistryContractTest extends TestCase
         $this->fixture->middleware->bootCompleted();
     }
 
+    /** An extension can make the guard read the policy in its ext_localconf.php, before the one of another extension adds a part. */
+    public function testAPartThatTheFormerKeyGetsAfterTheFirstUseOfThePolicyIsNoticed(): void
+    {
+        $this->fixture                                          = new AdapterRuntimeFixture(register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = ['deniedCidrs' => ['203.0.113.0/24']];
+        $before                                                 = $GLOBALS['TYPO3_CONF_VARS'];
+        try {
+            $this->fixture->middleware->bootCompleted();
+            self::fail('The guard must not start without the rules of the project.');
+        } catch (PolicyException $exception) {
+            self::assertSame('configuration_invalid', $exception->reasonCode());
+        }
+        self::assertSame($before, $GLOBALS['TYPO3_CONF_VARS']);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']['deniedCidrs'] = ['203.0.113.0/24'];
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->assertValid();
+    }
+
     #[DataProvider('guardSides')]
     public function testBothRegisteredMiddlewareCallbacksRevalidateBeforeAnOfflineLeaf(string $side): void
     {
