@@ -85,15 +85,14 @@ Install the extension from
 [Packagist](https://packagist.org/packages/lufox/lf-http-guard):
 
 ```bash
-composer require lufox/lf-http-guard:^0.3 --with-dependencies
+composer require lufox/lf-http-guard:^0.3
 ```
 
-The option permits Composer to update the packages that the extension needs, for
-example an older Guzzle 8 in the lock file. Composer registers the extension
-automatically. Version 0.2.1 is an alpha for
-evaluation; see [the installation guide](Documentation/Installation/Index.rst)
-for the supported Core and transport requirements. An installation of
-`nr_http_guard` is not updated to the new name.
+Composer registers the extension automatically. If it refuses the command because
+the lock file holds an older Guzzle, use the two commands in
+[the installation guide](Documentation/Installation/Index.rst), which also names
+the supported Core and transport requirements. Version 0.2.1 is an alpha for
+evaluation. An installation of `nr_http_guard` is not updated to the new name.
 
 ### Classic TYPO3
 

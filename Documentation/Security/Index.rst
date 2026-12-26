@@ -248,11 +248,13 @@ paths require their own integration:
   in a listener for :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, and
   TYPO3 orders the listeners of an event by their identifiers. Give a listener
   of another extension that sends requests the entry
-  :literal:`after: 'lf-http-guard/register'`, and one that adds a handler or
-  changes the policy the entry :literal:`before: 'lf-http-guard/register'`. When
-  it runs too late, the handler makes requests fail, and the change of the policy
-  has no effect and is not reported. In enforce mode the guarded RequestFactory
-  and the HTTP client of the container refuse calls before the registration with
+  :literal:`after: 'lf-http-guard/register'`. As soon as one listener has such an
+  entry, TYPO3 calls all listeners without one after the guard. Therefore give
+  every listener that adds a handler or changes the policy the entry
+  :literal:`before: 'lf-http-guard/register'`. When it runs too late, the handler
+  makes requests fail, and the change of the policy has no effect and is not
+  reported. In enforce mode the guarded RequestFactory and the HTTP client of the
+  container refuse calls before the registration with
   :literal:`configuration_invalid`. In observe and disabled mode they are sent
   without a report.
 * Requests that TYPO3 sends from its failsafe container, with which the install

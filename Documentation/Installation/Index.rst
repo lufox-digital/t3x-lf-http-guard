@@ -22,14 +22,23 @@ Install the extension from
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3 --with-dependencies
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
-The option permits Composer to update the packages that the extension needs, for
-example an older Guzzle 8 in the lock file. If the project requires Guzzle
-itself, use :literal:`--with-all-dependencies` instead.
+If Guzzle or :literal:`symfony/console` in the lock file is too old, for example
+Guzzle 8.5.4, Composer refuses the first command. Then let it update both as well:
+
+.. code-block:: bash
+    :caption: With an older Guzzle in the lock file
+
+    composer require --no-update lufox/lf-http-guard:^0.3
+    composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
+
+Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
+It also releases the TYPO3 Core, and Composer 2.9 or later then fails if the
+installed TYPO3 version has a known security advisory.
 
 Composer registers the extension automatically. After rebuilding caches,
 ordinary RequestFactory calls use the protected default. Version 0.2.1
@@ -190,10 +199,10 @@ stays on 0.3.x and does not name a later version;
 :literal:`composer outdated lufox/lf-http-guard` does. If a later 0.3.x version
 needs a newer Guzzle than the lock file holds,
 :literal:`composer update lufox/lf-http-guard` stays on the installed version and
-does not say so; add :literal:`--with-dependencies`, or
-:literal:`--with-all-dependencies` if the project requires Guzzle itself. For
-another release line, read the :ref:`changelog` first and then change the
-constraint with :literal:`composer require`.
+does not say so. Then name Guzzle as well:
+:literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`. For another release
+line, read the :ref:`changelog` first and then change the constraint with
+:literal:`composer require`.
 
 Update the other packages in the project dependency lock within the supported
 ranges. A compatible dependency patch or minor does not require updating the
@@ -228,7 +237,8 @@ Without access to PHP-FPM or without a command line, replace the steps:
     OPcache last, so the first time TYPO3 can still build the service container
     from the former files.
 *   If the backend answers with an error, use the Install Tool. It opens in this
-    state as well. Create the file :file:`typo3conf/ENABLE_INSTALL_TOOL`, open
+    state as well. Create the file :file:`typo3conf/ENABLE_INSTALL_TOOL` (in a
+    Composer project :file:`var/transient/ENABLE_INSTALL_TOOL`), open
     :literal:`/?__typo3_install` on TYPO3 14.3 or :literal:`/typo3/install.php`
     on TYPO3 13.4, log in with the password of the Install Tool and choose
     :guilabel:`Maintenance > Flush cache` twice.

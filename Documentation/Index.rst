@@ -38,11 +38,12 @@ For a Composer project, install the extension and rebuild caches:
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3 --with-dependencies
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
 
-Composer registers the extension automatically. For a classic installation,
-install :literal:`lf_http_guard` from
+Composer registers the extension automatically. If it refuses the first command
+because of an older Guzzle, see :ref:`installation-composer`. For a classic
+installation, install :literal:`lf_http_guard` from
 `TER <https://extensions.typo3.org/extension/lf_http_guard>`_, then activate
 it in the Extension Manager and rebuild caches.
 Default protection is active without endpoint configuration.

@@ -23,14 +23,23 @@ installieren:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.3 --with-dependencies
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
-Mit dieser Option darf Composer auch die Pakete aktualisieren, die die Extension
-benötigt, zum Beispiel ein älteres Guzzle 8 in der Lock-Datei. Verlangt das
-Projekt Guzzle selbst, stattdessen :literal:`--with-all-dependencies` verwenden.
+Ist Guzzle oder :literal:`symfony/console` in der Lock-Datei zu alt, zum Beispiel
+Guzzle 8.5.4, lehnt Composer den ersten Befehl ab. Dann beide mit aktualisieren:
+
+.. code-block:: bash
+    :caption: Mit einem älteren Guzzle in der Lock-Datei
+
+    composer require --no-update lufox/lf-http-guard:^0.3
+    composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
+
+Die Option :literal:`--with-all-dependencies`, die Composer vorschlägt, nicht
+verwenden. Sie gibt auch den TYPO3 Core frei, und Composer ab Version 2.9 bricht
+dann ab, wenn für die installierte TYPO3-Version eine Sicherheitslücke bekannt ist.
 
 Composer registriert die Extension automatisch. Nach dem Neuaufbau der
 Caches gilt für gewöhnliche RequestFactory-Aufrufe der geschützte
@@ -201,8 +210,8 @@ Versionsbedingung. Mit :literal:`^0.3` aus :ref:`installation-composer` bleibt
 :literal:`composer outdated lufox/lf-http-guard` nennt sie. Benötigt eine spätere
 Version 0.3.x ein neueres Guzzle, als die Lock-Datei enthält, bleibt
 :literal:`composer update lufox/lf-http-guard` bei der installierten Version und
-weist nicht darauf hin; dann :literal:`--with-dependencies` ergänzen oder, wenn das
-Projekt Guzzle selbst verlangt, :literal:`--with-all-dependencies`. Für eine andere
+weist nicht darauf hin. Dann auch Guzzle nennen:
+:literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`. Für eine andere
 Release-Reihe zuerst das :ref:`changelog` lesen und dann die Versionsbedingung mit
 :literal:`composer require` ändern.
 
@@ -241,7 +250,8 @@ ersetzen:
     Service-Container deshalb noch aus den bisherigen Dateien bauen.
 *   Antwortet das Backend mit einem Fehler, das Install Tool verwenden. Es
     öffnet sich auch in diesem Zustand. Die Datei
-    :file:`typo3conf/ENABLE_INSTALL_TOOL` anlegen, in TYPO3 14.3
+    :file:`typo3conf/ENABLE_INSTALL_TOOL` anlegen (im Composer-Projekt
+    :file:`var/transient/ENABLE_INSTALL_TOOL`), in TYPO3 14.3
     :literal:`/?__typo3_install` und in TYPO3 13.4 :literal:`/typo3/install.php`
     öffnen, mit dem Passwort des Install Tools anmelden und zweimal
     :guilabel:`Maintenance > Flush cache` wählen.

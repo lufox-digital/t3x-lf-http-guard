@@ -207,13 +207,17 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
 
         composer remove --no-update netresearch/nr-http-guard
         composer require --no-update lufox/lf-http-guard:^0.3
-        composer update lufox/lf-http-guard --with-dependencies
+        composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
 
     Die alte Version bleibt installiert, bis :literal:`composer update` gelingt.
-    Nennt dieser Befehl ein Paket wie Guzzle, das das Projekt selbst benötigt,
-    statt der letzten Option :literal:`--with-all-dependencies` verwenden.
+    Nennt dieser Befehl Guzzle, enthält die Lock-Datei eine zu alte Version. Dann
+    stattdessen :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`
+    verwenden. Steht HTTP Guard in der :file:`composer.json` unter
+    :literal:`require-dev`, die ersten beiden Befehle mit :literal:`--dev`
+    aufrufen.
+
     Composer installiert nicht beide Versionen von HTTP Guard. Meldet es einen
     Konflikt, benötigt ein anderes Paket noch das alte, und
     :literal:`composer why netresearch/nr-http-guard` nennt es. Den Namen dieses

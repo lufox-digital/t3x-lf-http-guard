@@ -178,8 +178,8 @@ Rollback
 
 For a deliberate rollback, restore the previous policy, extension and
 dependency lock together. A version before 0.2.0 rejects a policy with
-:literal:`connections`. Rebuild caches (without Composer as described in
-:ref:`installation-update`), restart workers and repeat functional and audit
+:literal:`connections`. Then reload PHP-FPM and flush the caches in the order of
+:ref:`installation-update`, restart workers and repeat functional and audit
 checks. The way back to the former name of the extension has an order of its own;
 see :ref:`rename-lufox-back`. Alternatively, explicitly deploy
 :literal:`observe` or :literal:`disabled`. Both reduce the additional

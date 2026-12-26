@@ -253,11 +253,12 @@ Folgende Pfade benötigen eine eigene Integration:
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, und TYPO3 ordnet die
   Listener eines Events nach ihren Identifiern. Sendet der Listener einer anderen
   Extension Requests, braucht er den Eintrag
-  :literal:`after: 'lf-http-guard/register'`. Ergänzt er einen Handler oder ändert
-  er die Policy, braucht er den Eintrag
-  :literal:`before: 'lf-http-guard/register'`. Läuft er zu spät, lässt der Handler
-  Requests scheitern, und die Änderung der Policy bleibt ohne Wirkung und ohne
-  Meldung. Im Modus enforce lehnen die geschützte RequestFactory und der
+  :literal:`after: 'lf-http-guard/register'`. Sobald ein Listener einen solchen
+  Eintrag hat, ruft TYPO3 alle Listener ohne Eintrag erst nach dem Guard auf.
+  Deshalb braucht jeder Listener, der einen Handler ergänzt oder die Policy ändert,
+  den Eintrag :literal:`before: 'lf-http-guard/register'`. Läuft er zu spät, lässt
+  der Handler Requests scheitern, und die Änderung der Policy bleibt ohne Wirkung
+  und ohne Meldung. Im Modus enforce lehnen die geschützte RequestFactory und der
   HTTP-Client des Containers Aufrufe vor der Registrierung mit
   :literal:`configuration_invalid` ab. In den Modi observe und disabled werden
   sie ohne Meldung gesendet.

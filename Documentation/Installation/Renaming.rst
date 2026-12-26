@@ -197,13 +197,16 @@ read :ref:`rename-lufox-buttons` as well.
 
         composer remove --no-update netresearch/nr-http-guard
         composer require --no-update lufox/lf-http-guard:^0.3
-        composer update lufox/lf-http-guard --with-dependencies
+        composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
 
     The old version stays installed until :literal:`composer update` succeeds. If
-    this command names a package such as Guzzle that your project requires itself,
-    use :literal:`--with-all-dependencies` in place of the last option.
+    this command names Guzzle, the lock file holds a version that is too old. Then
+    use :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"` instead. If
+    :file:`composer.json` lists HTTP Guard under :literal:`require-dev`, add
+    :literal:`--dev` to the first two commands.
+
     Composer does not install both versions of HTTP Guard. If it reports a
     conflict, another package still requires the old one, and
     :literal:`composer why netresearch/nr-http-guard` names it. Add the name of

@@ -41,10 +41,11 @@ Caches neu aufbauen:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.3 --with-dependencies
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
 
-Composer registriert die Extension automatisch. Bei einer klassischen
+Composer registriert die Extension automatisch. Lehnt es den ersten Befehl wegen
+eines älteren Guzzle ab, hilft :ref:`installation-composer`. Bei einer klassischen
 Installation :literal:`lf_http_guard` aus dem
 `TER <https://extensions.typo3.org/extension/lf_http_guard>`_ installieren.
 Anschließend die Extension im Extension
