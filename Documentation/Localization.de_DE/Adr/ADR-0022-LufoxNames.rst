@@ -137,9 +137,10 @@ Das erste Release benötigt deshalb diese Schritte, die kein Workflow ausführt:
 
 1.  Das letzte Release mit den früheren Namen veröffentlichen, Version 0.2.1. Es
     nennt das neue Paket schon: Die Beschreibung im TER gehört zu einer
-    hochgeladenen Version, und docs.typo3.org rendert ein Handbuch unter dem Paketnamen in
-    :file:`composer.json`. Beides lässt sich später nur mit einem weiteren
-    Release ändern.
+    hochgeladenen Version, und docs.typo3.org rendert ein Handbuch unter dem
+    Paketnamen in :file:`composer.json`. Beides lässt sich später nur mit einem
+    weiteren Release ändern. Das Handbuch ist dort nicht angekommen: Am 26. Dezember
+    2026 zeigte docs.typo3.org für das frühere Paket noch das der Version 0.1.4.
 2.  Danach, und bevor die neuen Namen den Branch :literal:`main` erreichen, dem
     früheren Paket ein eigenes Repository geben. Packagist folgt einem Repository,
     das umbenannt wird, deshalb kommt es auf die Reihenfolge an:
