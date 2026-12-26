@@ -108,10 +108,12 @@ read :ref:`rename-lufox-buttons` as well.
             --exclude-dir=nr_http_guard --exclude-dir=lf_http_guard \
             typo3conf/system typo3conf/ext
 
-    If an extension of another vendor requires the old package, check first that it
-    has a version for :literal:`lufox/lf-http-guard`. In a Composer project,
+    If an extension of another vendor requires the old package, or if one of its
+    listeners names :literal:`nr-http-guard/register`, check first that it has a
+    version for :literal:`lufox/lf-http-guard`. In a Composer project,
     :literal:`composer why netresearch/nr-http-guard` lists the packages that
-    require it. Without such a version, stay with 0.2.1.
+    require it, and a search for the identifier in :file:`vendor` finds the others.
+    Without such a version, stay with 0.2.1.
 
 3.  Store the policy under the new key, usually in
     :file:`config/system/additional.php`, without Composer in
@@ -148,8 +150,8 @@ read :ref:`rename-lufox-buttons` as well.
 5.  Adapt your own code. In a classic installation, change the names and the
     requirements only during step 6, after you have deactivated your extensions:
     while the old version is active, the new names can make every page end with
-    status 500, and deactivating your extension can fail. Only the corrections of
-    the order below come before step 6.
+    status 500, and deactivating your extension can fail. Only the identifier of
+    the event listener and the corrections of the order below come before step 6.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
     the interfaces. The new package has no aliases for the old class names, and
@@ -161,7 +163,9 @@ read :ref:`rename-lufox-buttons` as well.
     :php:`before('nr/http-guard-terminal', ...)` or in :php:`after` of a
     listener of your own. With the old key every request of this client fails,
     and a listener that sends a request before the registration can stop every
-    page.
+    page. In an entry for this identifier, name both before step 6:
+    :literal:`nr-http-guard/register,lf-http-guard/register` works with both
+    versions.
 
     The new name also changes an order. TYPO3 loads extensions that do not
     depend on each other in the order of their keys, and it calls the listeners
@@ -196,6 +200,13 @@ read :ref:`rename-lufox-buttons` as well.
         :php:`$GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects']`. This removes the
         entry of HTTP Guard, and TYPO3 no longer starts. Set only your own key in
         it.
+
+    A correction can make a part of the policy effective that the old version has
+    ignored so far. So make the corrections before you change a name, also in a
+    Composer project. Then run :literal:`cache:flush` and
+    :literal:`http-guard:config-check` with the old version, and compare with this
+    :literal:`policyRevision` in steps 7 and 8. If you return to code without the
+    corrections, the value from step 1 applies again.
 
     Change a requirement for the old package in your extensions too: in
     :file:`composer.json` to :literal:`"lufox/lf-http-guard": "^0.3"` and in
@@ -238,8 +249,9 @@ read :ref:`rename-lufox-buttons` as well.
     :literal:`composer why netresearch/nr-http-guard` names it. Add the name of
     that package to the :literal:`composer update` command. If only a later major
     version of it supports the new name, allow that version in
-    :file:`composer.json` first. If no version does, undo the change of
-    :file:`composer.json` and stay with 0.2.1.
+    :file:`composer.json` first. If no version does, undo step 5 and the change of
+    :file:`composer.json`, and stay with 0.2.1. The lock file and the installed
+    packages have not changed until then.
 
     In a classic installation, use a maintenance window, because no request is
     checked while neither version is active. If the live system gets its files
@@ -251,7 +263,10 @@ read :ref:`rename-lufox-buttons` as well.
         the switch.
     2.  In the Extension Manager, deactivate all extensions that require HTTP
         Guard or use its interfaces, also those of other vendors. TYPO3 cannot
-        build its service container with them while HTTP Guard is missing.
+        build its service container with them while HTTP Guard is missing. Also
+        deactivate those of other vendors in which a listener names only
+        :literal:`nr-http-guard/register`: a request in it can end every page with
+        status 500 after item 4.
     3.  Deactivate :literal:`nr_http_guard`.
     4.  Install :literal:`lf_http_guard` from TER and activate it.
     5.  Change your own extensions as described in step 5, and update those of
@@ -264,10 +279,11 @@ read :ref:`rename-lufox-buttons` as well.
         :guilabel:`Scheduler` module for tasks that are switched off.
 
     In another order, every page can end with status 500, and the Extension
-    Manager no longer opens: when one of your extensions misses HTTP Guard, or
+    Manager no longer opens: when an extension from item 2 misses HTTP Guard, or
     when both versions are active, which TYPO3 does not prevent. A request in an
     :file:`ext_localconf.php` has the same effect. Then remove the entries of
-    your extensions from :file:`typo3conf/PackageStates.php`, and also the entry
+    your extensions, of all others from item 2 and of every extension with such a
+    request from :file:`typo3conf/PackageStates.php`, and also the entry
     :literal:`lf_http_guard` if both versions stand there. Reload PHP-FPM, run
     :literal:`dumpautoload` and :literal:`cache:flush`, and continue in the right
     order.
@@ -425,7 +441,8 @@ there, and the old version reads them. After step 8, first store the policy
 under the old key again, beside the new one, and the settings of step 4 under
 their old names. This also holds for a live system that got its settings from a
 staging system after step 8. Without them, the old version uses its default
-policy in place of yours.
+policy in place of yours. In the entries that step 8 shortened, name both
+identifiers again. Otherwise a listener that sends a request can stop every page.
 
 In a classic installation, use a maintenance window as in step 6, because no
 request is checked while neither version is active. Stop the cron job of the

@@ -109,10 +109,12 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
             --exclude-dir=nr_http_guard --exclude-dir=lf_http_guard \
             typo3conf/system typo3conf/ext
 
-    Benötigt die Extension eines anderen Anbieters das alte Paket, zuerst prüfen,
-    ob es davon eine Version für :literal:`lufox/lf-http-guard` gibt. In einem
-    Composer-Projekt nennt :literal:`composer why netresearch/nr-http-guard` die
-    Pakete, die es benötigen. Gibt es keine solche Version, bei 0.2.1 bleiben.
+    Benötigt die Extension eines anderen Anbieters das alte Paket oder nennt einer
+    ihrer Listener :literal:`nr-http-guard/register`, zuerst prüfen, ob es davon eine
+    Version für :literal:`lufox/lf-http-guard` gibt. In einem Composer-Projekt nennt
+    :literal:`composer why netresearch/nr-http-guard` die Pakete, die es benötigen,
+    und eine Suche nach dem Identifier in :file:`vendor` findet die übrigen. Gibt es
+    keine solche Version, bei 0.2.1 bleiben.
 
 3.  Die Policy unter dem neuen Schlüssel eintragen, meist in
     :file:`config/system/additional.php`, ohne Composer in
@@ -154,8 +156,8 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     die Abhängigkeiten erst während Schritt 6 ändern, nachdem die eigenen
     Extensions deaktiviert sind: Solange die alte Version aktiv ist, kann mit den
     neuen Namen jede Seite mit dem Status 500 enden, und das Deaktivieren der
-    eigenen Extension kann scheitern. Nur die Korrekturen zur Reihenfolge weiter
-    unten kommen vor Schritt 6.
+    eigenen Extension kann scheitern. Nur der Identifier des Event-Listeners und
+    die Korrekturen zur Reihenfolge weiter unten kommen vor Schritt 6.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
@@ -168,7 +170,10 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :php:`before('nr/http-guard-terminal', ...)` oder in :php:`after` eines
     eigenen Listeners. Mit dem alten Schlüssel scheitert jede Anfrage dieses
     Clients, und ein Listener, der vor der Registrierung eine Anfrage sendet,
-    kann jede Seite mit dem Status 500 enden lassen.
+    kann jede Seite mit dem Status 500 enden lassen. In einem Eintrag für diesen
+    Identifier vor Schritt 6 beide nennen:
+    :literal:`nr-http-guard/register,lf-http-guard/register` funktioniert mit
+    beiden Versionen.
 
     Der neue Name ändert auch eine Reihenfolge. TYPO3 lädt Extensions, die nicht
     voneinander abhängen, in der Reihenfolge ihrer Schlüssel und ruft die
@@ -207,6 +212,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         :php:`$GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects']` zuweist. Damit fehlt
         der Eintrag von HTTP Guard, und TYPO3 startet nicht mehr. Darin nur den
         eigenen Schlüssel setzen.
+
+    Eine Korrektur kann einen Teil der Policy wirksam machen, den die alte Version
+    bisher ignoriert hat. Deshalb die Korrekturen vor allen Umbenennungen
+    vornehmen, auch in einem Composer-Projekt. Danach mit der alten Version
+    :literal:`cache:flush` und :literal:`http-guard:config-check` ausführen und in
+    den Schritten 7 und 8 mit dieser :literal:`policyRevision` vergleichen. Bei der
+    Rückkehr zu Code ohne die Korrekturen gilt wieder der Wert aus Schritt 1.
 
     Eine Abhängigkeit vom alten Paket in den eigenen Extensions ebenfalls ändern,
     in :file:`composer.json` zu :literal:`"lufox/lf-http-guard": "^0.3"` und in
@@ -251,8 +263,9 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :literal:`composer why netresearch/nr-http-guard` nennt es. Den Namen dieses
     Pakets im Befehl :literal:`composer update` ergänzen. Unterstützt erst eine
     spätere Hauptversion davon den neuen Namen, diese Version vorher in der
-    :file:`composer.json` zulassen. Unterstützt ihn keine Version, die Änderung der
-    :file:`composer.json` zurücksetzen und bei 0.2.1 bleiben.
+    :file:`composer.json` zulassen. Unterstützt ihn keine Version, Schritt 5 und die
+    Änderung der :file:`composer.json` rückgängig machen und bei 0.2.1 bleiben. Die
+    Lock-Datei und die installierten Pakete haben sich bis dahin nicht geändert.
 
     In einer klassischen Installation ein Wartungsfenster verwenden, weil keine
     Anfrage geprüft wird, solange keine der beiden Versionen aktiv ist. Erhält
@@ -265,7 +278,9 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     2.  Im Extension Manager alle Extensions deaktivieren, die HTTP Guard
         benötigen oder seine Interfaces verwenden, auch die anderer Anbieter. Mit
         ihnen kann TYPO3 seinen Service-Container nicht bauen, solange HTTP Guard
-        fehlt.
+        fehlt. Ebenso die anderer Anbieter deaktivieren, in denen ein Listener nur
+        :literal:`nr-http-guard/register` nennt: Eine Anfrage darin kann nach
+        Punkt 4 jede Seite mit dem Status 500 enden lassen.
     3.  :literal:`nr_http_guard` deaktivieren.
     4.  :literal:`lf_http_guard` aus dem TER installieren und aktivieren.
     5.  Die eigenen Extensions wie in Schritt 5 ändern und die anderer Anbieter
@@ -278,10 +293,11 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         Backend-Modul des Schedulers nach abgeschalteten Tasks suchen.
 
     In einer anderen Reihenfolge kann jede Seite mit dem Status 500 enden, und
-    der Extension Manager öffnet sich nicht mehr: wenn einer eigenen Extension
+    der Extension Manager öffnet sich nicht mehr: wenn einer Extension aus Punkt 2
     HTTP Guard fehlt oder wenn beide Versionen aktiv sind, was TYPO3 nicht
     verhindert. Eine Anfrage in einer :file:`ext_localconf.php` wirkt genauso.
-    Dann die Einträge der eigenen Extensions aus
+    Dann die Einträge der eigenen Extensions, aller anderen aus Punkt 2 und jeder
+    Extension mit einer solchen Anfrage aus
     :file:`typo3conf/PackageStates.php` entfernen und, wenn beide Versionen dort
     stehen, auch den Eintrag :literal:`lf_http_guard`. PHP-FPM neu laden,
     :literal:`dumpautoload` und :literal:`cache:flush` ausführen und in der
@@ -449,7 +465,9 @@ Schritt 8 zuerst die Policy wieder unter dem alten Schlüssel ablegen, neben dem
 neuen, und die Einstellungen aus Schritt 4 unter ihren alten Namen. Das gilt
 auch für ein Live-System, das seine Einstellungen von einem Staging-System nach
 Schritt 8 erhalten hat. Ohne sie verwendet die alte Version ihre Standard-Policy
-statt der des Projekts.
+statt der des Projekts. In den Einträgen, die Schritt 8 gekürzt hat, wieder beide
+Identifier nennen. Sonst kann ein Listener, der eine Anfrage sendet, jede Seite
+mit dem Status 500 enden lassen.
 
 In einer klassischen Installation wie in Schritt 6 ein Wartungsfenster
 verwenden, weil keine Anfrage geprüft wird, solange keine der beiden Versionen
