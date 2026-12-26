@@ -31,7 +31,8 @@ native:
 	composer ci:test:php:functional
 
 package:
-	python3 Build/Scripts/build-extension.py
+	mkdir -p .Build
+	python3 Build/Scripts/build-extension.py --output .Build/lf_http_guard.zip
 
 # Keep the shared entry points, while preserving the project's reviewed AST
 # workflow and its policy against suppressing diagnostics in baselines.

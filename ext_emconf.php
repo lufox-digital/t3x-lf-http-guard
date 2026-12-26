@@ -6,19 +6,19 @@
  */
 $EM_CONF[$_EXTKEY] = [
     'title' => 'HTTP Guard',
-    'description' => 'Continued as lf_http_guard. Controlled outbound HTTP protection for qualified TYPO3 client combinations - by Lufox',
+    'description' => 'Controlled outbound HTTP protection for qualified TYPO3 client combinations - by Lufox',
     'category' => 'services',
     'state' => 'alpha',
     'version' => '0.2.1',
     'autoload' => [
         'psr-4' => [
-            'Netresearch\NrHttpGuard\\' => 'Classes/',
-            'Netresearch\HttpGuard\\' => 'Classes/HttpGuard/',
+            'Lufox\LfHttpGuard\\' => 'Classes/',
+            'Lufox\HttpGuard\\' => 'Classes/HttpGuard/',
         ],
     ],
     'constraints' => [
         'depends' => ['typo3' => '13.4.12-14.3.99', 'php' => '8.2.0-8.99.99'],
-        'conflicts' => [],
+        'conflicts' => ['nr_http_guard' => ''],
         'suggests' => [],
     ],
     'author' => 'Lufox Digital GmbH',

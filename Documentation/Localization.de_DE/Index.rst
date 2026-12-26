@@ -25,26 +25,29 @@ werden an die geprüften IP-Adressen gebunden.
 
 Die Version 0.2.1 ist eine Alpha-Version. Sie enthält den Sicherheitskern,
 den TYPO3-Adapter, die Adressregeln und dieses Handbuch in **einer** Extension
-mit dem Schlüssel :literal:`nr_http_guard`. Für eine klassische Installation
+mit dem Schlüssel :literal:`lf_http_guard`. Für eine klassische Installation
 ist kein Composer-Aufruf und kein zusätzliches HTTP-Guard-Paket erforderlich.
+Die Releases der Reihen 0.1 und 0.2 tragen den früheren Namen
+:literal:`nr_http_guard`; siehe :ref:`rename-lufox`.
 
 .. _http-guard-start:
 
 Installieren und aktivieren
 ===========================
 
-Im Composer-Projekt die veröffentlichte 0.2-Reihe installieren und die
+Im Composer-Projekt die Extension installieren und die
 Caches neu aufbauen:
 
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
 
-Composer registriert die Extension automatisch. Bei einer klassischen
-Installation :literal:`nr_http_guard` aus dem
-`TER <https://extensions.typo3.org/extension/nr_http_guard>`_ installieren.
+Composer registriert die Extension automatisch. Lehnt es den ersten Befehl wegen
+eines älteren Guzzle ab, hilft :ref:`installation-composer`. Bei einer klassischen
+Installation :literal:`lf_http_guard` aus dem
+`TER <https://extensions.typo3.org/extension/lf_http_guard>`_ installieren.
 Anschließend die Extension im Extension
 Manager aktivieren und die Caches neu aufbauen. Der Schutz ist ohne
 Endpoint-Konfiguration aktiv. Voraussetzungen und Diagnose stehen unter

@@ -15,9 +15,9 @@ Eine Extension, zwei interne Namespaces
     * - Pfad
       - Aufgabe
     * - :file:`Classes/`
-      - TYPO3-Adapter unter :php:`Netresearch\NrHttpGuard`.
+      - TYPO3-Adapter unter :php:`Lufox\LfHttpGuard`.
     * - :file:`Classes/HttpGuard/`
-      - Enthaltener Sicherheitskern unter :php:`Netresearch\HttpGuard`.
+      - Enthaltener Sicherheitskern unter :php:`Lufox\HttpGuard`.
     * - :file:`Configuration/`
       - TYPO3-Services, Aliases und RequestFactory-Registrierung.
     * - :file:`Resources/Private/HttpGuard/data/`
@@ -157,11 +157,15 @@ Bei Pull Requests und ihren Einträgen in der Merge-Queue werden seit dem
 validierten Basiscommit hinzugefügte, geänderte oder umbenannte produktive
 PHP-Dateien ausgewählt. Die mit NUL getrennte Git-Dateiliste wird geprüft und
 als positionale Pfade an Infection übergeben. Die vollständigen Dateien einschließlich unveränderter Funktionen
-werden mutiert, direkt unter :file:`Classes/` und in Unterverzeichnissen.
+werden mutiert, direkt unter :file:`Classes/` und in Unterverzeichnissen. Eine
+Klasse, in der sich nur Kommentare, Layout oder die früheren Namespaces der
+Extension unterscheiden, wird ausgelassen, denn sie hat dieselben Mutanten wie
+zuvor. In einer Klasse mit :literal:`@infection-ignore-all` oder
+:literal:`@codeCoverageIgnore` zählen auch Kommentare und Layout.
 MSI und Covered MSI behalten jeweils 90 %; Standardmutatoren, nicht
 abgedeckte Mutanten und gemessene Fehler bleiben im Prüfumfang.
 
-Ohne hinzugefügte, geänderte oder umbenannte produktive PHP-Dateien wird die
+Bleibt keine produktive PHP-Datei zu messen, wird die
 Mutationsmessung ausdrücklich als übersprungen dokumentiert. Unit-Tests und
 native Verhaltensprüfungen laufen weiterhin; daraus ergibt sich kein
 Mutationswert. Zeitgesteuerte Läufe, Pushes auf :literal:`main` und manuelle

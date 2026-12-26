@@ -242,7 +242,7 @@ läuft ein Handler dahinter nicht. Code, der dem Stack eines Clients mit
 :php:`push()` einen Handler hinzufügt, etwa um jeden Request zu signieren oder
 zu loggen, setzt ihn dorthin. In den Modi observe und disabled läuft ein solcher
 Handler und kann den Request ändern, nachdem der Guard ihn beurteilt hat.
-Stattdessen ist er mit :php:`before('nr/http-guard-terminal', ...)` oder
+Stattdessen ist er mit :php:`before('lf/http-guard-terminal', ...)` oder
 :php:`unshift()` hinzuzufügen.
 
 Die Extension kann keine beliebige PHP-Codeausführung einschließen.
@@ -250,12 +250,18 @@ Folgende Pfade benötigen eine eigene Integration:
 
 * Frühe Bootstrap-Aufrufe vor der Registrierung. Der Guard registriert seine
   Handler in einem Listener für
-  :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`. Der Listener einer anderen
-  Extension für dasselbe Event kann vorher laufen: Sendet er Requests, braucht er
-  den Eintrag :literal:`after: 'nr-http-guard/register'`. Im Modus enforce lehnen
-  die geschützte RequestFactory und der HTTP-Client des Containers frühere
-  Aufrufe mit :literal:`configuration_invalid` ab. In den Modi observe und
-  disabled werden sie ohne Meldung gesendet.
+  :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, und TYPO3 ordnet die
+  Listener eines Events nach ihren Identifiern. Sendet der Listener einer anderen
+  Extension Requests, braucht er den Eintrag
+  :literal:`after: 'lf-http-guard/register'`. Sobald ein Listener einen solchen
+  Eintrag hat, ruft TYPO3 alle Listener ohne Eintrag erst nach dem Guard auf.
+  Deshalb braucht jeder Listener, der einen Handler ergänzt oder die Policy ändert,
+  den Eintrag :literal:`before: 'lf-http-guard/register'`. Läuft er zu spät, lässt
+  der Handler Requests scheitern, und die Änderung der Policy bleibt ohne Wirkung
+  und ohne Meldung. Im Modus enforce lehnen die geschützte RequestFactory und der
+  HTTP-Client des Containers Aufrufe vor der Registrierung mit
+  :literal:`configuration_invalid` ab. In den Modi observe und disabled werden
+  sie ohne Meldung gesendet.
 * Requests, die TYPO3 aus seinem Failsafe-Container sendet, mit dem das
   Install-Tool und einige Befehle starten. TYPO3 lädt dort keine Extension, daher
   sendet sie die RequestFactory von TYPO3 selbst.
@@ -268,7 +274,7 @@ Folgende Pfade benötigen eine eigene Integration:
   Container, den ein Projekt mit einer eigenen Factory oder mit einer Expression
   erzeugt.
 * Ein Client, aus dessen Stack Code den letzten Handler des Guards mit
-  :php:`remove('nr/http-guard-terminal')` entfernt hat. Er sendet ohne den Guard
+  :php:`remove('lf/http-guard-terminal')` entfernt hat. Er sendet ohne den Guard
   und ohne Meldung, auch im Modus enforce. Beim Client des Containers betrifft
   das jeden Service des Prozesses.
 * Eine RequestFactory der Klasse des Core. Code erhält sie von
@@ -321,7 +327,9 @@ Agentenreview sind keine alternative Durchsetzung am echten Transport.
 Alpha-Freigabe
 ==============
 
-Version 0.2.1 ist eine Alpha-Version zur Erprobung. Für die vom Nutzer
+Version 0.2.1 ist eine Alpha-Version zur Erprobung. Die Releases der Reihen 0.1
+und 0.2 tragen den früheren Namen :literal:`nr_http_guard` und erhalten ab 0.3.0
+keine Sicherheitskorrekturen; siehe :ref:`rename-lufox`. Für die vom Nutzer
 freigegebene Alpha-Entwicklung gelten unabhängige Agentenreviews, behobene
 Befunde und erfolgreiche einschlägige Prüfungen. Eine zusätzliche menschliche
 Freigabe oder ein Betreiberpilot ist dafür nicht erforderlich. Keines von

@@ -7,21 +7,21 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Diagnostics;
+namespace Lufox\LfHttpGuard\Diagnostics;
 
 use Closure;
 use Composer\InstalledVersions;
 use DateTimeImmutable;
 use GuzzleHttp\Psr7\Request;
-use Netresearch\HttpGuard\ConnectionProfile;
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\SshHostKey;
-use Netresearch\HttpGuard\TargetNormalizer;
-use Netresearch\HttpGuard\Transport\ConnectionRuntime;
-use Netresearch\HttpGuard\Transport\FtpReplyCheck;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
-use Netresearch\NrHttpGuard\Http\MiddlewareRegistry;
+use Lufox\HttpGuard\ConnectionProfile;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\SshHostKey;
+use Lufox\HttpGuard\TargetNormalizer;
+use Lufox\HttpGuard\Transport\ConnectionRuntime;
+use Lufox\HttpGuard\Transport\FtpReplyCheck;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
 use Psr\Container\ContainerInterface;
 use Throwable;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
@@ -29,9 +29,9 @@ use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 final readonly class DiagnosticsService
 {
     /**
-     * @param Closure(): MiddlewareRegistry                    $registry
-     * @param Closure(): \Netresearch\HttpGuard\PolicyEngine   $engine
-     * @param Closure(): \Netresearch\HttpGuard\PolicyRegistry $policyRegistry
+     * @param Closure(): MiddlewareRegistry              $registry
+     * @param Closure(): \Lufox\HttpGuard\PolicyEngine   $engine
+     * @param Closure(): \Lufox\HttpGuard\PolicyRegistry $policyRegistry
      */
     public function __construct(
         private ConfigurationLoader $loader,
@@ -40,7 +40,7 @@ final readonly class DiagnosticsService
         private Closure $registry,
         private Closure $engine,
         private Closure $policyRegistry,
-        private \Netresearch\HttpGuard\ClockInterface $clock,
+        private \Lufox\HttpGuard\ClockInterface $clock,
         private ?GuzzleClientFactory $clientFactory = null,
         private ?ContainerInterface $container = null,
     ) {}
@@ -54,7 +54,7 @@ final readonly class DiagnosticsService
             $versions[$name] = InstalledVersions::isInstalled($name) ? InstalledVersions::getPrettyVersion($name) : null;
         }
         $versions['typo3/cms-core'] = (new \TYPO3\CMS\Core\Information\Typo3Version())->getVersion();
-        $variables                  = \Netresearch\HttpGuard\Transport\OptionSanitizer::processProxyNames();
+        $variables                  = \Lufox\HttpGuard\Transport\OptionSanitizer::processProxyNames();
         $base                       = [
             'eventVersion' => 1,
             'versions'     => $versions,
@@ -82,8 +82,8 @@ final readonly class DiagnosticsService
             $hasProxy  = $variables !== [] || !in_array($httpProxy, [null, '', false, []], true);
             $supported = true;
             try {
-                \Netresearch\HttpGuard\Transport\RuntimeSupport::assertSupported();
-                \Netresearch\NrHttpGuard\Http\RequestFactoryCompatibility::assertSupported();
+                \Lufox\HttpGuard\Transport\RuntimeSupport::assertSupported();
+                \Lufox\LfHttpGuard\Http\RequestFactoryCompatibility::assertSupported();
             } catch (PolicyException) {
                 $supported = false;
             }
@@ -108,7 +108,7 @@ final readonly class DiagnosticsService
             );
         } catch (PolicyException $exception) {
             return new DiagnosticResult(
-                $base + ['registryValid' => false, 'protected' => false, 'reasonCode' => $exception->reasonCode()],
+                $base + ['registryValid' => false, 'protected' => false, 'reasonCode' => $exception->reasonCode()] + $this->explanation($exception),
                 3,
             );
         }
@@ -118,7 +118,7 @@ final readonly class DiagnosticsService
     private function bypassed(): bool
     {
         // TYPO3 built the container from the files of an earlier version, so its client may send without the guard while TYPO3 boots.
-        $outdated = $this->container?->has('nr_http_guard.guarded_clients') !== true;
+        $outdated = $this->container?->has('lf_http_guard.guarded_clients') !== true;
 
         // The request factory and the container take their clients from this service.
         return $outdated || $this->clientFactory instanceof GuzzleClientFactory && !MiddlewareRegistry::guardsClientsOf($this->clientFactory);
@@ -177,7 +177,7 @@ final readonly class DiagnosticsService
             }
             $context = ($this->policyRegistry)()->newContext($endpointId);
             // TYPO3 applies this setting to every request, and it decides which of the approved addresses are left.
-            $decision = ($this->engine)()->evaluate($request, $context, \Netresearch\HttpGuard\Transport\OptionSanitizer::addressFamily($this->httpConfiguration()));
+            $decision = ($this->engine)()->evaluate($request, $context, \Lufox\HttpGuard\Transport\OptionSanitizer::addressFamily($this->httpConfiguration()));
             $code     = match ($decision->reasonCode) {
                 'configuration_invalid', 'transport_unsupported', 'proxy_unsupported' => 3,
                 'resolution_unverified'                                               => 4,
@@ -350,9 +350,21 @@ final readonly class DiagnosticsService
                 'reasonCode'     => $exception->reasonCode(),
                 'httpSent'       => false,
                 'diagnosticOnly' => true,
-            ],
+            ] + $this->explanation($exception),
             $code,
         );
+    }
+
+    /**
+     * What a policy that stands under the former key of the extension, or a key without a value, adds to a refusal.
+     *
+     * @return array{message?: string, problems?: list<string>}
+     */
+    private function explanation(PolicyException $exception): array
+    {
+        $message = $exception->reasonCode() === 'configuration_invalid' ? $this->loader->explanation() : '';
+
+        return $message === '' ? [] : ['message' => $message, 'problems' => $this->loader->problems()];
     }
 
     /** @return array{overdueEndpointReviews: list<string>, overdueConnectionReviews: list<string>, tlsVerificationPolicyNotRequired: bool} */

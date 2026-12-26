@@ -4,6 +4,38 @@
 Changelog
 =========
 
+.. _changelog-unreleased:
+
+Unreleased
+==========
+
+The extension has a new name. The extension key :literal:`nr_http_guard` is now
+:literal:`lf_http_guard`, the Composer package
+:literal:`netresearch/nr-http-guard` is now :literal:`lufox/lf-http-guard`, and
+the namespaces begin with :php:`Lufox` instead of :php:`Netresearch`. The
+policy, the log settings and a host list for HTTP Guard move to the new names.
+While the former key holds options that the new one lacks or sets differently,
+TYPO3 stops with a message that names them. It also stops when the new key has no
+value. Commands, options, reason codes and policy revisions stay the same.
+
+The names also change the order in which TYPO3 loads extensions and calls event
+listeners, which can affect extensions of your own. This change is breaking for
+every installation: :ref:`rename-lufox` describes the switch and :ref:`adr-0022`
+the reasons.
+
+In an installation without Composer, the policy belongs in
+:file:`typo3conf/system/additional.php`. The manual of 0.2.1 and every version
+before it names :file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and
+14.3 ignore that file when the other one exists, and nothing reports it. If a
+policy stands there, move its lines to the other file. The command
+:literal:`http-guard:config-check` shows the revision and the number of profiles
+of the policy that applies. See :ref:`configuration`.
+
+The manual names commands with which Composer installs the extension also when the
+lock file holds an older Guzzle or :literal:`symfony/console`, see
+:ref:`installation-composer`. It also says which entry an event listener needs
+that adds a handler or changes the policy, see :ref:`security-coverage`.
+
 .. _changelog-021:
 
 Version 0.2.1 (2026-12-26)
@@ -15,8 +47,18 @@ extension is called :literal:`lf_http_guard` and
 :literal:`lufox/lf-http-guard`. The former names get no further versions, also no
 security fixes. The manual of version 0.3.0 will describe the switch.
 
-This release fixes faults of 0.2.0. After an update without Composer, flush all
-caches at once. See :ref:`installation-update`.
+This release fixes faults of 0.2.0. In a Composer project, update with
+:literal:`composer require netresearch/nr-http-guard:^0.2.1`. If Composer refuses
+this because the lock file holds Guzzle 8.2.0 to 8.5.4, run
+:literal:`composer require --no-update netresearch/nr-http-guard:^0.2.1` and then
+:literal:`composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`.
+With such a Guzzle, :literal:`composer update netresearch/nr-http-guard` alone
+stays on 0.2.0 and does not say so.
+
+After an update, reload PHP-FPM first and then run :literal:`cache:flush`. The
+button :guilabel:`Flush all caches` in the backend does not replace this command:
+outside the development context it keeps the former service container. See
+:ref:`installation-update` for every step.
 
 On the 8.x line of Guzzle, Composer installs 8.5.5 or later. Guzzle 8.0.0 to
 8.5.4 can send a request to another host or port than an application has read
@@ -88,11 +130,11 @@ policy that it describes affect every release from 0.1.0 to 0.1.5. The extension
 remains an alpha for evaluation.
 
 A Composer project with a constraint such as :literal:`^0.1` does not get this
-version, and :literal:`composer update` does not say so. Run
-:literal:`composer require netresearch/nr-http-guard:^0.2`. After an update
-without Composer, flush all caches at once. Until then TYPO3 keeps the service
-container of the former release, and the guard judges the HTTP client in the
-container only as that release did. See :ref:`installation-update`.
+version, and :literal:`composer update` does not say so. Update directly to 0.2.1;
+:ref:`changelog-021` names the command. Without Composer, TYPO3 keeps the service
+container of the former release until its caches are flushed, and the guard judges
+the HTTP client in the container only as that release did. See
+:ref:`installation-update`.
 
 A refused request now fails like an unreachable server for code that catches
 the exceptions of Guzzle, because :php:`PolicyException` extends
@@ -542,7 +584,7 @@ The first tag's publisher was blocked before artifacts and TER publication;
 version 0.1.1 retained the protection behavior and corrected that workflow.
 
 The repository's `complete changelog
-<https://github.com/lufox-digital/typo3_http_guard/blob/main/CHANGELOG.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/CHANGELOG.md>`_
 keeps the original entries. Verification counts apply to their recorded source,
 not automatically to a later version. Alpha status does not establish human
 security review, an operator pilot, certification or external manual approval.

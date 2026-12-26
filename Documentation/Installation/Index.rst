@@ -16,38 +16,58 @@ is required to enable this default protection.
 With Composer
 =============
 
-Install the published 0.2 series from
-`Packagist <https://packagist.org/packages/netresearch/nr-http-guard>`_:
+Install the extension from
+`Packagist <https://packagist.org/packages/lufox/lf-http-guard>`_:
 
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
+If Guzzle or :literal:`symfony/console` in the lock file is too old, for example
+Guzzle 8.5.4, Composer refuses the first command. Then let it update both as well:
+
+.. code-block:: bash
+    :caption: With an older Guzzle in the lock file
+
+    composer require --no-update lufox/lf-http-guard:^0.3
+    composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
+
+Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
+It also releases the TYPO3 Core, and Composer 2.9 or later then fails if the
+installed TYPO3 version has a known security advisory. With Composer 2.9.0 and
+2.9.1, both ways above fail in such a project as well, so update Composer itself
+first.
+
 Composer registers the extension automatically. After rebuilding caches,
 ordinary RequestFactory calls use the protected default. Version 0.2.1
 is an alpha for evaluation. Review the project's resolved dependencies
-against :ref:`installation-requirements` before deployment. The extension
-does not require an additional :literal:`netresearch/http-guard` package.
+against :ref:`installation-requirements` before deployment. No separate HTTP
+Guard library is needed.
+
+.. note::
+    The 0.1 and 0.2 releases are called :literal:`nr_http_guard`, as a Composer
+    package :literal:`netresearch/nr-http-guard`. Such an installation is not
+    updated to the new name; see :ref:`rename-lufox`.
 
 .. _installation-classic:
 
 Classic installation without Composer
 =====================================
 
-Install :literal:`nr_http_guard` from the
+Install :literal:`lf_http_guard` from the
 `TYPO3 Extension Repository
-<https://extensions.typo3.org/extension/nr_http_guard>`_.
+<https://extensions.typo3.org/extension/lf_http_guard>`_.
 Activate it in the Extension Manager and rebuild caches. This enables
 default protection without a custom policy.
 
 The TER package contains extension files directly at its root.
 The source archives from
-`GitHub releases <https://github.com/lufox-digital/typo3_http_guard/releases>`_
-contain one :file:`nr-http-guard/` directory. Neither archive includes an
+`GitHub releases <https://github.com/lufox-digital/t3x-lf-http-guard/releases>`_
+contain one :file:`lf-http-guard/` directory. Neither archive includes an
 additional vendor directory. The official TYPO3 installation supplies
 Guzzle, PSR components and Symfony.
 
@@ -58,8 +78,8 @@ Guzzle, PSR components and Symfony.
 2. Install from TER or import its extension ZIP using the Extension
    Manager's upload function. For a manual installation from a GitHub
    release, extract the source archive and copy the **contents** of its
-   :file:`nr-http-guard/` directory into
-   :file:`typo3conf/ext/nr_http_guard/`. The extension's
+   :file:`lf-http-guard/` directory into
+   :file:`typo3conf/ext/lf_http_guard/`. The extension's
    :file:`composer.json` must be directly inside that target directory.
    Activate the extension in the Extension Manager.
 3. Rebuild the system and dependency injection caches. Retain the supplied
@@ -170,16 +190,21 @@ client in use. Successful diagnostics do not qualify an arbitrary SDK path.
 Updates and removal
 ===================
 
+The 0.1 and 0.2 releases have the package name
+:literal:`netresearch/nr-http-guard`. Neither Composer nor the Extension Manager
+updates them to 0.3.0 or a later version; :ref:`rename-lufox` describes the
+switch.
+
 The constraint decides which versions of the extension Composer installs. With
-:literal:`^0.1`, which the manual named up to version 0.1.5,
-:literal:`composer update` stays on that version and does not name a later one;
-:literal:`composer outdated netresearch/nr-http-guard` does. Read the
-:ref:`changelog` first and then change the constraint:
-
-.. code-block:: bash
-    :caption: Change from 0.1.x to 0.2.x
-
-    composer require netresearch/nr-http-guard:^0.2
+:literal:`^0.3` from :ref:`installation-composer`, :literal:`composer update`
+stays on 0.3.x and does not name a later version;
+:literal:`composer outdated lufox/lf-http-guard` does. If a later 0.3.x version
+needs a newer Guzzle than the lock file holds,
+:literal:`composer update lufox/lf-http-guard` stays on the installed version and
+does not say so. Then name Guzzle as well:
+:literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`. For another release
+line, read the :ref:`changelog` first and then change the constraint with
+:literal:`composer require`.
 
 Update the other packages in the project dependency lock within the supported
 ranges. A compatible dependency patch or minor does not require updating the
@@ -198,10 +223,9 @@ steps in this order:
 3.  If OPcache does not check the files
     (:literal:`opcache.validate_timestamps=0`), reload PHP-FPM once more. It can
     still hold the former service container.
-4.  Run :literal:`http-guard:doctor`. If the service container still comes from
-    the files of 0.2.0 or earlier, the command reports
-    :literal:`protected: false` and :literal:`configuration_invalid`. Then
-    repeat the steps.
+4.  Open a page and run :literal:`http-guard:doctor`. If the page answers with an
+    error or the command reports :literal:`configuration_invalid`, repeat the
+    steps.
 
 Without access to PHP-FPM or without a command line, replace the steps:
 
@@ -215,7 +239,8 @@ Without access to PHP-FPM or without a command line, replace the steps:
     OPcache last, so the first time TYPO3 can still build the service container
     from the former files.
 *   If the backend answers with an error, use the Install Tool. It opens in this
-    state as well. Create the file :file:`typo3conf/ENABLE_INSTALL_TOOL`, open
+    state as well. Create the file :file:`typo3conf/ENABLE_INSTALL_TOOL` (in a
+    Composer project :file:`var/transient/ENABLE_INSTALL_TOOL`), open
     :literal:`/?__typo3_install` on TYPO3 14.3 or :literal:`/typo3/install.php`
     on TYPO3 13.4, log in with the password of the Install Tool and choose
     :guilabel:`Maintenance > Flush cache` twice.
@@ -225,7 +250,7 @@ Without access to PHP-FPM or without a command line, replace the steps:
     again. With :literal:`opcache.validate_timestamps=0`, only a reload of PHP
     helps then.
 
-If you replace the folder :file:`typo3conf/ext/nr_http_guard` by hand, stop the
+If you replace the folder :file:`typo3conf/ext/lf_http_guard` by hand, stop the
 cron job of the TYPO3 scheduler first. If you have just flushed the caches, open
 a page before you remove the old folder. Run no command and do not use the
 Install Tool until the new folder is complete. Otherwise TYPO3 can remove the
@@ -235,14 +260,14 @@ runs without the guard. Step 4 shows this, because the command
 the extension as inactive in this state.
 
 Without Composer, TYPO3 keeps its former service container until the flush, also
-after an update in the Extension Manager. After an update from 0.1.5 the site
-keeps running with it, but the guard then judges the HTTP client in the
-container only as 0.1.5 did.
+after an update in the Extension Manager. If it does not fit the new files, pages
+end with an error, or the guard judges the HTTP client in the container only as
+the former version did.
 
 The Extension Manager can update HTTP Guard together with another extension that
 needs the new version. If that extension sends a request with the HTTP client in
-the container during its own setup, an update from 0.1.5 ends with the error
-:literal:`Call to undefined method` for :php:`guardLayers()`. The request is not
+the container during its own setup, the update can end with the error
+:literal:`Call to undefined method`. The request is not
 sent and the site keeps running, but the setup of the other extension is
 incomplete. Flush all caches, then deactivate the other extension in the
 Extension Manager and activate it again, together with the extensions that
@@ -254,7 +279,8 @@ The way back to an earlier version needs the same steps. Until the flush every
 page and every command that needs the HTTP client in the container, a bound
 client or Public Fetch can end with an error. If an extension needs one of them
 at each start of TYPO3, that is the complete site. The command
-:literal:`cache:flush` works in this state as well.
+:literal:`cache:flush` works in this state as well. For the way back to
+:literal:`nr_http_guard`, follow :ref:`rename-lufox-back` instead.
 
 If the policy has :ref:`connection profiles <connections>`, remove the key
 :literal:`connections` before you return to a version before 0.2.0, with and
@@ -263,9 +289,16 @@ command then ends with :literal:`configuration_invalid`, :literal:`cache:flush`
 included. Before you remove the key, change or disable each service that uses
 :php:`ConnectionClientFactoryInterface`, such as the example in
 :ref:`connections-usage`. Without its profile a service gets no client, and a
-version before 0.2.0 does not have this interface.
+version before 0.2.0 does not have this interface. These versions have the former
+name: require :literal:`netresearch/nr-http-guard` and follow
+:ref:`rename-lufox-back`.
 
 Before removing the extension, adjust bound clients and service aliases
 in the project. Deactivation removes the additional protection from the
 TYPO3 HTTP path. Deployment and rollback steps are described in
 :ref:`operations-rollout` and :ref:`operations-rollback`.
+
+.. toctree::
+    :maxdepth: 1
+
+    Renaming

@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Transport;
+namespace Lufox\HttpGuard\Transport;
 
 use Closure;
 use GuzzleHttp\HandlerStack;
@@ -17,12 +17,12 @@ use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 use LogicException;
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\PolicyEngine;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\PolicyRegistry;
-use Netresearch\HttpGuard\RequestPolicyContext;
-use Netresearch\HttpGuard\TargetNormalizer;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyEngine;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PolicyRegistry;
+use Lufox\HttpGuard\RequestPolicyContext;
+use Lufox\HttpGuard\TargetNormalizer;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
@@ -61,7 +61,7 @@ final class BoundaryMiddleware
                 if ($this->config->mode !== 'enforce') {
                     return $this->forward($next, $request, $options);
                 }
-                foreach (['nr_http_guard_context', 'nr_http_guard_envelope', 'nr_http_guard_invocation', 'nr_http_guard_grant'] as $key) {
+                foreach (['lf_http_guard_context', 'lf_http_guard_envelope', 'lf_http_guard_invocation', 'lf_http_guard_grant'] as $key) {
                     if (array_key_exists($key, $options)) {
                         throw new PolicyException('grant_invalid');
                     }
@@ -78,9 +78,9 @@ final class BoundaryMiddleware
                     throw new PolicyException('option_forbidden');
                 }
                 [$envelope, $token]                  = $this->invocations->open($this->context, $target->origin, $target->scheme, $handler, $this->publicFetch);
-                $options['nr_http_guard_context']    = $this->context;
-                $options['nr_http_guard_envelope']   = $envelope;
-                $options['nr_http_guard_invocation'] = $token;
+                $options['lf_http_guard_context']    = $this->context;
+                $options['lf_http_guard_envelope']   = $envelope;
+                $options['lf_http_guard_invocation'] = $token;
                 try {
                     $inner = $next($target->canonicalRequest, $options);
                 } catch (Throwable $error) {
@@ -254,7 +254,7 @@ final class BoundaryMiddleware
         bool $publicFetch,
     ): void {
         $profile = $this->policyRegistry->validateContext($this->context);
-        if ($profile instanceof \Netresearch\HttpGuard\EndpointProfile && $profile->redirects === 'none') {
+        if ($profile instanceof \Lufox\HttpGuard\EndpointProfile && $profile->redirects === 'none') {
             throw new PolicyException('redirect_forbidden');
         }
         $locations = $response->getHeader('Location');

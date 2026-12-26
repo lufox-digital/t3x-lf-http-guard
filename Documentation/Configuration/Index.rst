@@ -5,15 +5,19 @@ Configuration
 =============
 
 The policy is configured exclusively in
-:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']`.
+:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`.
 It is loaded as an immutable snapshot. Changes to
 :literal:`HTTP.allowed_hosts` or Vault's legacy host lists do not
-create an HTTP Guard endpoint permission.
+create an HTTP Guard endpoint permission. TYPO3 does not start while the former
+key :literal:`nr_http_guard` holds options that this one lacks or sets
+differently, or while this one exists without a value; see
+:ref:`rename-lufox-refusal`.
 
-Add the examples to the project configuration, for example
-:file:`config/system/additional.php` or, in a matching classic project
-layout, :file:`typo3conf/AdditionalConfiguration.php`. HTTP Guard does
-not provide a backend editor for security permissions.
+Add the examples to the project configuration in
+:file:`config/system/additional.php`, without Composer in
+:file:`typo3conf/system/additional.php`. TYPO3 13.4 and 14.3 ignore the former
+:file:`typo3conf/AdditionalConfiguration.php` as soon as the new file exists. HTTP
+Guard does not provide a backend editor for security permissions.
 
 The guard reads the policy once per process, as soon as something needs one of
 its services. This can happen while TYPO3 still loads the

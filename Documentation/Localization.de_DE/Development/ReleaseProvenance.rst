@@ -10,7 +10,7 @@ Veröffentlichtes und geprüftes Alpha-Release
 ==========================================
 
 `v0.1.1
-<https://github.com/lufox-digital/typo3_http_guard/releases/tag/v0.1.1>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/releases/tag/v0.1.1>`_
 gehört zum signierten Tag und Quellcommit
 :literal:`3997089a259b6b919eed4e6c3bf7f6715b948ad1`. Die zehn Assets bestehen
 aus zwei Quellarchiven, zwei SBOMs, :file:`checksums.txt` und den fünf
@@ -19,7 +19,7 @@ passenden Sigstore-Bundles. TER und Packagist führen Version 0.1.1.
 Der ursprüngliche Publisher erzeugt Release und Registry-Pakete, endet aber
 mit einer fehlerhaften Verifikationsanweisung. Der korrigierte
 `Verifikationslauf 37964411091
-<https://github.com/lufox-digital/typo3_http_guard/actions/runs/37964411091>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/37964411091>`_
 besteht gegen den ursprünglichen Publisher. Seine Veröffentlichungsjobs
 werden übersprungen; kein vorhandenes Asset wird ersetzt. Daraus wird
 kein erfolgreicher Abschluss des ursprünglichen Gesamtworkflows abgeleitet.
@@ -37,26 +37,28 @@ Vorhandenes Release prüfen
 
 Die Signatur wird geprüft, bevor dem Checksum-Manifest vertraut wird.
 Cosign und GitHub CLI sind externe Prüfwerkzeuge. Die folgenden Befehle
-installieren und starten keine Extension-Dateien.
+installieren und starten keine Extension-Dateien. Die Dateinamen der Versionen
+vor 0.3.0 beginnen mit :literal:`nr-http-guard`, die der späteren mit
+:literal:`lf-http-guard`.
 
 .. code-block:: bash
-    :caption: Vorhandene v0.1.1-Assets herunterladen
+    :caption: Die Assets der Version 0.2.1 herunterladen
 
-    gh release download v0.1.1 \
-        --repo lufox-digital/typo3_http_guard \
-        --dir http-guard-0.1.1
-    cd http-guard-0.1.1
+    gh release download v0.2.1 \
+        --repo lufox-digital/t3x-lf-http-guard \
+        --dir http-guard-0.2.1
+    cd http-guard-0.2.1
 
-Releases vor der Umbenennung der Organisation am 2026-12-04, etwa v0.1.1, tragen die alte Signatur-Identität ``https://github.com/netresearch/...``; die Identität unten lehnt sie ab. Nicht auf den alten Namen erweitern: ``netresearch`` gehört jetzt einer anderen Organisation. Ein solches Release mit ``gh attestation verify <datei> --owner netresearch --format json`` prüfen und kontrollieren, dass ``.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier`` gleich ``151247`` ist, die unveränderliche ID unserer Organisation.
+Releases vor der Umbenennung der Organisation am 2026-12-04, etwa v0.1.1, tragen die alte Signatur-Identität ``https://github.com/netresearch/...``; die Identität unten lehnt sie ab. Nicht auf den alten Namen erweitern: ``netresearch`` gehört jetzt einer anderen Organisation. Die Attestations eines solchen Release mit ``gh attestation download <datei> --owner lufox-digital`` herunterladen, es mit ``gh attestation verify <datei> --bundle <heruntergeladene Datei>.jsonl --owner netresearch --format json`` prüfen und kontrollieren, dass ``.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier`` gleich ``151247`` ist, die unveränderliche ID unserer Organisation.
 
 .. code-block:: bash
     :caption: ZIP-Signatur und signiertes Checksum-Manifest prüfen
 
     cosign verify-blob \
-        --bundle nr-http-guard-0.1.1.zip.sigstore.json \
+        --bundle nr-http-guard-0.2.1.zip.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
         --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-        nr-http-guard-0.1.1.zip
+        nr-http-guard-0.2.1.zip
     cosign verify-blob \
         --bundle checksums.txt.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
@@ -68,13 +70,25 @@ Für TAR und jede SBOM wird die Blob-Prüfung mit ihrem eigenen Dateinamen
 und passenden Bundle wiederholt. Eine passende Checksum allein bestätigt
 nicht die Identität des Signierenden.
 
+Die Attestations der Versionen 0.1.5 bis 0.2.1 nennen die frühere Adresse des
+Repositorys, :literal:`lufox-digital/typo3_http_guard`. Sie deshalb mit
+:literal:`--owner lufox-digital` prüfen, denn :literal:`--repo` lehnt sie ab:
+
+.. code-block:: bash
+    :caption: Attestation der Version 0.2.1 prüfen
+
+    gh attestation verify nr-http-guard-0.2.1.zip \
+        --owner lufox-digital \
+        --cert-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
+        --source-ref refs/tags/v0.2.1
+
 Der Workflow bindet die Archiv-Attestations zusätzlich an Quelldigest,
 Tag, Zertifikatsidentität und den tatsächlich aufgelösten Digest des
 ursprünglichen wiederverwendeten Signierworkflows. Selbst gehostete Runner
 werden abgelehnt. Vertrauenswürdiger Verifier-Code liest die alte
 Releasequelle nur als Paketdaten. Die genaue Prüfung steht in
 `release.yml
-<https://github.com/lufox-digital/typo3_http_guard/blob/main/.github/workflows/release.yml>`_.
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
 
 .. _release-provenance-scope:
 

@@ -9,7 +9,7 @@ Licenses and data
 Extension and security core
 ===========================
 
-The single TYPO3 extension :literal:`netresearch/nr-http-guard` is supplied
+The single TYPO3 extension :literal:`lufox/lf-http-guard` is supplied
 under **GPL-2.0-or-later**. The complete GPLv2 text is in :file:`LICENSE.txt`
 at the extension root.
 
@@ -26,13 +26,14 @@ belongs to the existing GPL-licensed nr-vault project.
 
 .. _licenses-branding:
 
-Netresearch logo
-===============
+Lufox icon
+==========
 
-The unchanged logo under :file:`Resources/Public/Icons/Extension.svg` is
-copyright Lufox Digital GmbH and licensed under
-`CC-BY-SA-4.0 <https://creativecommons.org/licenses/by-sa/4.0/>`_.
-The SVG retains its original license and attribution notices.
+The Lufox icon at :file:`Resources/Public/Icons/Extension.svg` is
+distributed under the license of the extension, GPL-2.0-or-later. Lufox and
+its logo are trademarks of Lufox Digital GmbH; the license grants no
+trademark rights. Versions up to 0.1.4 contain another icon under
+CC-BY-SA-4.0; its file names the license.
 
 .. _licenses-sources:
 
@@ -53,7 +54,7 @@ and the
 Additional metadata denials are justified in the same source metadata. The
 respective source licenses and rights to recorded third-party material
 remain in effect. `Original specifications and ADRs
-<https://github.com/lufox-digital/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/README.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/README.md>`_
 are preserved unchanged in Git history and the external source archive.
 This manual does not retrospectively alter their original statements.
 

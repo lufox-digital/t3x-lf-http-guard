@@ -1,6 +1,6 @@
 # License notices
 
-The single TYPO3 extension `netresearch/nr-http-guard` is supplied under
+The single TYPO3 extension `lufox/lf-http-guard` is supplied under
 GPL-2.0-or-later; see [LICENSE.txt](LICENSE.txt).
 
 The embedded security core under `Classes/HttpGuard/` was originally created
@@ -8,10 +8,9 @@ under MIT. Its MIT license and copyright notices are preserved; see
 [LICENSE-HttpGuard.txt](LICENSE-HttpGuard.txt). The core is not supplied as a
 second package.
 
-The unchanged Netresearch logo at `Resources/Public/Icons/Extension.svg` is
-copyright Lufox Digital GmbH and licensed under
-[CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-Its source license and attribution notices are retained in the SVG.
+The Lufox icon at `Resources/Public/Icons/Extension.svg` is distributed under
+the license of the extension, GPL-2.0-or-later. Lufox and its logo are
+trademarks of Lufox Digital GmbH; the license grants no trademark rights.
 
 Recorded third-party research material under
 `Resources/Private/HttpGuard/data/security-corpus/` retains its respective

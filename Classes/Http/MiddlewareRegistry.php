@@ -7,29 +7,29 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Http;
+namespace Lufox\LfHttpGuard\Http;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
-use Netresearch\HttpGuard\Client\GuardedClientFactory;
-use Netresearch\HttpGuard\Client\MiddlewarePair;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\Transport\BoundaryMiddleware;
-use Netresearch\HttpGuard\Transport\TerminalGuardMiddleware;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\HttpGuard\Client\GuardedClientFactory;
+use Lufox\HttpGuard\Client\MiddlewarePair;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\Transport\BoundaryMiddleware;
+use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use Throwable;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 
 final class MiddlewareRegistry
 {
-    public const BOUNDARY         = 'nr/http-guard-boundary';
-    public const TERMINAL         = 'nr/http-guard-terminal';
+    public const BOUNDARY         = 'lf/http-guard-boundary';
+    public const TERMINAL         = 'lf/http-guard-terminal';
     private ?MiddlewarePair $pair = null;
 
     public function __construct(
         private readonly GuardedClientFactory $globalFactory,
-        private readonly \Netresearch\HttpGuard\GuardConfig $config,
-        private readonly \Netresearch\NrHttpGuard\Configuration\GlobalHttpDefaults $defaults,
+        private readonly \Lufox\HttpGuard\GuardConfig $config,
+        private readonly \Lufox\LfHttpGuard\Configuration\GlobalHttpDefaults $defaults,
         private readonly RawRequestFactoryRegistration $rawFactory,
     ) {}
 
@@ -75,6 +75,10 @@ final class MiddlewareRegistry
             throw new PolicyException('configuration_invalid');
         }
         $this->assertForeignHandlers($registry);
+        if ((new ConfigurationLoader())->problems() !== []) {
+            // An extension can need the policy before the ext_localconf.php of another one adds a part under the former key.
+            throw new PolicyException('configuration_invalid');
+        }
         $pair      = $this->createPair();
         $assertion = fn (): null => $this->assertRegistry();
         $pair->boundary->setRegistryAssertion($assertion);
