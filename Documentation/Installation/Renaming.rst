@@ -249,8 +249,10 @@ read :ref:`rename-lufox-buttons` as well.
     if other extensions are active there, look for such listeners in the extensions
     of the live system as well. Then deploy the corrections and the changes from
     item 2 there together, and nothing else yet: with the corrections alone, the
-    live system can send requests that its policy forbids, or none at all. If it has
-    an :file:`additional.php` of its own, the lost parts of the policy belong in that
+    live system can send requests that its policy forbids, or none at all. If you
+    copy single files, copy :file:`additional.php` a few seconds before the others,
+    because OPcache does not notice changed files at once. If the live system has an
+    :file:`additional.php` of its own, the lost parts of the policy belong in that
     file, and before step 6 also the changes of steps 3 and 4. Repeat the check
     there, and compare with the value of the live system in steps 7 and 8.
 

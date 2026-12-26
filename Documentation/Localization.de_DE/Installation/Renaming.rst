@@ -263,10 +263,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     Live-Systems nach solchen Listenern suchen. Dann dort die Korrekturen und die
     Änderungen aus Punkt 2 zusammen ausliefern, sonst noch nichts: Mit den
     Korrekturen allein kann das Live-System Anfragen senden, die seine Policy
-    verbietet, oder gar keine mehr. Hat es eine eigene :file:`additional.php`,
-    gehören die verlorenen Teile der Policy in diese Datei und vor Schritt 6 auch
-    die Änderungen aus den Schritten 3 und 4. Die Prüfung dort wiederholen und in den
-    Schritten 7 und 8 mit dem Wert des Live-Systems vergleichen.
+    verbietet, oder gar keine mehr. Beim Kopieren einzelner Dateien die
+    :file:`additional.php` einige Sekunden vor den anderen kopieren, denn OPcache
+    bemerkt geänderte Dateien nicht sofort. Hat das Live-System eine eigene
+    :file:`additional.php`, gehören die verlorenen Teile der Policy in diese Datei
+    und vor Schritt 6 auch die Änderungen aus den Schritten 3 und 4. Die Prüfung dort
+    wiederholen und in den Schritten 7 und 8 mit dem Wert des Live-Systems
+    vergleichen.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
