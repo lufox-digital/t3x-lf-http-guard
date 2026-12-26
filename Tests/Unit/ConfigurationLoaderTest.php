@@ -80,6 +80,7 @@ final class ConfigurationLoaderTest extends TestCase
             "HTTP Guard does not read a policy under its former name. \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['" . self::FORMER_KEY . "'] holds options that ['lf_http_guard'] lacks"
                 . ' or sets differently: ' . implode(', ', array_slice($options, 0, 3)) . $further
                 . '. Store them under the new key in the file that sets them: config/system/additional.php, without Composer typo3conf/system/additional.php, or the ext_localconf.php of an extension.'
+                . ' If another extension already uses HTTP Guard in its ext_localconf.php, use additional.php: a file that TYPO3 loads later has no effect.'
                 . ' Remove the former key if the policy under the new key is already complete.',
             $loader->explanation(),
         );

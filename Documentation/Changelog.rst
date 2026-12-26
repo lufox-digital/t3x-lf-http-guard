@@ -14,10 +14,27 @@ The extension has a new name. The extension key :literal:`nr_http_guard` is now
 :literal:`netresearch/nr-http-guard` is now :literal:`lufox/lf-http-guard`, and
 the namespaces begin with :php:`Lufox` instead of :php:`Netresearch`. The
 policy, the log settings and a host list for HTTP Guard move to the new names.
-Options that only the former key holds stop TYPO3 with a message that names
-them. Commands, options, reason codes and policy revisions stay the same. This
-change is breaking for every installation: :ref:`rename-lufox` describes the
-switch and :ref:`adr-0022` the reasons.
+While the former key holds options that the new one lacks or sets differently,
+TYPO3 stops with a message that names them. It also stops when the new key has no
+value. Commands, options, reason codes and policy revisions stay the same.
+
+The names also change the order in which TYPO3 loads extensions and calls event
+listeners, which can affect extensions of your own. This change is breaking for
+every installation: :ref:`rename-lufox` describes the switch and :ref:`adr-0022`
+the reasons.
+
+In an installation without Composer, the policy belongs in
+:file:`typo3conf/system/additional.php`. The manual of 0.2.1 and every version
+before it names :file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and
+14.3 ignore that file when the other one exists, and nothing reports it. If a
+policy stands there, move its lines to the other file. The command
+:literal:`http-guard:config-check` shows the revision and the number of profiles
+of the policy that applies. See :ref:`configuration`.
+
+The manual names commands with which Composer installs the extension also when the
+lock file holds an older Guzzle or :literal:`symfony/console`, see
+:ref:`installation-composer`. It also says which entry an event listener needs
+that adds a handler or changes the policy, see :ref:`security-coverage`.
 
 .. _changelog-021:
 

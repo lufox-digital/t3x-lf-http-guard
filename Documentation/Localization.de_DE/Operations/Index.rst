@@ -185,8 +185,8 @@ Rollback
 
 Für einen bewussten Rollback werden vorherige Policy, Extension und
 Dependency-Lock gemeinsam wiederhergestellt. Eine Version vor 0.2.0 weist eine
-Policy mit :literal:`connections` zurück. Danach Caches neu aufbauen (ohne
-Composer wie unter :ref:`installation-update` beschrieben), Worker neu starten
+Policy mit :literal:`connections` zurück. Danach PHP-FPM neu laden und die Caches
+leeren, in der Reihenfolge unter :ref:`installation-update`, Worker neu starten
 und Funktions-/Auditprüfungen wiederholen. Der Weg zurück zum früheren Namen der
 Extension hat eine eigene Reihenfolge; siehe :ref:`rename-lufox-back`.
 Alternativ kann ausdrücklich :literal:`observe` oder :literal:`disabled`

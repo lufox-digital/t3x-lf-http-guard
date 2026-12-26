@@ -33,8 +33,8 @@ Guzzle 8.5.4, Composer refuses the first command. Then let it update both as wel
 .. code-block:: bash
     :caption: With an older Guzzle in the lock file
 
-    composer require --no-update netresearch/nr-http-guard:^0.2.1
-    composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console
+    composer require --no-update lufox/lf-http-guard:^0.3
+    composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
 
 Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
 It also releases the TYPO3 Core, and Composer 2.9 or later then fails if the
@@ -45,8 +45,8 @@ first.
 Composer registers the extension automatically. After rebuilding caches,
 ordinary RequestFactory calls use the protected default. Version 0.2.1
 is an alpha for evaluation. Review the project's resolved dependencies
-against :ref:`installation-requirements` before deployment. The extension
-does not require an additional :literal:`netresearch/http-guard` package.
+against :ref:`installation-requirements` before deployment. No separate HTTP
+Guard library is needed.
 
 .. note::
     The 0.1 and 0.2 releases are called :literal:`nr_http_guard`, as a Composer
@@ -198,8 +198,12 @@ switch.
 The constraint decides which versions of the extension Composer installs. With
 :literal:`^0.3` from :ref:`installation-composer`, :literal:`composer update`
 stays on 0.3.x and does not name a later version;
-:literal:`composer outdated lufox/lf-http-guard` does. For another release line,
-read the :ref:`changelog` first and then change the constraint with
+:literal:`composer outdated lufox/lf-http-guard` does. If a later 0.3.x version
+needs a newer Guzzle than the lock file holds,
+:literal:`composer update lufox/lf-http-guard` stays on the installed version and
+does not say so. Then name Guzzle as well:
+:literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`. For another release
+line, read the :ref:`changelog` first and then change the constraint with
 :literal:`composer require`.
 
 Update the other packages in the project dependency lock within the supported

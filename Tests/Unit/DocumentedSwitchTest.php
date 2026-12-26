@@ -11,14 +11,25 @@ namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use Lufox\HttpGuard\GuardConfig;
 use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Service\DependencyOrderingService;
 
-/** The code for config/system/additional.php that the manual prints for the switch from nr_http_guard, run below the policy of a project. */
+/** What the manual prints for the switch from nr_http_guard: code for config/system/additional.php, run below the policy of a project, and entries for listeners. */
 final class DocumentedSwitchTest extends TestCase
 {
     /** The releases 0.1.x and 0.2.x of the extension have this key. */
     private const FORMER_KEY = 'nr_http_guard';
+
+    private const FORMER_LISTENER = 'nr-http-guard/register';
+
+    /** An identifier between the former and the present one of the guard. */
+    private const LISTENER = 'my-site/boot';
+
+    /** An identifier before both of them. */
+    private const EARLIER_LISTENER = 'acme-core/handler';
 
     private const POLICY = [
         'mode'        => 'observe',
@@ -76,6 +87,113 @@ final class DocumentedSwitchTest extends TestCase
                 ];
             }
         }
+    }
+
+    /** TYPO3 orders listeners by their identifiers, so a listener can run at another time than with the former version. */
+    public function testAListenerWithoutAnEntryRunsAfterTheGuardNowAndRanBeforeItWithTheFormerName(): void
+    {
+        self::assertSame([self::LISTENER, self::FORMER_LISTENER], $this->orderOf(self::FORMER_LISTENER, [self::LISTENER => []]));
+        $listener = $this->registeredListener();
+        self::assertSame([$listener, self::LISTENER], $this->orderOf($listener, [self::LISTENER => []]));
+    }
+
+    #[DataProvider('pagesWithEntries')]
+    public function testThePrintedEntriesPlaceAListenerBesideTheOneOfTheGuard(string $page, bool $worksWithBothVersions): void
+    {
+        foreach ($this->printedEntries($page) as $relation => $identifiers) {
+            foreach ($this->guards($worksWithBothVersions) as $guard) {
+                self::assertContains($guard, $identifiers, $relation);
+                self::assertSame(
+                    $relation === 'before' ? [self::LISTENER, $guard] : [$guard, self::LISTENER],
+                    $this->orderOf($guard, [self::LISTENER => [$relation => $identifiers]]),
+                    $relation . ' ' . $guard,
+                );
+            }
+        }
+    }
+
+    /** The pages therefore ask for an entry at every listener that adds a handler or changes the policy. */
+    #[DataProvider('pagesWithEntries')]
+    public function testOnePrintedEntryMovesEveryListenerWithoutAnEntryBehindTheGuard(string $page, bool $worksWithBothVersions): void
+    {
+        $entries = $this->printedEntries($page);
+        foreach ($this->guards($worksWithBothVersions) as $guard) {
+            self::assertSame([self::EARLIER_LISTENER, $guard], $this->orderOf($guard, [self::EARLIER_LISTENER => []]));
+            foreach ($entries as $relation => $identifiers) {
+                $printed = [self::LISTENER => [$relation => $identifiers]];
+                self::assertContains(self::EARLIER_LISTENER, $this->after($guard, [self::EARLIER_LISTENER => [], ...$printed]), $relation . ' ' . $guard);
+                self::assertNotContains(
+                    self::EARLIER_LISTENER,
+                    $this->after($guard, [self::EARLIER_LISTENER => ['before' => $entries['before']], ...$printed]),
+                    $relation . ' ' . $guard,
+                );
+            }
+        }
+    }
+
+    /** @return iterable<string,array{string,bool}> */
+    public static function pagesWithEntries(): iterable
+    {
+        foreach (['English' => '', 'German' => 'Localization.de_DE/'] as $language => $directory) {
+            yield $language . ', switch' => [$directory . 'Installation/Renaming.rst', true];
+            yield $language . ', security' => [$directory . 'Security/Index.rst', false];
+        }
+    }
+
+    /** @return array{after:list<string>,before:list<string>} the identifiers that the page prints in an entry */
+    private function printedEntries(string $page): array
+    {
+        $text = (string) file_get_contents(dirname(__DIR__, 2) . '/Documentation/' . $page);
+        preg_match_all("/:literal:`(before|after): '([^']+)'`/", $text, $entries, PREG_SET_ORDER);
+        $printed = [];
+        foreach ($entries as [, $relation, $identifiers]) {
+            self::assertSame($printed[$relation] ?? $identifiers, $identifiers, $page);
+            $printed[$relation] = $identifiers;
+        }
+        self::assertArrayHasKey('after', $printed, $page);
+        self::assertArrayHasKey('before', $printed, $page);
+
+        return ['after' => explode(',', $printed['after']), 'before' => explode(',', $printed['before'])];
+    }
+
+    /** @return list<string> the listener of the guard under every name that a page speaks of */
+    private function guards(bool $worksWithBothVersions): array
+    {
+        return [$this->registeredListener(), ...$worksWithBothVersions ? [self::FORMER_LISTENER] : []];
+    }
+
+    /**
+     * @param array<string,array<string,list<string>>> $listeners of a project, by their identifiers, each with its own entry
+     *
+     * @return list<int|string> all listeners in the order in which TYPO3 calls them
+     */
+    private function orderOf(string $guard, array $listeners): array
+    {
+        $listeners[$guard] = [];
+
+        return array_values(array_intersect(array_keys((new DependencyOrderingService())->orderByDependencies($listeners)), array_keys($listeners)));
+    }
+
+    /**
+     * @param array<string,array<string,list<string>>> $listeners
+     *
+     * @return list<int|string> the listeners that TYPO3 calls after the one of the guard
+     */
+    private function after(string $guard, array $listeners): array
+    {
+        $order = $this->orderOf($guard, $listeners);
+
+        return array_slice($order, (int) array_search($guard, $order, true) + 1);
+    }
+
+    private function registeredListener(): string
+    {
+        $services = Yaml::parseFile(dirname(__DIR__, 2) . '/Configuration/Services.yaml', Yaml::PARSE_CUSTOM_TAGS);
+        self::assertIsArray($services);
+        $identifier = $services['services'][RegisterGuardListener::class]['tags'][0]['identifier'] ?? null;
+        self::assertIsString($identifier);
+
+        return $identifier;
     }
 
     /** Runs the one PHP block of the page that contains this text. */

@@ -146,6 +146,18 @@ class ReleasedPackageDataTest(unittest.TestCase):
                     record = json.loads(manifest.read_text())
                     self.assertEqual([package, key], [record['package'], record['extension_key']])
 
+    def test_the_extension_requires_no_separate_guard_package(self):
+        """Refuse the guard as a second package, under its present and under its former name."""
+        composer = self.source / 'composer.json'
+        manifest = json.loads(composer.read_text())
+        for library in ('lufox/http-guard', 'netresearch/http-guard'):
+            with self.subTest(library=library):
+                composer.write_text(json.dumps(manifest | {'require': {library: '^0.3'}}))
+                result = self.build(self.commit())
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(b'must not require a separate HTTP Guard package', result.stderr)
+                self.assertFalse(self.output.exists())
+
     def test_editor_boundary_uses_selected_source_metadata_in_both_directions(self):
         """Apply only selected-source editor exclusions despite opposite live metadata."""
         attributes = self.source / '.gitattributes'

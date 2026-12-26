@@ -92,6 +92,9 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
             composer.json config packages
         grep -rnE "['\"]Netresearch['\"]" config packages
 
+    Weitere Ordner mit eigenem Code in beiden Befehlen ergänzen, zum Beispiel
+    :file:`src`, :file:`local_packages` oder :file:`Tests`.
+
     In einer klassischen Installation liegen Einstellungen und Extensions unter
     :file:`typo3conf/`. HTTP Guard selbst dabei auslassen, denn beide Versionen
     enthalten alte Namen:
@@ -105,6 +108,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         grep -rnE "['\"]Netresearch['\"]" \
             --exclude-dir=nr_http_guard --exclude-dir=lf_http_guard \
             typo3conf/system typo3conf/ext
+
+    Benötigt die Extension eines anderen Anbieters das alte Paket oder nennt einer
+    ihrer Listener :literal:`nr-http-guard/register`, zuerst prüfen, ob es davon eine
+    Version für :literal:`lufox/lf-http-guard` gibt. In einem Composer-Projekt nennt
+    :literal:`composer why netresearch/nr-http-guard` die Pakete, die es benötigen,
+    und eine Suche nach dem Identifier in :file:`vendor` findet die übrigen. Gibt es
+    keine solche Version, bei 0.2.1 bleiben.
 
 3.  Die Policy unter dem neuen Schlüssel eintragen, meist in
     :file:`config/system/additional.php`, ohne Composer in
@@ -120,7 +130,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
                 $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'];
         }
 
-    In einem Projekt ohne eigene Policy haben diese Zeilen keine Wirkung. Bis
+    Ohne Composer kann eine Policy auch in
+    :file:`typo3conf/AdditionalConfiguration.php` stehen, denn diese Datei nennt das
+    Handbuch von 0.2.1. TYPO3 beachtet sie nicht, wenn
+    :file:`typo3conf/system/additional.php` vorhanden ist, und nichts meldet das.
+    Ihre Zeilen zuerst dorthin verschieben und dann Schritt 1 wiederholen.
+
+    In einem Projekt ohne eigene Policy haben die Zeilen oben keine Wirkung. Bis
     Schritt 8 eine Policy nur oberhalb dieser Zeilen ändern, unter dem alten
     Schlüssel.
 
@@ -142,7 +158,60 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         Clients von HTTP Guard nicht mehr.
     *   Die Komponente in den Filtern der Log-Auswertung.
 
-5.  Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
+5.  Den eigenen Code anpassen. In einer klassischen Installation die Namen und
+    die Abhängigkeiten erst während Schritt 6 ändern, nachdem die eigenen
+    Extensions deaktiviert sind: Solange die alte Version aktiv ist, kann mit den
+    neuen Namen jede Seite mit dem Status 500 enden, und das Deaktivieren der
+    eigenen Extension kann scheitern. Nur der Identifier des Event-Listeners und
+    die Korrekturen zur Reihenfolge weiter unten kommen vor Schritt 6.
+
+    Mit den Korrekturen zur Reihenfolge beginnen. TYPO3 lädt Extensions, die nicht
+    voneinander abhängen, in der Reihenfolge ihrer Schlüssel und ruft die
+    Listener eines Events in der Reihenfolge ihrer Identifier auf. Namen zwischen
+    :literal:`lf` und :literal:`nr`, zum Beispiel :literal:`mask`,
+    :literal:`my_site` oder :literal:`news`, standen vor HTTP Guard und stehen
+    jetzt dahinter. Hat eine eigene Extension einen solchen Schlüssel oder einer
+    ihrer Listener einen solchen Identifier, nach diesen vier Stellen suchen. Die
+    Suche aus Schritt 2 findet sie nicht. Die Korrekturen funktionieren mit
+    beiden Versionen, deshalb vor Schritt 6 vornehmen:
+
+    *   Ein Listener für das :php:`BootCompletedEvent`, der einen Handler in
+        :literal:`HTTP.handler` ergänzt oder die Policy ändert. Er braucht den
+        Eintrag
+        :literal:`before: 'nr-http-guard/register,lf-http-guard/register'`.
+        Ohne ihn scheitert jede Anfrage, weil der Handler hinter dem letzten von
+        HTTP Guard steht, oder die Änderung der Policy bleibt ohne Wirkung, und
+        **nichts meldet das**. Den Eintrag allen solchen Listenern geben, gleich
+        welchen Identifier sie haben: Sobald ein Listener HTTP Guard in
+        :literal:`before` oder :literal:`after` nennt, ruft TYPO3 alle Listener
+        ohne eigenen Eintrag erst nach HTTP Guard auf, auch mit der alten Version.
+    *   Ein Eintrag für :php:`Psr\Http\Message\RequestFactoryInterface` in
+        :file:`Services.yaml`, der eine :php:`RequestFactory` des Cores oder
+        einer davon abgeleiteten Klasse erzeugt oder ein Alias eines solchen
+        eigenen Services ist. Damit startet TYPO3 nicht mehr. Den Eintrag
+        entfernen, oder er besteht nur noch aus
+        :literal:`alias: TYPO3\CMS\Core\Http\RequestFactory` und, falls
+        vorhanden, :literal:`public`.
+    *   Eine Anfrage in einer :file:`ext_localconf.php`. HTTP Guard kann sie
+        jetzt ablehnen, und fängt der eigene Code die Exception nicht ab, endet
+        jede Seite mit dem Status 500. Die Anfrage in einem Listener für das
+        :php:`BootCompletedEvent` mit dem Eintrag
+        :literal:`after: 'nr-http-guard/register,lf-http-guard/register'`
+        senden.
+    *   Eine :file:`ext_localconf.php`, die das ganze Array
+        :php:`$GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects']` zuweist. Damit fehlt
+        der Eintrag von HTTP Guard, und TYPO3 startet nicht mehr. Darin nur den
+        eigenen Schlüssel setzen.
+
+    Eine Korrektur kann einen Teil der Policy wirksam machen, den die alte Version
+    bisher ignoriert hat. Deshalb die Korrekturen vor allen Umbenennungen
+    vornehmen, auch in einem Composer-Projekt. Danach mit der alten Version
+    :literal:`cache:flush` und :literal:`http-guard:config-check` ausführen, auch
+    diese :literal:`policyRevision` notieren und in den Schritten 7 und 8 mit ihr
+    vergleichen. Bei der
+    Rückkehr zu Code ohne die Korrekturen gilt wieder der Wert aus Schritt 1.
+
+    Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
     Klassennamen, und ein vergessener Name verursacht oft keinen Fehler: Ein
     :php:`catch`-Block greift nicht mehr, oder ein ersetzter Service bleibt ohne
@@ -153,13 +222,25 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :php:`before('nr/http-guard-terminal', ...)` oder in :php:`after` eines
     eigenen Listeners. Mit dem alten Schlüssel scheitert jede Anfrage dieses
     Clients, und ein Listener, der vor der Registrierung eine Anfrage sendet,
-    kann jede Seite mit dem Status 500 enden lassen.
+    kann jede Seite mit dem Status 500 enden lassen. In einem Eintrag für diesen
+    Identifier vor Schritt 6 beide nennen:
+    :literal:`nr-http-guard/register,lf-http-guard/register` funktioniert mit
+    beiden Versionen.
 
-    Eine Abhängigkeit vom alten Paket in :file:`composer.json` und
-    :file:`ext_emconf.php` der eigenen Extensions ebenfalls ändern. Sonst meldet
-    Composer einen Konflikt, und der Extension Manager aktiviert wieder die alte
-    Version. In einer klassischen Installation diese Änderungen während Schritt
-    6 vornehmen.
+    Eine Abhängigkeit vom alten Paket in den eigenen Extensions ebenfalls ändern,
+    in :file:`composer.json` zu :literal:`"lufox/lf-http-guard": "^0.3"` und in
+    :file:`ext_emconf.php` zu :literal:`'lf_http_guard' => '0.3.0-0.3.99'`. Mit
+    dem alten Namen meldet Composer einen Konflikt, und der Extension Manager
+    aktiviert wieder die alte Version. Mit dem neuen Namen und :literal:`^0.2`
+    kann Composer den alten Code installieren, der die Policy unter dem neuen
+    Schlüssel nicht liest.
+
+    Wer eine solche Extension veröffentlicht, gibt diese Änderung als neue
+    Hauptversion heraus: Eine Version funktioniert nur mit einem der beiden Namen.
+    In den Update-Hinweisen Betreiber ohne Composer bitten, dieser Seite zu folgen
+    und die neue Version in Schritt 6 zu installieren, solange die Extension
+    deaktiviert ist. Ist sie noch aktiv, aktiviert der Extension Manager beim
+    Update beide Versionen von HTTP Guard, und jede Seite endet mit dem Status 500.
 
 6.  Die Extension austauschen.
 
@@ -170,14 +251,28 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         :caption: Das Paket in einem Composer-Projekt austauschen
 
         composer remove --no-update netresearch/nr-http-guard
-        composer require lufox/lf-http-guard:^0.3
+        composer require --no-update lufox/lf-http-guard:^0.3
+        composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
 
-    Composer installiert nicht beide Pakete zugleich. Meldet es einen Konflikt,
-    benötigt ein anderes Paket noch das alte, und
-    :literal:`composer why netresearch/nr-http-guard` nennt es. Dieses Paket im
-    selben Befehl :literal:`composer require` aktualisieren.
+    Die alte Version bleibt installiert, bis :literal:`composer update` gelingt.
+    Nennt dieser Befehl Guzzle, enthält die Lock-Datei eine zu alte Version. Dann
+    stattdessen :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`
+    verwenden. Steht HTTP Guard in der :file:`composer.json` unter
+    :literal:`require-dev`, die ersten beiden Befehle mit :literal:`--dev`
+    aufrufen. Composer 2.9.0 und 2.9.1 lehnen das Update ab, wenn für die
+    installierte TYPO3-Version eine Sicherheitslücke bekannt ist, deshalb zuerst
+    Composer selbst aktualisieren.
+
+    Composer installiert nicht beide Versionen von HTTP Guard. Meldet es einen
+    Konflikt, benötigt ein anderes Paket noch das alte, und
+    :literal:`composer why netresearch/nr-http-guard` nennt es. Den Namen dieses
+    Pakets im Befehl :literal:`composer update` ergänzen. Unterstützt erst eine
+    spätere Hauptversion davon den neuen Namen, diese Version vorher in der
+    :file:`composer.json` zulassen. Unterstützt ihn keine Version, Schritt 5 und die
+    Änderung der :file:`composer.json` rückgängig machen und bei 0.2.1 bleiben. Die
+    Lock-Datei und die installierten Pakete haben sich bis dahin nicht geändert.
 
     In einer klassischen Installation ein Wartungsfenster verwenden, weil keine
     Anfrage geprüft wird, solange keine der beiden Versionen aktiv ist. Erhält
@@ -187,27 +282,33 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     1.  Den Cronjob des TYPO3-Schedulers anhalten. TYPO3 kann einen fälligen
         Task abschalten, dessen Befehl oder Klasse fehlt, und nach dem Umstieg
         meldet das nichts.
-    2.  Im Extension Manager die eigenen Extensions deaktivieren, die die
-        Interfaces verwenden. Mit ihnen kann TYPO3 seinen Service-Container
-        nicht bauen, solange HTTP Guard fehlt.
+    2.  Im Extension Manager alle Extensions deaktivieren, die HTTP Guard
+        benötigen oder seine Interfaces verwenden, auch die anderer Anbieter. Mit
+        ihnen kann TYPO3 seinen Service-Container nicht bauen, solange HTTP Guard
+        fehlt. Ebenso die anderer Anbieter deaktivieren, in denen ein Listener nur
+        :literal:`nr-http-guard/register` nennt: Eine Anfrage darin kann nach
+        Punkt 4 jede Seite mit dem Status 500 enden lassen.
     3.  :literal:`nr_http_guard` deaktivieren.
     4.  :literal:`lf_http_guard` aus dem TER installieren und aktivieren.
-    5.  Die eigenen Extensions wie in Schritt 5 ändern, PHP-FPM neu laden und
-        die Extensions wieder aktivieren. Ohne das Neuladen kann OPcache noch
-        die frühere :file:`ext_emconf.php` der eigenen Extension enthalten, und
+    5.  Die eigenen Extensions wie in Schritt 5 ändern und die anderer Anbieter
+        auf eine Version für den neuen Namen aktualisieren. PHP-FPM neu laden und
+        die Extensions wieder aktivieren. Ohne das Neuladen kann OPcache noch die
+        frühere :file:`ext_emconf.php` einer solchen Extension enthalten, und
         TYPO3 aktiviert dann :literal:`nr_http_guard` wieder.
     6.  :literal:`extension:setup` und :literal:`cache:flush` ausführen.
     7.  Den Cronjob wieder starten. Lief er in der Zwischenzeit, im
         Backend-Modul des Schedulers nach abgeschalteten Tasks suchen.
 
     In einer anderen Reihenfolge kann jede Seite mit dem Status 500 enden, und
-    der Extension Manager öffnet sich nicht mehr: wenn einer eigenen Extension
+    der Extension Manager öffnet sich nicht mehr: wenn einer Extension aus Punkt 2
     HTTP Guard fehlt oder wenn beide Versionen aktiv sind, was TYPO3 nicht
-    verhindert. Dann die Einträge der eigenen Extensions aus
+    verhindert. Eine Anfrage in einer :file:`ext_localconf.php` wirkt genauso.
+    Dann die Einträge der eigenen Extensions, aller anderen aus Punkt 2 und jeder
+    Extension mit einer solchen Anfrage aus
     :file:`typo3conf/PackageStates.php` entfernen und, wenn beide Versionen dort
     stehen, auch den Eintrag :literal:`lf_http_guard`. PHP-FPM neu laden,
-    :literal:`cache:flush` ausführen und in der richtigen Reihenfolge
-    fortfahren.
+    :literal:`dumpautoload` und :literal:`cache:flush` ausführen und in der
+    richtigen Reihenfolge fortfahren.
 
 7.  PHP-FPM und alle langlebigen Worker neu starten, dann eine Seite öffnen und
     das Ergebnis prüfen. Endet die Seite mit dem Status 500,
@@ -219,28 +320,40 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         vendor/bin/typo3 http-guard:config-check
         vendor/bin/typo3 http-guard:doctor
 
-    :literal:`policyRevision` muss den Wert aus Schritt 1 haben. Bei einem
-    anderen Wert ändert noch eine Datei die Policy nur unter dem alten
-    Schlüssel, zum Beispiel indem sie ein Profil entfernt, oder die Optionen
-    innerhalb eines Endpoint-Profils stehen in einer anderen Reihenfolge, was die
-    Regeln nicht ändert. :literal:`doctor`
-    muss im Modus :literal:`enforce` mit dem Exitcode 0 enden. Danach
-    :ref:`zwei echte Anfragen senden <installation-check>`, eine erlaubte und eine
-    verbotene, und die abgelehnte im Entscheidungsprotokoll suchen. Die Suche aus
-    Schritt 2 wiederholen: Nur die Einstellungen aus den Schritten 3 und 4 und die anderer
-    Extensions dieses Anbieters dürfen noch einen alten Namen haben.
+    :literal:`policyRevision` muss den Wert aus Schritt 1 haben oder den, der nach
+    den Korrekturen in Schritt 5 notiert wurde. Bei einem anderen Wert ändert
+    noch eine Datei die Policy nur unter dem alten
+    Schlüssel, zum Beispiel indem sie ein Profil entfernt, oder ein Listener aus
+    Schritt 5 oder eine :file:`ext_localconf.php` ändert sie zu spät, oder die
+    Optionen innerhalb eines Endpoint-Profils stehen in einer anderen Reihenfolge,
+    was die Regeln nicht ändert.
+
+    :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden.
+    Startet TYPO3 nicht oder schlägt :literal:`doctor` fehl, und keine Meldung
+    nennt die Policy, die vier Stellen aus Schritt 5 prüfen, auch in Extensions
+    anderer Anbieter.
+
+    Danach :ref:`zwei echte Anfragen senden <installation-check>`, eine erlaubte
+    und eine verbotene, und die abgelehnte im Entscheidungsprotokoll suchen. Die
+    Suche aus Schritt 2 wiederholen: Nur die Einstellungen aus den Schritten 3
+    und 4, die Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen
+    anderer Extensions dieses Anbieters dürfen noch einen alten Namen haben.
 
 8.  :literal:`nr_http_guard` in der Policy selbst in :literal:`lf_http_guard`
     umbenennen und die Zeilen aus Schritt 3 löschen, denn sie kopieren die
     Policy nur. Die Teile unter dem alten Schlüssel aus anderen Dateien und die
-    alten Einstellungen aus Schritt 4 entfernen. Einen Log-Writer unter
+    alten Einstellungen aus Schritt 4 entfernen und die Einträge aus Schritt 5 auf
+    :literal:`lf-http-guard/register` kürzen. Einen Log-Writer unter
     :php:`['LOG']['Netresearch']` behalten, wenn weitere Extensions dieses
-    Anbieters installiert sind. :literal:`cache:flush` ausführen, weil TYPO3 die
-    Dateien :file:`ext_localconf.php` zwischenspeichert, und danach :literal:`http-guard:config-check` noch
-    einmal. :literal:`policyRevision` muss weiterhin den Wert aus Schritt 1
-    haben. Bei einem anderen Wert stand ein Teil der Policy nur unter dem alten
-    Schlüssel, oder der neue Schlüssel enthält einen Tippfehler. Die Suche aus
-    Schritt 2 darf nur noch Einstellungen solcher anderen Extensions finden.
+    Anbieters installiert sind.
+
+    :literal:`cache:flush` ausführen, weil TYPO3 die Dateien
+    :file:`ext_localconf.php` zwischenspeichert, und danach
+    :literal:`http-guard:config-check` noch einmal. :literal:`policyRevision` muss
+    weiterhin denselben Wert haben wie in Schritt 7. Bei einem anderen Wert stand ein Teil
+    der Policy nur unter dem alten Schlüssel, oder der neue Schlüssel enthält einen
+    Tippfehler. Die Suche aus Schritt 2 darf nur noch Einstellungen solcher anderen
+    Extensions finden.
 
     In einer klassischen Installation außerdem die inaktive Extension
     :literal:`nr_http_guard` im Extension Manager entfernen.
@@ -267,6 +380,9 @@ können Seiten mit dem Status 500 enden:
     Live-Systems und die Ordner dieser Extensions behalten. Darin nur den
     Eintrag :literal:`nr_http_guard` durch :literal:`lf_http_guard` ersetzen,
     den Schlüssel und den Pfad, und danach :literal:`dumpautoload` ausführen.
+    TYPO3 sortiert die Liste neu, sobald jemand eine Extension aktiviert oder
+    deaktiviert. Die Stellen aus Schritt 5 deshalb auch prüfen, wenn jede Seite
+    jetzt funktioniert.
 4.  PHP-FPM neu laden, dann :literal:`extension:setup` und
     :literal:`cache:flush` ausführen.
 5.  Den Cronjob wieder starten und mit Schritt 7 fortfahren.
@@ -357,15 +473,17 @@ Schritt 8 zuerst die Policy wieder unter dem alten Schlüssel ablegen, neben dem
 neuen, und die Einstellungen aus Schritt 4 unter ihren alten Namen. Das gilt
 auch für ein Live-System, das seine Einstellungen von einem Staging-System nach
 Schritt 8 erhalten hat. Ohne sie verwendet die alte Version ihre Standard-Policy
-statt der des Projekts.
+statt der des Projekts. In den Einträgen, die Schritt 8 gekürzt hat, wieder beide
+Identifier nennen. Sonst kann ein Listener, der eine Anfrage sendet, jede Seite
+mit dem Status 500 enden lassen.
 
 In einer klassischen Installation wie in Schritt 6 ein Wartungsfenster
 verwenden, weil keine Anfrage geprüft wird, solange keine der beiden Versionen
 aktiv ist. Den Cronjob des Schedulers anhalten und Schritt 6 im Extension Manager
-rückwärts durchführen: die eigenen Extensions deaktivieren,
+rückwärts durchführen: dieselben Extensions wie dort deaktivieren,
 :literal:`lf_http_guard` deaktivieren, :literal:`nr_http_guard` aktivieren (nach
-Schritt 8 zuerst wieder aus dem TER installieren), den eigenen Code
-wiederherstellen, PHP-FPM neu laden, die eigenen Extensions wieder aktivieren,
+Schritt 8 zuerst wieder aus dem TER installieren), die früheren Versionen dieser
+Extensions wiederherstellen, PHP-FPM neu laden, sie wieder aktivieren,
 :literal:`cache:flush` ausführen und den Cronjob wieder starten.
 
 Werden stattdessen die Dateien zurückkopiert, sie aus einer Sicherung des
@@ -405,7 +523,7 @@ neue Schlüssel enthält, stoppt TYPO3 nicht. Das zeigt nur die
 Liste eines Profils oder eines statischen Hosts stoppt TYPO3, weil er mehr
 erlaubt.
 
-In drei seltenen Fällen startet TYPO3 ebenfalls, obwohl eine Regel des Projekts
+In vier seltenen Fällen startet TYPO3 ebenfalls, obwohl eine Regel des Projekts
 fehlt, und nur die :literal:`policyRevision` zeigt es:
 
 *   Eine andere Datei entfernt einen Teil der Policy nur unter dem alten
@@ -418,19 +536,44 @@ fehlt, und nur die :literal:`policyRevision` zeigt es:
     andere Datei kürzt eine Liste eines Profils nur unter dem alten Schlüssel.
 *   Der neue Schlüssel hat keinen Wert, und eine Extension ergänzt darunter
     ihren eigenen Teil.
+*   Ein Listener für das :php:`BootCompletedEvent` ändert die Policy und läuft
+    jetzt später als :literal:`lf-http-guard/register`. Die Option in
+    :file:`additional.php` setzen oder dem Listener den Eintrag aus Schritt 5
+    geben.
+
+Auch eine :file:`ext_localconf.php` kann die Policy zu spät ändern: wenn TYPO3 sie
+nach der einer anderen Extension lädt, die HTTP Guard dort schon verwendet. Steht
+die Option nur unter dem alten Schlüssel, startet TYPO3 nicht. Steht sie unter
+beiden, startet TYPO3 ohne sie. Die :literal:`policyRevision` zeigt den Verlust
+dann nur, wenn die frühere Version die Option noch angewendet hat; sonst zeigen
+Schritt 1 und Schritt 7 denselben Wert. Die Option in :file:`additional.php`
+setzen.
 
 Die Meldung steht im TYPO3-Log, und die Befehle zeigen sie an. Sie nennt die
 ersten drei Optionen mit ihrem Pfad, zum Beispiel
 :literal:`endpoints.acme-feed`; :literal:`http-guard:config-check` listet alle
-auf. HTTP Guard startet weder mit dem Rest der Policy noch mit der
-Standardpolicy: Es fehlten Profile, :literal:`deniedCidrs` oder andere Regeln
-des Projekts, und niemand würde es bemerken.
+auf. Hostnamen enthält sie nicht: Für einen statischen Host steht seine Position
+unter dem alten Schlüssel, :literal:`resolver.staticHosts#2` ist also der zweite.
+
+Benötigt eine Extension den HTTP-Client, während TYPO3 noch startet, erscheint
+unter Umständen nur :literal:`configuration_invalid`. Läuft ihr Listener nach
+der Registrierung von HTTP Guard, betrifft das die Befehle
+:literal:`http-guard:*`: eine Seite öffnen und das Log lesen. Bei einem früheren
+Listener oder einer :file:`ext_localconf.php` fehlt die Meldung überall: die
+beiden Schlüssel von Hand vergleichen.
+
+HTTP Guard startet weder mit dem Rest der Policy noch mit der Standardpolicy: Es
+fehlten Profile, :literal:`deniedCidrs` oder andere Regeln des Projekts, und
+niemand würde es bemerken.
 
 Die genannten Optionen auch unter dem neuen Schlüssel eintragen, und zwar in der
 Datei, die sie setzt: :file:`config/system/additional.php`, ohne Composer
 :file:`typo3conf/system/additional.php`, oder die :file:`ext_localconf.php` einer
-Extension. Ist die Policy unter dem neuen Schlüssel schon vollständig,
-stattdessen den alten Schlüssel entfernen. Eine Änderung an
+Extension. Verwendet eine andere Extension HTTP Guard schon in ihrer
+:file:`ext_localconf.php`, die Optionen in :file:`additional.php` eintragen: Eine
+Datei, die TYPO3 später lädt, wirkt nicht, auch nicht mit beiden Schlüsseln. Ist
+die Policy unter dem neuen Schlüssel schon vollständig, stattdessen den alten
+Schlüssel entfernen. Eine Änderung an
 :file:`additional.php` wirkt sofort, eine Änderung an einer
 :file:`ext_localconf.php` nach :literal:`cache:flush`.
 

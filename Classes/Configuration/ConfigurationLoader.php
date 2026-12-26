@@ -58,6 +58,7 @@ final class ConfigurationLoader
             return "HTTP Guard does not read a policy under its former name. \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['" . FormerPolicy::KEY . "'] holds options that ['" . self::KEY
                 . "'] lacks or sets differently: " . implode(', ', array_slice($options, 0, self::NAMED_OPTIONS)) . (count($options) > self::NAMED_OPTIONS ? ' and others' : '')
                 . '. Store them under the new key in the file that sets them: config/system/additional.php, without Composer typo3conf/system/additional.php, or the ext_localconf.php of an extension.'
+                . ' If another extension already uses HTTP Guard in its ext_localconf.php, use additional.php: a file that TYPO3 loads later has no effect.'
                 . ' Remove the former key if the policy under the new key is already complete.';
         }
 
