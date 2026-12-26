@@ -126,6 +126,26 @@ class ReleasedPackageDataTest(unittest.TestCase):
                        cwd=self.source, stdout=subprocess.DEVNULL, check=True)
         self.assertEqual({later}, self.read_times())
 
+    def test_a_release_with_the_former_names_stays_verifiable(self):
+        """Accept each package name with its own extension key only, and record both."""
+        composer = self.source / 'composer.json'
+        for package, key, accepted in (
+                ('netresearch/nr-http-guard', 'nr_http_guard', True),
+                ('lufox/lf-http-guard', 'nr_http_guard', False),
+                ('netresearch/nr-http-guard', 'lf_http_guard', False),
+                ('lufox/other', 'lf_http_guard', False),
+                ('lufox/lf-http-guard', 'lf_http_guard', True)):
+            with self.subTest(package=package, key=key):
+                composer.write_text(json.dumps({
+                    'name': package, 'extra': {'typo3/cms': {'extension-key': key}}}))
+                result = self.build(self.commit())
+                manifest = self.output.with_suffix('.zip.manifest.json')
+                self.assertEqual(accepted, result.returncode == 0, result.stderr.decode())
+                self.assertEqual(accepted, self.output.exists())
+                if accepted:
+                    record = json.loads(manifest.read_text())
+                    self.assertEqual([package, key], [record['package'], record['extension_key']])
+
     def test_editor_boundary_uses_selected_source_metadata_in_both_directions(self):
         """Apply only selected-source editor exclusions despite opposite live metadata."""
         attributes = self.source / '.gitattributes'
