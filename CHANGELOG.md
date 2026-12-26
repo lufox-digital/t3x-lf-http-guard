@@ -4,13 +4,21 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ## [Unreleased]
 
+### Changed
+
+- The manual names `typo3conf/system/additional.php` as the place of the policy in an installation without Composer. The manual of 0.2.1 and every version before it names `typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and 14.3 ignore that file when the other one exists, and nothing reports it. If a policy stands there, move its lines to the other file. `http-guard:config-check` shows the revision and the number of profiles of the policy that applies.
+- The manual names commands with which Composer installs 0.2.1 also when the lock file holds an older Guzzle or `symfony/console`. It names the file that opens the Install Tool in a Composer project, and the order of the steps for a rollback as well.
+- The manual says that every event listener which adds a handler or changes the policy needs the entry `before: 'nr-http-guard/register'`. TYPO3 calls listeners without an entry after the guard as soon as one other listener names the guard in its own entry. The handler then makes every request fail, or the change of the policy has no effect.
+
 ## [0.2.1] - 2026-12-26
 
 Last release under the names `nr_http_guard` and `netresearch/nr-http-guard`. The extension continues as `lf_http_guard` and `lufox/lf-http-guard` from version 0.3.0 on. The former names get no further versions, also no security fixes, so plan the switch. Its steps will be in the manual of version 0.3.0.
 
 This release fixes faults of 0.2.0. Among them is a way in which a request option that names a file could make PHP contact an FTP server that the policy had not judged. The extension remains an alpha for evaluation.
 
-After an update without Composer, flush all caches at once. The manual names the order of the steps.
+In a Composer project, update with `composer require netresearch/nr-http-guard:^0.2.1`. If Composer refuses this because the lock file holds Guzzle 8.2.0 to 8.5.4, run `composer require --no-update netresearch/nr-http-guard:^0.2.1` and then `composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`. With such a Guzzle, `composer update netresearch/nr-http-guard` alone stays on 0.2.0 and does not say so.
+
+After an update, reload PHP-FPM first and then run `cache:flush`. The button *Flush all caches* in the backend does not replace this command: outside the development context it keeps the former service container. The manual names every step, also for a site without access to PHP-FPM or without a command line.
 
 ### Security
 
@@ -35,7 +43,7 @@ After an update without Composer, flush all caches at once. The manual names the
 
 Security and feature release: it closes ways around the policy and binds FTP, FTPS and socket connections through connection profiles. Unless an entry names a narrower range, the weaknesses under *Security* affect every release from 0.1.0 to 0.1.5. The extension remains an alpha for evaluation.
 
-A Composer project with a constraint such as `^0.1` does not get this version, and `composer update` does not say so: run `composer require netresearch/nr-http-guard:^0.2`. After an update without Composer, flush all caches at once. Until then TYPO3 keeps the service container of the former release, and the guard judges the HTTP client in the container only as that release did.
+A Composer project with a constraint such as `^0.1` does not get this version, and `composer update` does not say so. Update directly to 0.2.1; its section names the command. Without Composer, TYPO3 keeps the service container of the former release until its caches are flushed, and the guard judges the HTTP client in the container only as that release did.
 
 Breaking changes, described under *Security* and *Changed*: enforce mode refuses requests that an extension sends while TYPO3 boots. The policy also applies to a log writer that sends its entries with the HTTP client of the container. Code that catches `GuzzleException` or `TransferException` now also catches a refusal. Waiting for a transfer while it is being prepared fails with a `LogicException`.
 
