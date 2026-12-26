@@ -201,9 +201,18 @@ final class MiddlewareRegistryContractTest extends TestCase
             self::assertSame('configuration_invalid', $exception->reasonCode());
         }
         self::assertSame($before, $GLOBALS['TYPO3_CONF_VARS']);
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']['deniedCidrs'] = ['203.0.113.0/24'];
+    }
+
+    /** The remedy that the message names: additional.php sets the option before any extension can use the guard. */
+    public function testAPartThatThePolicyHadAtItsFirstUseMayComeLaterUnderTheFormerKey(): void
+    {
+        $part                                                   = ['deniedCidrs' => ['203.0.113.0/24']];
+        $this->fixture                                          = new AdapterRuntimeFixture($part, register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $part;
+        $this->fixture->middleware->bootCompleted();
         $this->fixture->middleware->bootCompleted();
         $this->fixture->middleware->assertValid();
+        self::assertSame(['203.0.113.0/24'], $this->fixture->config->data['deniedCidrs']);
     }
 
     #[DataProvider('guardSides')]

@@ -467,12 +467,17 @@ fehlt, und nur die :literal:`policyRevision` zeigt es:
     andere Datei kürzt eine Liste eines Profils nur unter dem alten Schlüssel.
 *   Der neue Schlüssel hat keinen Wert, und eine Extension ergänzt darunter
     ihren eigenen Teil.
-*   Eine Extension ändert die Policy, nachdem HTTP Guard sie gelesen hat: in
-    einem Listener für das :php:`BootCompletedEvent`, der später läuft als
-    :literal:`lf-http-guard/register`, oder in einer :file:`ext_localconf.php`,
-    die TYPO3 nach der einer Extension lädt, die HTTP Guard dort schon
-    verwendet. Die Option in :file:`additional.php` setzen oder dem Listener den
-    Eintrag aus Schritt 5 geben.
+*   Ein Listener für das :php:`BootCompletedEvent` ändert die Policy und läuft
+    jetzt später als :literal:`lf-http-guard/register`. Die Option in
+    :file:`additional.php` setzen oder dem Listener den Eintrag aus Schritt 5
+    geben.
+
+Auch eine :file:`ext_localconf.php` kann die Policy zu spät ändern: wenn TYPO3 sie
+nach der einer anderen Extension lädt, die HTTP Guard dort schon verwendet. Steht
+die Option nur unter dem alten Schlüssel, startet TYPO3 nicht. Steht sie unter
+beiden, startet TYPO3 ohne sie. Schon die frühere Version hat die Option dann nicht
+beachtet, deshalb zeigt es auch die :literal:`policyRevision` nicht. Die Option in
+:file:`additional.php` setzen.
 
 Die Meldung steht im TYPO3-Log, und die Befehle zeigen sie an. Sie nennt die
 ersten drei Optionen mit ihrem Pfad, zum Beispiel
@@ -494,8 +499,11 @@ niemand würde es bemerken.
 Die genannten Optionen auch unter dem neuen Schlüssel eintragen, und zwar in der
 Datei, die sie setzt: :file:`config/system/additional.php`, ohne Composer
 :file:`typo3conf/system/additional.php`, oder die :file:`ext_localconf.php` einer
-Extension. Ist die Policy unter dem neuen Schlüssel schon vollständig,
-stattdessen den alten Schlüssel entfernen. Eine Änderung an
+Extension. Verwendet eine andere Extension HTTP Guard schon in ihrer
+:file:`ext_localconf.php`, die Optionen in :file:`additional.php` eintragen: Eine
+Datei, die TYPO3 später lädt, wirkt nicht, auch nicht mit beiden Schlüsseln. Ist
+die Policy unter dem neuen Schlüssel schon vollständig, stattdessen den alten
+Schlüssel entfernen. Eine Änderung an
 :file:`additional.php` wirkt sofort, eine Änderung an einer
 :file:`ext_localconf.php` nach :literal:`cache:flush`.
 

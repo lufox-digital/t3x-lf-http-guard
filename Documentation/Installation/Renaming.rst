@@ -442,12 +442,16 @@ and only :literal:`policyRevision` shows it:
 *   The policy was moved to the new key instead of being copied, and another
     file still shortens a list of a profile only under the old key.
 *   The new key has no value, and an extension adds its own part under it.
-*   An extension changes the policy after HTTP Guard has read it: in a listener
-    for the :php:`BootCompletedEvent` that runs later than
-    :literal:`lf-http-guard/register`, or in an :file:`ext_localconf.php` that
-    TYPO3 loads after the one of an extension that already uses HTTP Guard
-    there. Set the option in :file:`additional.php`, or give the listener the
-    entry from step 5.
+*   A listener for the :php:`BootCompletedEvent` changes the policy and now runs
+    later than :literal:`lf-http-guard/register`. Set the option in
+    :file:`additional.php`, or give the listener the entry from step 5.
+
+An :file:`ext_localconf.php` can change the policy too late as well: if TYPO3
+loads it after the one of another extension that already uses HTTP Guard there.
+With an option only under the old key, TYPO3 does not start. With the option
+under both keys, TYPO3 starts without it. The former version already missed the
+option in this case, so :literal:`policyRevision` does not show it either. Set the
+option in :file:`additional.php`.
 
 The message stands in the TYPO3 log, and the commands show it. It names the
 first three options with their path, for example
@@ -469,8 +473,10 @@ missing, and nobody would notice.
 Store the named options under the new key as well, in the file that sets them:
 :file:`config/system/additional.php`, without Composer
 :file:`typo3conf/system/additional.php`, or the :file:`ext_localconf.php` of an
-extension. If the policy under the new key is already complete, remove the old
-key instead. A change of :file:`additional.php` takes effect at once, a change of
+extension. If another extension already uses HTTP Guard in its
+:file:`ext_localconf.php`, store them in :file:`additional.php`: a file that TYPO3
+loads later has no effect, also with both keys. If the policy under the new key is
+already complete, remove the old key instead. A change of :file:`additional.php` takes effect at once, a change of
 an :file:`ext_localconf.php` after :literal:`cache:flush`.
 
 If TYPO3 has to start again before the cause is found, replace the whole policy

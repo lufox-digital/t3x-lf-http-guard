@@ -104,6 +104,7 @@ final class DocumentedSwitchTest extends TestCase
         self::assertSame(['after', 'before'], $relations, $page);
         foreach ($entries as [, $relation, $identifiers]) {
             foreach ([$this->registeredListener(), ...$worksWithBothVersions ? [self::FORMER_LISTENER] : []] as $guard) {
+                self::assertContains($guard, explode(',', $identifiers), $relation);
                 self::assertSame(
                     $relation === 'before' ? [self::LISTENER, $guard] : [$guard, self::LISTENER],
                     $this->orderOf($guard, [$relation => explode(',', $identifiers)]),
