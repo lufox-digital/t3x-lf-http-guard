@@ -3,7 +3,7 @@
 
 ## Overview
 
-HTTP Guard is one TYPO3 extension, `nr_http_guard`, with an embedded HTTP security kernel.
+HTTP Guard is one TYPO3 extension, `lf_http_guard`, with an embedded HTTP security kernel.
 Read the nearest scoped instruction and the user's request before changing a file.
 Explicit user authorization takes precedence over repository guidance.
 

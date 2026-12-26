@@ -36,12 +36,12 @@
 
 <!-- Row 4: Published TYPO3 Extension Repository metadata -->
 <p align="center">
-  <a href="https://packagist.org/packages/netresearch/nr-http-guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/composer/shields.svg" alt="Composer package"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/downloads/shields.svg" alt="TER downloads"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/extension/shields.svg" alt="Extension key"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/stability/shields.svg" alt="TER stability"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/typo3/shields.svg" alt="TER TYPO3 majors"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/version/shields.svg" alt="Published TER version"></a>
+  <a href="https://packagist.org/packages/lufox/lf-http-guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/composer/shields.svg" alt="Composer package"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/downloads/shields.svg" alt="TER downloads"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/extension/shields.svg" alt="Extension key"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/stability/shields.svg" alt="TER stability"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/typo3/shields.svg" alt="TER TYPO3 majors"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/version/shields.svg" alt="Published TER version"></a>
 </p>
 
 Developed by [Lufox Digital GmbH](https://www.lufox.de/).
@@ -71,8 +71,8 @@ Internal integrations need endpoint profiles and clients explicitly bound to
 those profiles. Adding a profile does not grant ordinary RequestFactory calls
 internal access; a user-supplied endpoint ID does not grant that permission.
 
-The extension key is `nr_http_guard` and its Composer package name is
-`netresearch/nr-http-guard`. The security core, policy data and manual are included
+The extension key is `lf_http_guard` and its Composer package name is
+`lufox/lf-http-guard`. The security core, policy data and manual are included
 in this one extension.
 
 ## Installation
@@ -80,10 +80,10 @@ in this one extension.
 ### Composer projects
 
 Install the published 0.2 series from
-[Packagist](https://packagist.org/packages/netresearch/nr-http-guard):
+[Packagist](https://packagist.org/packages/lufox/lf-http-guard):
 
 ```bash
-composer require netresearch/nr-http-guard:^0.2
+composer require lufox/lf-http-guard:^0.2
 ```
 
 Composer registers the extension automatically. Version 0.2.1 is an alpha for
@@ -92,14 +92,14 @@ for the supported Core and transport requirements.
 
 ### Classic TYPO3
 
-Install `nr_http_guard` from the
-[TYPO3 Extension Repository](https://extensions.typo3.org/extension/nr_http_guard).
+Install `lf_http_guard` from the
+[TYPO3 Extension Repository](https://extensions.typo3.org/extension/lf_http_guard).
 Activate the extension in the Extension Manager and rebuild the system and
 dependency injection caches.
 
 For a manual installation from [GitHub releases](https://github.com/lufox-digital/typo3_http_guard/releases),
-extract the source archive and copy the contents of its `nr-http-guard/`
-directory into `typo3conf/ext/nr_http_guard/`, then activate and rebuild caches.
+extract the source archive and copy the contents of its `lf-http-guard/`
+directory into `typo3conf/ext/lf_http_guard/`, then activate and rebuild caches.
 Use the TER package for the Extension Manager's ZIP import.
 
 The supported official TYPO3 archive supplies the third-party runtime
@@ -211,8 +211,8 @@ for the complete runtime contract.
 
 ## Documentation
 
-Read the [English manual](https://docs.typo3.org/p/netresearch/nr-http-guard/main/en-us/)
-or the [German translation](https://docs.typo3.org/p/netresearch/nr-http-guard/main/de-de/)
+Read the [English manual](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/)
+or the [German translation](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/)
 on docs.typo3.org. English is the primary language.
 
 Both manuals are also included in [Documentation](Documentation/Index.rst)

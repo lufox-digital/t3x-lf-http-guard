@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Transport;
+namespace Lufox\HttpGuard\Transport;
 
 use GuzzleHttp\RedirectMiddleware;
 use ReflectionClass;
@@ -19,7 +19,7 @@ use ReflectionClass;
  */
 final class ObservedRequest
 {
-    public const OPTION = 'nr_http_guard_observation';
+    public const OPTION = 'lf_http_guard_observation';
 
     public bool $refused = false;
 
@@ -28,7 +28,7 @@ final class ObservedRequest
      * and keeps it when it completes the setting. A request or a client that sets its own redirects replaces
      * the setting and the key with it.
      */
-    private const UNFOLLOWED = 'nr_http_guard_unfollowed';
+    private const UNFOLLOWED = 'lf_http_guard_unfollowed';
 
     /**
      * Marks a default redirect setting that observe mode follows where enforce mode installs one that follows

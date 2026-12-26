@@ -6,7 +6,7 @@
  */
 
 declare(strict_types=1);
-use Netresearch\NrHttpGuard\Http\RequestFactoryCompatibility;
+use Lufox\LfHttpGuard\Http\RequestFactoryCompatibility;
 use Psr\Http\Message\RequestFactoryInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use TYPO3\CMS\Core\Http\RequestFactory;
