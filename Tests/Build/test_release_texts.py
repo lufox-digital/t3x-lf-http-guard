@@ -45,17 +45,34 @@ class ReleaseTextsTest(unittest.TestCase):
         requirement = f"{self.manifest['name']}:{self.constraint}"
         pages = [ROOT / 'README.md', *(manual / page for manual in MANUALS for page in ('Index.rst', 'Installation/Index.rst'))]
         for page in pages:
-            commands = [line.strip() for line in page.read_text().splitlines() if line.strip().startswith('composer require ')]
+            lines = [line.strip() for line in page.read_text().splitlines()]
+            commands = [line for line in lines if line.startswith('composer require ')]
             with self.subTest(page=str(page.relative_to(ROOT))):
                 self.assertTrue(commands)
+                self.assertNotIn(f"composer update {self.manifest['name']}", lines)
                 self.assertEqual([command for command in commands if command.split()[-1] != requirement], [])
                 self.assertEqual([command for command in commands if '--with' in command], [], 'This can also change Guzzle 7 to 8, or fail because of TYPO3.')
 
     def test_the_manual_names_a_way_to_update_guzzle_together_with_the_extension(self):
+        """Without the first command and its option, the second one ends without an error and changes nothing in a project that lacks the extension."""
+        name = self.manifest['name']
         for manual in MANUALS:
             section = (manual / 'Installation/Index.rst').read_text().partition('.. _installation-composer:')[2].partition('\n.. _')[0]
             with self.subTest(manual=str(manual.relative_to(ROOT))):
-                self.assertIn(f"composer update {self.manifest['name']} \"guzzlehttp/*\" symfony/console\n", section)
+                self.assertIn(f"    composer require --no-update {name}:{self.constraint}\n    composer update {name} \"guzzlehttp/*\" symfony/console\n", section)
+
+    def test_the_changelogs_name_the_commands_for_the_last_release_with_the_former_name(self):
+        """They print the commands themselves: with the next name, the installation page holds those for another package."""
+        for page in (ROOT / 'CHANGELOG.md', *(manual / 'Changelog.rst' for manual in MANUALS)):
+            section = re.search(r'\n(?:## \[|Version )0\.2\.1\b.+?(?=\n(?:## \[|Version )0\.2\.0\b)', page.read_text(), re.S)
+            with self.subTest(page=str(page.relative_to(ROOT))):
+                self.assertIsNotNone(section)
+                self.assertEqual([
+                    'composer require netresearch/nr-http-guard:^0.2.1',
+                    'composer require --no-update netresearch/nr-http-guard:^0.2.1',
+                    'composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console',
+                    'composer update netresearch/nr-http-guard',
+                ], re.findall(r'`(composer [^`]+)`', section.group()))
 
     def test_the_section_about_updates_names_the_option_that_blocks_the_way_back(self):
         """A version without connection profiles rejects the key, and then not even cache:flush works."""

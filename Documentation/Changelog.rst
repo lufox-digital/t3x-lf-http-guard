@@ -49,10 +49,11 @@ security fixes. The manual of version 0.3.0 will describe the switch.
 
 This release fixes faults of 0.2.0. In a Composer project, update with
 :literal:`composer require netresearch/nr-http-guard:^0.2.1`. If Composer refuses
-this because the lock file holds Guzzle 8.2.0 to 8.5.4, use the two commands in
-:ref:`installation-composer`. With such a Guzzle,
-:literal:`composer update netresearch/nr-http-guard` alone stays on 0.2.0 and does
-not say so.
+this because the lock file holds Guzzle 8.2.0 to 8.5.4, run
+:literal:`composer require --no-update netresearch/nr-http-guard:^0.2.1` and then
+:literal:`composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`.
+With such a Guzzle, :literal:`composer update netresearch/nr-http-guard` alone
+stays on 0.2.0 and does not say so.
 
 After an update, reload PHP-FPM first and then run :literal:`cache:flush`. The
 button :guilabel:`Flush all caches` in the backend does not replace this command:
