@@ -34,6 +34,9 @@ Old and new names
     * - Extension key
       - :literal:`nr_http_guard`
       - :literal:`lf_http_guard`
+    * - Repository on GitHub, below :literal:`lufox-digital`
+      - :literal:`typo3_http_guard`
+      - :literal:`t3x-lf-http-guard`
     * - Policy, below :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']`
       - :php:`['nr_http_guard']`
       - :php:`['lf_http_guard']`
@@ -63,6 +66,12 @@ Old and new names
 The options of the policy, the reason codes, the fields of a decision event and
 the :literal:`http-guard:*` commands keep their names. The same policy has the
 same policy revision under both names.
+
+The `new repository <https://github.com/lufox-digital/t3x-lf-http-guard>`_ holds
+the releases, issues and pull requests of all versions. The former address leads to
+another repository with only the source code of the versions 0.1 and 0.2. Change it
+in your links and scripts, and in :file:`composer.json` if an entry under
+:literal:`repositories` names it.
 
 .. _rename-lufox-steps:
 
@@ -192,12 +201,24 @@ read :ref:`rename-lufox-buttons` as well.
         entry of HTTP Guard, and TYPO3 no longer starts. Set only your own key in
         it.
 
-    A correction can make a part of the policy effective that the old version has
-    ignored so far. So make the corrections before you change a name, also in a
-    Composer project. Then run :literal:`cache:flush` and
-    :literal:`http-guard:config-check` with the old version, note this
-    :literal:`policyRevision` as well, and compare with it in steps 7 and 8. If you
-    return to code without the corrections, the value from step 1 applies again.
+    A correction can change what the old version does. A part of the policy that it
+    has ignored so far becomes effective. And as soon as one listener has such an
+    entry, a listener without one runs after HTTP Guard: its part of the policy gets
+    lost, or its handler makes every request fail. So make the corrections before
+    you change a name, also in a Composer project. Then run :literal:`cache:flush`,
+    :literal:`http-guard:config-check` and :literal:`http-guard:doctor` with the old
+    version. If :literal:`policyRevision` differs from the value in step 1, or
+    :literal:`doctor` does not end with exit code 0 in :literal:`enforce` mode, look
+    for listeners for the :php:`BootCompletedEvent` in all extensions, also in those
+    of other vendors. If one changes the policy and has no entry, store its part in
+    :file:`additional.php` above the lines from step 3. If one adds a handler, it
+    needs the entry from above too. If its vendor offers no such version, undo the
+    corrections and stay with 0.2.1.
+
+    Then note this :literal:`policyRevision` as well, and compare with it in steps 7
+    and 8. If the live system has a policy of its own, its value differs: deploy the
+    corrections there on their own first, and note its value too. If you return to
+    code without the corrections, the value from step 1 applies again.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
     the interfaces. The new package has no aliases for the old class names, and
@@ -241,20 +262,26 @@ read :ref:`rename-lufox-buttons` as well.
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
 
+    If you have found packages in step 2 that name only
+    :literal:`nr-http-guard/register`, add them to the :literal:`composer update`
+    command. Composer reports no conflict for them, but a request in such a
+    listener can end every page with status 500 after the update. Do not update
+    them earlier: the same can happen when their new version meets 0.2.1.
+
     The old version stays installed until :literal:`composer update` succeeds. If
     this command names Guzzle, the lock file holds a version that is too old. Then
     use :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"` instead. If
     :file:`composer.json` lists HTTP Guard under :literal:`require-dev`, add
-    :literal:`--dev` to the first two commands. Composer 2.9.0 and 2.9.1 refuse
-    the update if the installed TYPO3 version has a known security advisory, so
-    update Composer itself first.
+    :literal:`--dev` to the first two commands. Composer 2.9.0 and 2.9.1 can
+    refuse the update if another installed package, for example TYPO3, has a known
+    security advisory, so update Composer itself first.
 
     Composer does not install both versions of HTTP Guard. If it reports a
     conflict, another package still requires the old one, and
-    :literal:`composer why netresearch/nr-http-guard` names it. Add the name of
-    that package to the :literal:`composer update` command. If only a later major
-    version of it supports the new name, allow that version in
-    :file:`composer.json` first. If no version does, undo step 5 and the change of
+    :literal:`composer why netresearch/nr-http-guard` names it. Add this package to
+    the :literal:`composer update` command too. If only a later major version of a
+    package supports the new name, allow that version in :file:`composer.json`
+    first. If no version does, undo step 5 and the change of
     :file:`composer.json`, and stay with 0.2.1. The lock file and the installed
     packages have not changed until then.
 
@@ -311,15 +338,15 @@ read :ref:`rename-lufox-buttons` as well.
     not change the rules.
 
     :literal:`doctor` must end with exit code 0 in :literal:`enforce` mode. If
-    TYPO3 does not start or :literal:`doctor` fails, and no message names the
-    policy, look at the four places in step 5, also in extensions of other
-    vendors.
+    TYPO3 does not start or :literal:`doctor` fails, and no message names an option
+    of the policy, look at the entries for the event listener and at the four
+    places in step 5, also in extensions of other vendors.
 
     Then :ref:`send two real requests <installation-check>`, a permitted and a
     forbidden one, and look for the refused one in the decision log. Repeat the
-    search from step 2: only the settings of steps 3 and 4, the entries with both
-    identifiers from step 5, and the settings of other extensions of this vendor
-    may still have an old name.
+    search from step 2: in your own code and settings, only the settings of steps 3
+    and 4, the entries with both identifiers from step 5, and the settings of other
+    extensions of this vendor may still have an old name.
 
 8.  Rename :literal:`nr_http_guard` to :literal:`lf_http_guard` in the policy
     itself, and delete the lines from step 3, which only copy it. Remove the
@@ -332,8 +359,10 @@ read :ref:`rename-lufox-buttons` as well.
     :file:`ext_localconf.php` files, and then :literal:`http-guard:config-check`
     again. :literal:`policyRevision` must still have the value from step 7. With
     another value, a part of the policy stood only under the old key, or the new
-    key has a typing error. The search from step 2 must find only settings of
-    such other extensions.
+    key has a typing error. In your own code and settings, the search from step 2
+    must find only settings of such other extensions. An extension of another vendor
+    may still name the old version beside the new one, for example in an entry with
+    both identifiers or in its changelog.
 
     In a classic installation, also remove the inactive extension
     :literal:`nr_http_guard` in the Extension Manager.
@@ -424,13 +453,15 @@ even while every page ends with status 500.
         wait, choose :guilabel:`Dump autoload` once more, wait again and then
         choose :guilabel:`Flush cache` twice.
     * - :literal:`http-guard:config-check` with the old version
-      - The field :literal:`policyRevision` of an event in the decision log.
-        Without a log writer of your own, the log in :file:`typo3temp/var/log/`
-        holds only refused requests. If there is none, cause one, as
+      - The field :literal:`policyRevision` of an event in the decision log that
+        is newer than your last change and the cache flush after it. Without a log
+        writer of your own, the log in :file:`typo3temp/var/log/` holds only
+        refused requests. If there is no such event, cause a refused request, as
         :ref:`installation-check` describes.
     * - :literal:`http-guard:config-check` with the new version
-      - The same field of an event of the new version. Such an event has the
-        component :literal:`Lufox.HttpGuard`.
+      - The same field of an event of the new version, again newer than your last
+        change and the cache flush after it. Such an event has the component
+        :literal:`Lufox.HttpGuard`.
     * - :literal:`http-guard:doctor`
       - The refused request from step 7. In :literal:`enforce` mode it has the
         :literal:`decision` :literal:`deny` in the decision log and does not
@@ -469,8 +500,9 @@ files is missing.
 
 At the end, restart PHP-FPM and all workers.
 :literal:`http-guard:config-check` must show the :literal:`policyRevision` from
-step 1. If the value differs, the old version does not read your policy, or only
-a part of it. Then check under which keys the settings stand.
+step 1 or, if your code still contains the corrections, the one from step 5. If
+the value differs, the old version does not read your policy, or only a part of
+it. Then check under which keys the settings stand.
 
 .. _rename-lufox-refusal:
 
