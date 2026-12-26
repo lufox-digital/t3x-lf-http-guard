@@ -16,6 +16,13 @@ version from 0.3.0 on, security fixes included, until the project switches.
 This page describes the switch. A new installation starts with
 :ref:`installation`.
 
+Packagist marks the former package as abandoned and names the new one. After an
+update to 0.2.1, :literal:`composer audit` therefore ends with an error, although
+no security advisory exists for this version. The switch removes this cause. Until
+then, :literal:`composer config audit.abandoned report` turns the error into a
+notice, for every abandoned package of the project, and
+:literal:`composer config --unset audit.abandoned` takes that back.
+
 .. _rename-lufox-names:
 
 Old and new names
@@ -205,20 +212,30 @@ read :ref:`rename-lufox-buttons` as well.
     has ignored so far becomes effective. And as soon as one listener has such an
     entry, a listener without one runs after HTTP Guard: its part of the policy gets
     lost, or its handler makes every request fail. So make the corrections before
-    you change a name, also in a Composer project. Then run :literal:`cache:flush`,
-    :literal:`http-guard:config-check` and :literal:`http-guard:doctor` with the old
-    version. If :literal:`policyRevision` differs from the value in step 1, or
-    :literal:`doctor` does not end with exit code 0 in :literal:`enforce` mode, look
-    for listeners for the :php:`BootCompletedEvent` in all extensions, also in those
-    of other vendors. If one changes the policy and has no entry, store its part in
-    :file:`additional.php` above the lines from step 3. If one adds a handler, it
-    needs the entry from above too. If its vendor offers no such version, undo the
-    corrections and stay with 0.2.1.
+    you change a name, also in a Composer project, and check them with the old
+    version:
 
-    Then note this :literal:`policyRevision` as well, and compare with it in steps 7
-    and 8. If the live system has a policy of its own, its value differs: deploy the
-    corrections there on their own first, and note its value too. If you return to
-    code without the corrections, the value from step 1 applies again.
+    1.  Run :literal:`cache:flush`, :literal:`http-guard:config-check` and
+        :literal:`http-guard:doctor`.
+    2.  If :literal:`policyRevision` differs from the value that you noted at the
+        beginning, or if :literal:`doctor` reports the reason code
+        :literal:`configuration_invalid`, look for listeners for the
+        :php:`BootCompletedEvent` in all extensions, also in those of other vendors.
+        If one changes the policy and has no entry, store its part in
+        :file:`additional.php` above the lines from step 3. If one adds a handler,
+        it needs the entry from above too. If its vendor offers no such version,
+        undo the corrections and stay with 0.2.1. After each of these changes, run
+        the three commands again.
+    3.  Note the :literal:`policyRevision` of the last run, and compare with it in
+        steps 7 and 8. If you return to code without the corrections, the value from
+        the beginning applies again.
+
+    Run the command from step 1 on the live system too, before you deploy anything
+    there. If it shows another value than on the staging system, or if other
+    extensions are active there, deploy the corrections there on their own first,
+    repeat this check there and note the value of the live system. A part of the
+    policy that gets lost there belongs in the :file:`additional.php` of that
+    system.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
     the interfaces. The new package has no aliases for the old class names, and
@@ -270,7 +287,8 @@ read :ref:`rename-lufox-buttons` as well.
 
     The old version stays installed until :literal:`composer update` succeeds. If
     this command names Guzzle, the lock file holds a version that is too old. Then
-    use :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"` instead. If
+    add :literal:`"guzzlehttp/*"` to the command as well, for example
+    :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`. If
     :file:`composer.json` lists HTTP Guard under :literal:`require-dev`, add
     :literal:`--dev` to the first two commands. Composer 2.9.0 and 2.9.1 can
     refuse the update if another installed package, for example TYPO3, has a known
@@ -337,10 +355,11 @@ read :ref:`rename-lufox-buttons` as well.
     or the options within an endpoint profile stand in another order, which does
     not change the rules.
 
-    :literal:`doctor` must end with exit code 0 in :literal:`enforce` mode. If
-    TYPO3 does not start or :literal:`doctor` fails, and no message names an option
-    of the policy, look at the entries for the event listener and at the four
-    places in step 5, also in extensions of other vendors.
+    :literal:`doctor` must end with exit code 0 in :literal:`enforce` mode, and must
+    not report :literal:`configuration_invalid` in any mode. If TYPO3 does not start
+    or :literal:`doctor` fails, and no message names an option of the policy, look at
+    the entries for the event listener and at the four places in step 5, also in
+    extensions of other vendors.
 
     Then :ref:`send two real requests <installation-check>`, a permitted and a
     forbidden one, and look for the refused one in the decision log. Repeat the
@@ -457,15 +476,17 @@ even while every page ends with status 500.
         is newer than your last change and the cache flush after it. Without a log
         writer of your own, the log in :file:`typo3temp/var/log/` holds only
         refused requests. If there is no such event, cause a refused request, as
-        :ref:`installation-check` describes.
+        :ref:`installation-check` describes. In :literal:`disabled` mode, HTTP Guard
+        writes no events, so there is nothing to compare.
     * - :literal:`http-guard:config-check` with the new version
       - The same field of an event of the new version, again newer than your last
         change and the cache flush after it. Such an event has the component
         :literal:`Lufox.HttpGuard`.
     * - :literal:`http-guard:doctor`
-      - The refused request from step 7. In :literal:`enforce` mode it has the
-        :literal:`decision` :literal:`deny` in the decision log and does not
-        reach its target.
+      - A permitted and a refused request, as in step 7. The permitted one must
+        reach its target. In :literal:`enforce` mode, the refused one has the
+        :literal:`decision` :literal:`deny` in the decision log and does not reach
+        its target.
 
 .. _rename-lufox-back:
 
