@@ -4,6 +4,10 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Read a long list of `deniedCidrs` in time in proportion to its length. TYPO3 reads the policy in every request, and the guard compared each network with every other one: 1,000 networks took about 100 ms in every request, and 5,000 networks 2.4 seconds. They now take about 4 and 24 ms. The policy and its revision stay the same.
+
 ## [0.2.1] - 2026-12-26
 
 Last release under the names `nr_http_guard` and `netresearch/nr-http-guard`. The extension continues as `lf_http_guard` and `lufox/lf-http-guard` from version 0.3.0 on. The former names get no further versions, also no security fixes, so plan the switch. Its steps will be in the manual of version 0.3.0.

@@ -4,6 +4,16 @@
 Changelog
 =========
 
+.. _changelog-unreleased:
+
+Unreleased
+==========
+
+A long list of :literal:`deniedCidrs` no longer slows down every request. TYPO3
+reads the policy in every request, and the guard compared each network with every
+other one: 1,000 networks took about 100 ms, and 5,000 networks 2.4 seconds. They
+now take about 4 and 24 ms. The policy and its revision stay the same.
+
 .. _changelog-021:
 
 Version 0.2.1 (2026-12-26)
