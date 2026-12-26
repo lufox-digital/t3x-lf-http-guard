@@ -22,10 +22,14 @@ Install the extension from
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3 --with-dependencies
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
+
+The option permits Composer to update the packages that the extension needs, for
+example an older Guzzle 8 in the lock file. If the project requires Guzzle
+itself, use :literal:`--with-all-dependencies` instead.
 
 Composer registers the extension automatically. After rebuilding caches,
 ordinary RequestFactory calls use the protected default. Version 0.2.1
@@ -183,9 +187,13 @@ switch.
 The constraint decides which versions of the extension Composer installs. With
 :literal:`^0.3` from :ref:`installation-composer`, :literal:`composer update`
 stays on 0.3.x and does not name a later version;
-:literal:`composer outdated lufox/lf-http-guard` does. For another release line,
-read the :ref:`changelog` first and then change the constraint with
-:literal:`composer require`.
+:literal:`composer outdated lufox/lf-http-guard` does. If a later 0.3.x version
+needs a newer Guzzle than the lock file holds,
+:literal:`composer update lufox/lf-http-guard` stays on the installed version and
+does not say so; add :literal:`--with-dependencies`, or
+:literal:`--with-all-dependencies` if the project requires Guzzle itself. For
+another release line, read the :ref:`changelog` first and then change the
+constraint with :literal:`composer require`.
 
 Update the other packages in the project dependency lock within the supported
 ranges. A compatible dependency patch or minor does not require updating the

@@ -38,7 +38,7 @@ For a Composer project, install the extension and rebuild caches:
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3 --with-dependencies
     vendor/bin/typo3 cache:flush
 
 Composer registers the extension automatically. For a classic installation,
