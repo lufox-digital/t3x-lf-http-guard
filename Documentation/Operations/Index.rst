@@ -137,10 +137,11 @@ process: :php:`DecisionReporter::metrics()` returns them to code of the
 same process, and an evaluation over a longer time needs the log. Logger
 failures do not change authorization. When a log writer cannot be created, the
 guard logs none of its decisions. If its log file belongs to another user, the
-TYPO3 log holds a PHP warning with the name of the file; for other writers, no
-message names the cause. Check after the setup that a refused request leaves an
-entry. A middleware between the two guard layers that waits synchronously for
-the request can cause two events for one refusal.
+TYPO3 log holds a PHP warning with the name of the file. In other cases, for
+example if the folder of the file cannot be created, no message names the cause.
+Check after the setup that a refused request leaves an entry. A middleware
+between the two guard layers that waits synchronously for the request can cause
+two events for one refusal.
 
 In :literal:`observe` mode, :literal:`would_deny` indicates a detected
 policy violation. This includes a redirect response that

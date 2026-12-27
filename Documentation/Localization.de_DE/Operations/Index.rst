@@ -139,11 +139,12 @@ PHP-Prozess: :php:`DecisionReporter::metrics()` gibt sie an Code desselben
 Prozesses zurück, und eine Auswertung über längere Zeit braucht das Log.
 Loggerfehler verändern die Autorisierung nicht. Lässt sich ein Log-Writer nicht
 erzeugen, loggt der Guard keine seiner Entscheidungen. Gehört die Logdatei einem
-anderen Benutzer, enthält das TYPO3-Log eine PHP-Warnung mit dem Namen der Datei;
-bei anderen Writern nennt keine Meldung die Ursache. Nach der Einrichtung ist zu
-prüfen, ob ein abgelehnter Request einen Eintrag hinterlässt. Eine Middleware
-zwischen den beiden Schichten des Guards, die synchron auf den Request wartet,
-kann zwei Ereignisse für eine Ablehnung verursachen.
+anderen Benutzer, enthält das TYPO3-Log eine PHP-Warnung mit dem Namen der Datei.
+In anderen Fällen, zum Beispiel wenn sich der Ordner der Datei nicht anlegen
+lässt, nennt keine Meldung die Ursache. Nach der Einrichtung ist zu prüfen, ob
+ein abgelehnter Request einen Eintrag hinterlässt. Eine Middleware zwischen den
+beiden Schichten des Guards, die synchron auf den Request wartet, kann zwei
+Ereignisse für eine Ablehnung verursachen.
 
 Bei :literal:`observe` zeigt :literal:`would_deny` eine festgestellte
 Policyverletzung. Dazu gehört eine Redirect-Antwort, die der Modus
