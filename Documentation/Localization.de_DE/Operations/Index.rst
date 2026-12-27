@@ -191,12 +191,14 @@ Befehle von oben und :ref:`http-guard:connection-check
     The policy of HTTP Guard is invalid: mode must be enforce, observe or
     disabled. The policy is in
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in
-    config/system/additional.php.
+    config/system/additional.php, without Composer in
+    typo3conf/system/additional.php.
 
 Auf Deutsch: Die Policy von HTTP Guard ist ungültig: mode muss enforce, observe
 oder disabled sein. Die Policy steht in
 :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`, meist in
-:file:`config/system/additional.php`.
+:file:`config/system/additional.php`, ohne Composer in
+:file:`typo3conf/system/additional.php`.
 
 Die Meldung nennt bis zu drei Fehler einer Policy. Alle diese Befehle außer
 :literal:`legacy-report` geben zusätzlich :literal:`problems` aus, eine Liste
@@ -383,7 +385,8 @@ Für einen bewussten Rollback werden vorherige Policy, Extension und
 Dependency-Lock gemeinsam wiederhergestellt. Eine Version vor 0.2.0 weist eine
 Policy mit :literal:`connections` zurück. Danach PHP-FPM neu laden und die Caches
 leeren, in der Reihenfolge unter :ref:`installation-update`, Worker neu starten
-und Funktions-/Auditprüfungen wiederholen.
+und Funktions-/Auditprüfungen wiederholen. Der Weg zurück zum früheren Namen der
+Extension hat eine eigene Reihenfolge; siehe :ref:`rename-lufox-back`.
 Alternativ kann ausdrücklich :literal:`observe` oder :literal:`disabled`
 deployt werden. Beide reduzieren den zusätzlichen Schutz und müssen im
 Betrieb als ungeschützt ausgewiesen werden. :literal:`doctor` meldet den

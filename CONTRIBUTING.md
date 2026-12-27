@@ -17,7 +17,7 @@ validation and remaining limitations. Keep captured originals and historical
 reports unchanged.
 
 The [Lufox code of conduct](https://github.com/lufox-digital/.github/blob/main/CODE_OF_CONDUCT.md)
-applies. Use [GitHub issues](https://github.com/lufox-digital/typo3_http_guard/issues)
+applies. Use [GitHub issues](https://github.com/lufox-digital/t3x-lf-http-guard/issues)
 for bugs and feature requests. Report vulnerabilities privately through
 [SECURITY.md](SECURITY.md). Ownership routing is defined in
 [CODEOWNERS](.github/CODEOWNERS); the current verified maintainer is
@@ -114,6 +114,11 @@ Four floating Core 13/14 and Guzzle 7/8 native rows run on pull requests and wee
 schedules, separately from historical measurements.
 
 ## Publication and production use
+
+The first release with the Lufox names, version 0.3.0, needs further steps on
+Packagist, in TER and on docs.typo3.org, some of them before the names reach
+`main`. [ADR-0022](Documentation/Adr/ADR-0022-LufoxNames.rst#adr-0022-consequences)
+lists them.
 
 Contributions do not authorize a new release or deployment. Published alpha
 artifacts and their verification are documented in

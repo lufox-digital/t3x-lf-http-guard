@@ -20,6 +20,9 @@ use PHPUnit\Framework\TestCase;
 
 final class ConfigurationLoaderTest extends TestCase
 {
+    /** The releases 0.1.x and 0.2.x of the extension have this key. */
+    private const FORMER_KEY = 'nr_http_guard';
+
     private mixed $original;
 
     protected function setUp(): void
@@ -54,6 +57,193 @@ final class ConfigurationLoaderTest extends TestCase
         $this->expectException(PolicyException::class);
         $this->expectExceptionMessage('configuration_invalid');
         (new ConfigurationLoader())->load();
+    }
+
+    /**
+     * @param array<string,mixed> $extensions
+     * @param list<string>        $options
+     */
+    #[DataProvider('policiesLeftBehind')]
+    public function testOptionsThatOnlyTheFormerKeyHoldsAreRefusedAndNotDropped(array $extensions, array $options, string $further = ''): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => $extensions];
+        $loader                     = new ConfigurationLoader();
+        $problems                   = array_map(static fn (string $option): string => $option . ' must be the same under EXTCONF.lf_http_guard, or no longer under EXTCONF.' . self::FORMER_KEY, $options);
+        self::assertSame($problems, array_slice($loader->problems(), 0, count($problems)));
+        try {
+            $loader->load();
+            self::fail('The guard must not start without the rules of the project.');
+        } catch (PolicyException $exception) {
+            self::assertSame('configuration_invalid', $exception->reasonCode());
+            self::assertSame(
+                "HTTP Guard does not read a policy under its former name. \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['" . self::FORMER_KEY . "'] holds options that ['lf_http_guard'] lacks"
+                    . ' or sets differently: ' . implode(', ', array_slice($options, 0, 3)) . $further
+                    . '. Store them under the new key in the file that sets them: config/system/additional.php, without Composer typo3conf/system/additional.php, or the ext_localconf.php of an extension.'
+                    . ' If another extension already uses a service of HTTP Guard in its ext_localconf.php, use additional.php: TYPO3 does not start when a file that it loads later changes the policy.'
+                    . ' Remove the former key if the policy under the new key is already complete.',
+                $exception->explanation,
+            );
+        }
+        self::assertSame(['EXTCONF' => $extensions], $GLOBALS['TYPO3_CONF_VARS']);
+    }
+
+    /** @return iterable<string,array{0:array<string,mixed>,1:list<string>,2?:string}> */
+    public static function policiesLeftBehind(): iterable
+    {
+        $policy = ['mode' => 'observe', 'deniedCidrs' => ['203.0.113.0/24', '198.51.100.0/24']];
+        $whole  = ['the whole policy'];
+        yield 'the whole policy' => [[self::FORMER_KEY => $policy], $whole];
+        yield 'no array' => [[self::FORMER_KEY => 'private-policy'], $whole];
+        yield 'no array beside a policy' => [[self::FORMER_KEY => 'private-policy', 'lf_http_guard' => $policy], $whole];
+        yield 'an empty policy at the new place' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => []], $whole];
+        yield 'no value at the new place' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => null], $whole];
+        yield 'one option' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => ['deniedCidrs' => $policy['deniedCidrs']]], ['mode']];
+        yield 'another value' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => ['mode' => 'enforce'] + $policy], ['mode']];
+        yield 'a value where the new key has the default' => [[self::FORMER_KEY => ['tls' => ['requireVerification' => true]] + $policy, 'lf_http_guard' => $policy], ['tls.requireVerification']];
+        yield 'another number' => [[self::FORMER_KEY => ['logging' => ['allowedSampleRate' => 0.5]], 'lf_http_guard' => $policy], ['logging.allowedSampleRate']];
+        yield 'a text in place of a number' => [[self::FORMER_KEY => ['logging' => ['allowedSampleRate' => '0']], 'lf_http_guard' => $policy], ['logging.allowedSampleRate']];
+        yield 'a default where the new key has another value' => [[self::FORMER_KEY => ['mode' => 'enforce'] + $policy, 'lf_http_guard' => $policy], ['mode']];
+        yield 'a denied network' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => ['deniedCidrs' => ['198.51.100.0/24', '192.0.2.0/24']] + $policy], ['deniedCidrs']];
+        yield 'every option' => [
+            [self::FORMER_KEY => $policy + ['redirects' => ['max' => 1], 'logging' => ['hostMode' => 'plain']], 'lf_http_guard' => ['schemaVersion' => 1]],
+            ['mode', 'deniedCidrs', 'redirects.max', 'logging.hostMode'],
+            ' and others',
+        ];
+        yield 'an option beside an invalid policy' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => ['mode' => 'private-mode'] + $policy], ['mode']];
+
+        $profile = [
+            'origin'       => 'https://erp.example.org',
+            'allowedCidrs' => ['10.23.4.12/32', '10.23.4.13/32'],
+            'methods'      => ['GET', 'POST'],
+            'purpose'      => 'Orders',
+            'owner'        => 'ERP team',
+        ];
+        $present = ['endpoints' => ['erp' => $profile]];
+        yield 'a profile' => [[self::FORMER_KEY => ['endpoints' => ['acme-feed' => $profile]], 'lf_http_guard' => $present], ['endpoints.acme-feed']];
+        yield 'a profile whose ID holds dots' => [[self::FORMER_KEY => ['endpoints' => ['2.feed.acme' => $profile]], 'lf_http_guard' => $present], ['endpoints.2.feed.acme']];
+        yield 'a profile for a connection' => [[self::FORMER_KEY => ['connections' => ['files' => ['target' => 'sftp://files.example.org']]], 'lf_http_guard' => $present], ['connections.files']];
+        yield 'an address and a method of a profile' => [
+            [self::FORMER_KEY => $present, 'lf_http_guard' => ['endpoints' => ['erp' => ['allowedCidrs' => ['10.23.4.12/32'], 'methods' => ['POST']] + $profile]]],
+            ['endpoints.erp.allowedCidrs', 'endpoints.erp.methods'],
+        ];
+        yield 'an address and a method that only the new key permits' => [
+            [self::FORMER_KEY => ['endpoints' => ['erp' => ['allowedCidrs' => ['10.23.4.12/32'], 'methods' => ['GET']] + $profile]], 'lf_http_guard' => $present],
+            ['endpoints.erp.allowedCidrs', 'endpoints.erp.methods'],
+        ];
+        $files = ['target' => 'ftp://files.example.org', 'allowedCidrs' => ['10.23.4.12/32'], 'dataPorts' => [50000, 50000], 'purpose' => 'Orders', 'owner' => 'ERP team'];
+        yield 'data ports that only the new key permits' => [
+            [self::FORMER_KEY => ['connections' => ['files' => $files]], 'lf_http_guard' => ['connections' => ['files' => ['dataPorts' => [50000, 60000]] + $files]]],
+            ['connections.files.dataPorts'],
+        ];
+        yield 'an option of a profile' => [[self::FORMER_KEY => ['endpoints' => ['erp' => $profile + ['redirects' => 'same-origin']]], 'lf_http_guard' => $present], ['endpoints.erp.redirects']];
+        yield 'keys that could hold a value' => [
+            [
+                self::FORMER_KEY => ['resolver' => ['staticHosts' => ['www.example.org' => ['10.23.4.11'], 'erp.example.org' => ['10.23.4.12']]], 'private key' => 1, 'endpoints' => ['private key' => [], 7 => $profile]],
+                'lf_http_guard'  => $present + ['resolver' => ['staticHosts' => ['www.example.org' => ['10.23.4.11']]]],
+            ],
+            ['resolver.staticHosts#2', 'policy#2', 'endpoints#1', 'endpoints#2'],
+            ' and others',
+        ];
+        yield 'the name of an internal server and its address' => [
+            [
+                self::FORMER_KEY => ['resolver' => ['staticHosts' => ['intranet' => ['10.23.4.11'], 'payroll-db' => ['10.23.4.12']]]],
+                'lf_http_guard'  => ['resolver' => ['staticHosts' => ['intranet' => ['10.23.4.11', '10.23.4.13']]]],
+            ],
+            ['resolver.staticHosts#1', 'resolver.staticHosts#2'],
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $extensions
+     * @param list<string>        $misplaced
+     */
+    #[DataProvider('policiesWithNothingLeftBehind')]
+    public function testAFormerKeyWithoutAnOptionOfItsOwnDoesNotStopTheGuard(array $extensions, string $mode, array $misplaced = []): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => $extensions];
+        $loader                     = new ConfigurationLoader();
+        self::assertSame([], $loader->problems());
+        self::assertSame($mode, $loader->load()->mode);
+        self::assertSame($misplaced, $loader->misplacedPolicies());
+    }
+
+    /** @return iterable<string,array{0:array<string,mixed>,1:string,2?:list<string>}> */
+    public static function policiesWithNothingLeftBehind(): iterable
+    {
+        $policy = ['mode' => 'observe', 'deniedCidrs' => ['203.0.113.0/24']];
+        $former = ['EXTCONF.' . self::FORMER_KEY];
+        yield 'no value' => [[self::FORMER_KEY => null], 'enforce'];
+        yield 'an empty policy' => [[self::FORMER_KEY => []], 'enforce'];
+        yield 'no value beside a policy' => [[self::FORMER_KEY => null, 'lf_http_guard' => $policy], 'observe'];
+        yield 'the same policy' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => $policy], 'observe', $former];
+        yield 'the same options in another order' => [[self::FORMER_KEY => $policy, 'lf_http_guard' => array_reverse($policy)], 'observe', $former];
+        yield 'fewer options' => [[self::FORMER_KEY => ['mode' => 'observe', 'deniedCidrs' => []], 'lf_http_guard' => $policy], 'observe', $former];
+        // The ext_localconf.php of an extension adds a network under both keys, and the policy itself has already moved.
+        yield 'a network at another position' => [[self::FORMER_KEY => ['deniedCidrs' => ['198.51.100.0/24']], 'lf_http_guard' => ['deniedCidrs' => ['203.0.113.0/24', '198.51.100.0/24']]], 'enforce', $former];
+        yield 'networks in another order' => [
+            [self::FORMER_KEY => ['deniedCidrs' => ['198.51.100.0/24', '203.0.113.0/24']], 'lf_http_guard' => ['deniedCidrs' => ['203.0.113.0/24', '198.51.100.0/24']]],
+            'enforce',
+            $former,
+        ];
+        yield 'numbers that are equal by value' => [
+            [self::FORMER_KEY => ['logging' => ['allowedSampleRate' => 1], 'redirects' => ['max' => 5]], 'lf_http_guard' => ['logging' => ['allowedSampleRate' => 1.0]]],
+            'enforce',
+            $former,
+        ];
+        yield 'a number that is equal to its default' => [[self::FORMER_KEY => ['logging' => ['allowedSampleRate' => 0.0]], 'lf_http_guard' => $policy], 'observe', $former];
+        yield 'only defaults' => [[self::FORMER_KEY => ['schemaVersion' => 1, 'mode' => 'enforce', 'endpoints' => [], 'connections' => [], 'logging' => ['hostMode' => 'hash', 'hostHmacKeyEnv' => null]]], 'enforce', $former];
+        yield 'defaults beside a policy' => [
+            [self::FORMER_KEY => ['deniedCidrs' => ['203.0.113.0/24'], 'redirects' => ['max' => 5], 'tls' => ['requireVerification' => false], 'connections' => []], 'lf_http_guard' => $policy],
+            'observe',
+            $former,
+        ];
+        $profile = ['origin' => 'https://erp.example.org', 'allowedCidrs' => ['10.23.4.12/32'], 'methods' => ['GET'], 'purpose' => 'Orders', 'owner' => 'ERP team'];
+        // Until cache:flush the former key still holds what an ext_localconf.php adds to a profile of the project.
+        yield 'a method that an extension adds to a profile' => [
+            [self::FORMER_KEY => ['endpoints' => ['erp' => ['methods' => ['POST']]]], 'lf_http_guard' => ['endpoints' => ['erp' => ['methods' => ['GET', 'POST']] + $profile]]],
+            'enforce',
+            $former,
+        ];
+        yield 'defaults of a profile' => [
+            [self::FORMER_KEY => ['endpoints' => ['erp' => $profile + ['redirects' => 'none', 'allowLoopback' => false, 'expiresAt' => null]]], 'lf_http_guard' => ['endpoints' => ['erp' => $profile]]],
+            'enforce',
+            $former,
+        ];
+    }
+
+    /** The answer must not depend on when the first service of HTTP Guard was created: a part of the policy under the former key counts as well. */
+    public function testALaterChangeUnderTheFormerKeyIsNoticed(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => [self::FORMER_KEY => ['mode' => 'observe'], 'lf_http_guard' => ['mode' => 'observe']]];
+        $loader                     = new ConfigurationLoader();
+        $loader->load();
+        self::assertTrue($loader->isCurrent());
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][self::FORMER_KEY]['deniedCidrs'] = [];
+        self::assertTrue($loader->isCurrent());
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][self::FORMER_KEY]['deniedCidrs'] = ['203.0.113.0/24'];
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('lacks or sets differently: deniedCidrs.');
+        $loader->isCurrent();
+    }
+
+    /** A key without a value is no decision for the default policy: its source is missing, as after the last step of a switch gone wrong. */
+    public function testAKeyWithoutAValueIsRefused(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => ['lf_http_guard' => null]];
+        $loader                     = new ConfigurationLoader();
+        self::assertSame(['policy has no value and must be an array'], $loader->problems());
+        self::assertSame('EXTCONF.lf_http_guard', $loader->source());
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('The policy of HTTP Guard is invalid: policy has no value and must be an array.');
+        $loader->load();
+    }
+
+    public function testNoSectionOfExtensionsMeansTheDefaultPolicy(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => null];
+        $loader                     = new ConfigurationLoader();
+        self::assertSame([], $loader->problems());
+        self::assertSame('enforce', $loader->load()->mode);
     }
 
     public function testProblemsAreReadFromTheDeployedPolicy(): void
@@ -110,7 +300,7 @@ final class ConfigurationLoaderTest extends TestCase
             self::assertSame('configuration_invalid', $exception->reasonCode());
             self::assertSame(
                 'The policy of HTTP Guard is invalid: ' . $problems
-                    . ". The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php.",
+                    . ". The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php, without Composer in typo3conf/system/additional.php.",
                 $exception->explanation,
             );
         }
@@ -135,12 +325,16 @@ final class ConfigurationLoaderTest extends TestCase
     public function testTheSourceOfThePolicyIsNamed(): void
     {
         $loader = new ConfigurationLoader();
-        foreach ([[], ['EXTCONF' => []], ['EXTCONF' => ['lf_http_guard' => null]], ['EXTENSIONS' => ['lf_http_guard' => ['mode' => 'observe']]]] as $configuration) {
+        foreach ([[], ['EXTCONF' => null], ['EXTCONF' => []], ['EXTCONF' => [self::FORMER_KEY => []]], ['EXTENSIONS' => ['lf_http_guard' => ['mode' => 'observe']]]] as $configuration) {
             $GLOBALS['TYPO3_CONF_VARS'] = $configuration;
             self::assertSame('default', $loader->source());
         }
-        foreach ([[], ['mode' => 'observe'], 'invalid'] as $policy) {
+        foreach ([[], ['mode' => 'observe'], 'invalid', null] as $policy) {
             $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => ['lf_http_guard' => $policy]];
+            self::assertSame('EXTCONF.lf_http_guard', $loader->source());
+        }
+        foreach (['invalid', ['EXTCONF' => 'invalid'], ['EXTCONF' => false]] as $configuration) {
+            $GLOBALS['TYPO3_CONF_VARS'] = $configuration;
             self::assertSame('EXTCONF.lf_http_guard', $loader->source());
         }
     }
