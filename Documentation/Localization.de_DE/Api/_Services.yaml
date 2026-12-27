@@ -1,7 +1,7 @@
 services:
   vendor.site_package.erp_client:
     class: Psr\Http\Client\ClientInterface
-    factory: ['@Netresearch\HttpGuard\EndpointClientFactoryInterface', 'forEndpoint']
+    factory: ['@Lufox\HttpGuard\EndpointClientFactoryInterface', 'forEndpoint']
     arguments: ['erp-orders']
     lazy: 'Psr\Http\Client\ClientInterface'
 

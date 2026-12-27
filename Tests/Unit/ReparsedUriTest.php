@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use Closure;
 use Composer\InstalledVersions;
@@ -15,11 +15,11 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Psr7\Request;
 use InvalidArgumentException;
-use Netresearch\HttpGuard\DecisionEvent;
-use Netresearch\HttpGuard\DecisionReporterInterface;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\NrHttpGuard\Http\ContainerClientFactory;
-use Netresearch\NrHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\HttpGuard\DecisionEvent;
+use Lufox\HttpGuard\DecisionReporterInterface;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\LfHttpGuard\Http\ContainerClientFactory;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

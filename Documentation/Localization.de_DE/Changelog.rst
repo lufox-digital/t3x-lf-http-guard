@@ -209,7 +209,7 @@ nennt den Server, der ihn gesendet hat. Siehe :ref:`operations-logging`.
 :literal:`http-guard:config-check` gibt in :literal:`policySource` aus, woher
 die Policy stammt. Dieser Befehl und :literal:`http-guard:doctor` warnen vor
 einer Policy an einer Stelle, die HTTP Guard nicht liest, zum Beispiel
-:literal:`EXTENSIONS.nr_http_guard` oder ein Schlüssel mit Tippfehler. Eine
+:literal:`EXTENSIONS.lf_http_guard` oder ein Schlüssel mit Tippfehler. Eine
 solche Policy blieb wirkungslos, ohne dass etwas darauf hinwies.
 
 :literal:`http-guard:config-check` gibt als :literal:`hostKeyFingerprint` einen

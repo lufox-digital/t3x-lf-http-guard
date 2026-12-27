@@ -196,7 +196,7 @@ a refused redirect names the server that sent it. See :ref:`operations-logging`.
 :literal:`http-guard:config-check` prints in :literal:`policySource` where the
 policy comes from. This command and :literal:`http-guard:doctor` warn about a
 policy in a place that HTTP Guard does not read, for example
-:literal:`EXTENSIONS.nr_http_guard` or a key with a typing error. Such a policy
+:literal:`EXTENSIONS.lf_http_guard` or a key with a typing error. Such a policy
 had no effect, and nothing said so.
 
 :literal:`http-guard:config-check` prints a fingerprint of the key for hosts as

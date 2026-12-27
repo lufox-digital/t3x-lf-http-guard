@@ -4,7 +4,7 @@
 Using clients
 =============
 
-The public interfaces use the :php:`Netresearch\HttpGuard` namespace and
+The public interfaces use the :php:`Lufox\HttpGuard` namespace and
 are provided through TYPO3 services. Applications should inject bound
 PSR-18 clients or Public Fetch. The internal Guzzle client and its
 progress and cancellation driver belong together; they do not provide
@@ -54,7 +54,7 @@ request.
 Bound integration clients
 =========================
 
-.. php:class:: Netresearch\HttpGuard\EndpointClientFactoryInterface
+.. php:class:: Lufox\HttpGuard\EndpointClientFactoryInterface
 
     .. php:method:: forEndpoint(string $configuredEndpointId)
         :returntype: Psr\Http\Client\ClientInterface
@@ -104,9 +104,9 @@ policy error with an unprotected replacement client.
 Public Fetch
 ============
 
-.. php:class:: Netresearch\HttpGuard\PublicFetchClientInterface
+.. php:class:: Lufox\HttpGuard\PublicFetchClientInterface
 
-    .. php:method:: fetch(Psr\Http\Message\UriInterface $uri, string $method = 'GET', Netresearch\HttpGuard\PublicFetchLimits $limits = new PublicFetchLimits())
+    .. php:method:: fetch(Psr\Http\Message\UriInterface $uri, string $method = 'GET', Lufox\HttpGuard\PublicFetchLimits $limits = new PublicFetchLimits())
         :returntype: Psr\Http\Message\ResponseInterface
 
         Accepts only GET or HEAD and creates its own public request
@@ -523,19 +523,19 @@ What stays stable
 The public API consists of these types. The code marks them with
 :php:`@api`:
 
-*   :php:`Netresearch\HttpGuard\EndpointClientFactoryInterface`
-*   :php:`Netresearch\HttpGuard\PublicFetchClientInterface`,
-    :php:`Netresearch\HttpGuard\PublicFetchLimits` and
-    :php:`Netresearch\HttpGuard\PublicFetchLimitException`
+*   :php:`Lufox\HttpGuard\EndpointClientFactoryInterface`
+*   :php:`Lufox\HttpGuard\PublicFetchClientInterface`,
+    :php:`Lufox\HttpGuard\PublicFetchLimits` and
+    :php:`Lufox\HttpGuard\PublicFetchLimitException`
 *   For :ref:`connections that are not HTTP <connections-usage>`:
-    :php:`Netresearch\HttpGuard\ConnectionClientFactoryInterface`,
-    :php:`Netresearch\HttpGuard\FileTransferClientInterface`,
-    :php:`Netresearch\HttpGuard\TransferCredentials`,
-    :php:`Netresearch\HttpGuard\GuardedSocket` and
-    :php:`Netresearch\HttpGuard\OutboundConnectionException`
-*   :php:`Netresearch\HttpGuard\OutboundPolicyExceptionInterface` and
-    :php:`Netresearch\HttpGuard\PolicyException`
-*   :php:`Netresearch\HttpGuard\TargetNormalizer`, but only its methods
+    :php:`Lufox\HttpGuard\ConnectionClientFactoryInterface`,
+    :php:`Lufox\HttpGuard\FileTransferClientInterface`,
+    :php:`Lufox\HttpGuard\TransferCredentials`,
+    :php:`Lufox\HttpGuard\GuardedSocket` and
+    :php:`Lufox\HttpGuard\OutboundConnectionException`
+*   :php:`Lufox\HttpGuard\OutboundPolicyExceptionInterface` and
+    :php:`Lufox\HttpGuard\PolicyException`
+*   :php:`Lufox\HttpGuard\TargetNormalizer`, but only its methods
     :php:`assertRawUri()` and :php:`withoutFragment()`
 
 A change of these types that can break an extension is marked in the changelog

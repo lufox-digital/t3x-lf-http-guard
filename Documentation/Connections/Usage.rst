@@ -4,15 +4,15 @@
 Using file transfers and sockets
 ==================================
 
-The public interfaces use the :php:`Netresearch\HttpGuard` namespace and
+The public interfaces use the :php:`Lufox\HttpGuard` namespace and
 are provided through TYPO3 services, like the HTTP clients in :ref:`api`.
 Inject :php:`ConnectionClientFactoryInterface`; do not construct the clients
 yourself.
 
-.. php:class:: Netresearch\HttpGuard\ConnectionClientFactoryInterface
+.. php:class:: Lufox\HttpGuard\ConnectionClientFactoryInterface
 
     .. php:method:: fileTransfer(string $configuredConnectionId, TransferCredentials $credentials, int $connectTimeoutMs = 10000, int $timeoutMs = 300000)
-        :returntype: Netresearch\HttpGuard\FileTransferClientInterface
+        :returntype: Lufox\HttpGuard\FileTransferClientInterface
 
         Creates a client for a profile with the scheme :literal:`ftp`,
         :literal:`ftpes` or :literal:`ftps`. The connect timeout accepts 1
@@ -22,13 +22,13 @@ yourself.
         for a server that answers slowly, for example after a large upload.
 
     .. php:method:: openSocket(string $configuredConnectionId, int $connectTimeoutMs = 10000)
-        :returntype: Netresearch\HttpGuard\GuardedSocket
+        :returntype: Lufox\HttpGuard\GuardedSocket
 
         Connects to a profile with the scheme :literal:`tcp` or
         :literal:`tls` and returns the connected stream.
 
     .. php:method:: openSshSocket(string $configuredConnectionId, Closure $keyExchange, int $connectTimeoutMs = 10000)
-        :returntype: Netresearch\HttpGuard\GuardedSocket
+        :returntype: Lufox\HttpGuard\GuardedSocket
 
         Connects to a profile with the scheme :literal:`ssh` or
         :literal:`sftp`. :php:`$keyExchange` receives the connected stream,
@@ -53,7 +53,7 @@ The following service uses the profile :literal:`erp-files` from
     :language: php
     :caption: Classes/Service/ErpFileExchange.php in a sitepackage
 
-.. php:class:: Netresearch\HttpGuard\FileTransferClientInterface
+.. php:class:: Lufox\HttpGuard\FileTransferClientInterface
 
     .. php:method:: download(string $path, int $maxBytes)
         :returntype: string
@@ -199,7 +199,7 @@ With the scheme :literal:`ftp` they cross the network unencrypted.
 Sockets
 =======
 
-:php:`openSocket()` returns a :php:`Netresearch\HttpGuard\GuardedSocket`.
+:php:`openSocket()` returns a :php:`Lufox\HttpGuard\GuardedSocket`.
 The guard has chosen and verified the peer address; everything spoken over
 the stream is your protocol.
 
@@ -243,7 +243,7 @@ Everything that was written then reaches the server as long as the connection
 holds. It does not show whether the server has processed the message. If the
 server keeps the connection open, the last call waits until the read timeout.
 
-.. php:class:: Netresearch\HttpGuard\GuardedSocket
+.. php:class:: Lufox\HttpGuard\GuardedSocket
 
     .. php:method:: stream()
         :returntype: resource
@@ -298,11 +298,11 @@ Errors
 
 Two kinds of exception leave these clients:
 
-*   :php:`Netresearch\HttpGuard\OutboundPolicyExceptionInterface`
+*   :php:`Lufox\HttpGuard\OutboundPolicyExceptionInterface`
     (:php:`PolicyException`): the guard refused. :php:`reasonCode()` returns
     one of the fixed codes; :ref:`connections-operations-reasons` explains
     them for connections. Do not answer a refusal with an unguarded client.
-*   :php:`Netresearch\HttpGuard\OutboundConnectionException`: the connection
+*   :php:`Lufox\HttpGuard\OutboundConnectionException`: the connection
     was permitted but failed, or the remote side failed a check.
     :php:`category()` returns a fixed value from
     :ref:`connections-operations-failures`; :php:`nativeCode()` returns the

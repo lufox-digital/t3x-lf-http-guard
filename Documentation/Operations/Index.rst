@@ -186,7 +186,7 @@ commands above and :ref:`http-guard:connection-check
 
     The policy of HTTP Guard is invalid: mode must be enforce, observe or
     disabled. The policy is in
-    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'], usually in
+    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in
     config/system/additional.php.
 
 The message names up to three mistakes of a policy. All of these commands
@@ -251,7 +251,7 @@ apply, and requests to public targets remain possible and protected:
 .. code-block:: php
     :caption: Emergency policy without any option
 
-    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = [];
+    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = [];
 
 The policy :php:`['mode' => 'disabled']` also lets TYPO3 start, but it protects
 nothing. Neither of the two contains a profile, so every client that is bound to
@@ -307,7 +307,7 @@ registry or client update.
 Decision logs
 =============
 
-The TYPO3 integration uses the :literal:`Netresearch.HttpGuard` logging
+The TYPO3 integration uses the :literal:`Lufox.HttpGuard` logging
 channel. The reporter uses event version 1 with timestamp, mode,
 decision, fixed reason code, profile ID, policy revision, address class,
 scheme, port, resolver source and an internally generated correlation

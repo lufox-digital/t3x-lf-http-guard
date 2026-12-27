@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use ArrayObject;
 use GuzzleHttp\Client;
@@ -19,15 +19,15 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use LogicException;
-use Netresearch\HttpGuard\{AddressClassifier, DecisionEvent, DecisionReporterInterface, PolicyEngine, PolicyException, PolicyRegistry, TargetNormalizer, TransferCredentials};
-use Netresearch\HttpGuard\Client\{GuardedClientFactory, GuardedConnectionFactory};
-use Netresearch\NrHttpGuard\Client\{ConnectionClientFactory, EndpointClientFactory, PublicFetchClient};
-use Netresearch\NrHttpGuard\Configuration\{ConfigurationLoader, GlobalHttpDefaults};
-use Netresearch\NrHttpGuard\Diagnostics\{DiagnosticsService, LegacyConfigurationInventory};
-use Netresearch\NrHttpGuard\EventListener\RegisterGuardListener;
-use Netresearch\NrHttpGuard\Http\{ActivePolicy, ContainerClientFactory, CoreStackProvider, MiddlewareRegistry, RawRequestFactoryRegistration, RegistrationMessage, RequestFactoryCompatibility};
-use Netresearch\NrHttpGuard\Service\LibraryServiceFactory;
-use Netresearch\NrHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\HttpGuard\{AddressClassifier, DecisionEvent, DecisionReporterInterface, PolicyEngine, PolicyException, PolicyRegistry, TargetNormalizer, TransferCredentials};
+use Lufox\HttpGuard\Client\{GuardedClientFactory, GuardedConnectionFactory};
+use Lufox\LfHttpGuard\Client\{ConnectionClientFactory, EndpointClientFactory, PublicFetchClient};
+use Lufox\LfHttpGuard\Configuration\{ConfigurationLoader, GlobalHttpDefaults};
+use Lufox\LfHttpGuard\Diagnostics\{DiagnosticsService, LegacyConfigurationInventory};
+use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
+use Lufox\LfHttpGuard\Http\{ActivePolicy, ContainerClientFactory, CoreStackProvider, MiddlewareRegistry, RawRequestFactoryRegistration, RegistrationMessage, RequestFactoryCompatibility};
+use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -236,8 +236,8 @@ final class CoreCallsTest extends TestCase
             $calls[]     = [static fn (): mixed => $connections->fileTransfer('missing', new TransferCredentials('guard', 'synthetic')), 'grant_invalid'];
         }
         // Such a container has fixed the policy, too: a later change has no effect.
-        $settings                                               = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'];
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = ['mode' => 'disabled'];
+        $settings                                               = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'];
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = ['mode' => 'disabled'];
         foreach ($calls as [$call, $reason]) {
             try {
                 $call();
@@ -246,7 +246,7 @@ final class CoreCallsTest extends TestCase
                 self::assertSame($reason, $refused->reasonCode());
             }
         }
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $settings;
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = $settings;
         $diagnostics                                            = [$fixture->loader, $fixture->boot, new LegacyConfigurationInventory(), static fn (): MiddlewareRegistry => $registry, ...$closures, $fixture->clock];
         $doctor                                                 = (new DiagnosticsService(...$diagnostics, ...($release === '0.1.5' ? [] : [$clients])))->doctor();
         self::assertSame([3, false, 'configuration_invalid'], [$doctor->exitCode, $doctor->payload['protected'], $doctor->payload['reasonCode']]);
@@ -409,7 +409,7 @@ final class CoreCallsTest extends TestCase
                 $this->reported[] = $event->decision . ':' . $event->reasonCode;
             }
         };
-        $resolver = $this->createStub(\Netresearch\HttpGuard\ResolverInterface::class);
+        $resolver = $this->createStub(\Lufox\HttpGuard\ResolverInterface::class);
         $engine   = new PolicyEngine(new TargetNormalizer(), new AddressClassifier(), $resolver, $fixture->policy, $fixture->clock, $reporter);
 
         return $fixture->requestFactory($clients, registration: self::registration($fixture, $fixture->activePolicy(static fn (): PolicyEngine => $engine)));

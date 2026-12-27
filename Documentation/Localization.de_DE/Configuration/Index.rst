@@ -5,7 +5,7 @@ Konfiguration
 =============
 
 Die Policy liegt ausschließlich unter
-:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']`.
+:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`.
 Sie wird als unveränderlicher Snapshot geladen. Änderungen an
 :literal:`HTTP.allowed_hosts` oder Vaults bisherigen Hostlisten erzeugen
 keine HTTP-Guard-Endpoint-Freigabe.
@@ -18,9 +18,9 @@ mehr, sobald die neue Datei vorhanden ist. HTTP Guard bietet keinen
 Backend-Editor für Sicherheitsfreigaben.
 
 :literal:`http-guard:config-check` nennt in :literal:`policySource`, woher die
-Policy stammt: :literal:`EXTCONF.nr_http_guard` oder :literal:`default`, wenn es
+Policy stammt: :literal:`EXTCONF.lf_http_guard` oder :literal:`default`, wenn es
 dieses Array nicht gibt. Eine Policy an einer anderen Stelle, zum Beispiel
-:literal:`EXTENSIONS.nr_http_guard`, oder unter einem Schlüssel mit Tippfehler
+:literal:`EXTENSIONS.lf_http_guard`, oder unter einem Schlüssel mit Tippfehler
 wirkt nicht. Ohne Policy an der richtigen Stelle verwendet HTTP Guard die
 Standardpolicy. :literal:`config-check` und :literal:`doctor` nennen die falsche
 Stelle in der Warnung :literal:`misplacedPolicies`.

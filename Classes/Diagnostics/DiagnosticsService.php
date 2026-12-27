@@ -7,25 +7,25 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Diagnostics;
+namespace Lufox\LfHttpGuard\Diagnostics;
 
 use Closure;
 use Composer\InstalledVersions;
 use DateTimeImmutable;
 use GuzzleHttp\Psr7\Request;
-use Netresearch\HttpGuard\AddressClassifier;
-use Netresearch\HttpGuard\ConnectionProfile;
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\PolicyDecision;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\SshHostKey;
-use Netresearch\HttpGuard\TargetNormalizer;
-use Netresearch\HttpGuard\Transport\ConnectionRuntime;
-use Netresearch\HttpGuard\Transport\FtpReplyCheck;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
-use Netresearch\NrHttpGuard\Configuration\HostKey;
-use Netresearch\NrHttpGuard\Http\MiddlewareRegistry;
-use Netresearch\NrHttpGuard\Http\RegistrationMessage;
+use Lufox\HttpGuard\AddressClassifier;
+use Lufox\HttpGuard\ConnectionProfile;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyDecision;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\SshHostKey;
+use Lufox\HttpGuard\TargetNormalizer;
+use Lufox\HttpGuard\Transport\ConnectionRuntime;
+use Lufox\HttpGuard\Transport\FtpReplyCheck;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\Configuration\HostKey;
+use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
+use Lufox\LfHttpGuard\Http\RegistrationMessage;
 use Psr\Container\ContainerInterface;
 use Throwable;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
@@ -35,8 +35,8 @@ final readonly class DiagnosticsService
 {
     /**
      * @param Closure(): MiddlewareRegistry                    $registry
-     * @param Closure(): \Netresearch\HttpGuard\PolicyEngine   $engine
-     * @param Closure(): \Netresearch\HttpGuard\PolicyRegistry $policyRegistry
+     * @param Closure(): \Lufox\HttpGuard\PolicyEngine   $engine
+     * @param Closure(): \Lufox\HttpGuard\PolicyRegistry $policyRegistry
      */
     public function __construct(
         private ConfigurationLoader $loader,
@@ -45,7 +45,7 @@ final readonly class DiagnosticsService
         private Closure $registry,
         private Closure $engine,
         private Closure $policyRegistry,
-        private \Netresearch\HttpGuard\ClockInterface $clock,
+        private \Lufox\HttpGuard\ClockInterface $clock,
         private ?GuzzleClientFactory $clientFactory = null,
         private ?ContainerInterface $container = null,
     ) {}
@@ -59,7 +59,7 @@ final readonly class DiagnosticsService
             $versions[$name] = InstalledVersions::isInstalled($name) ? InstalledVersions::getPrettyVersion($name) : null;
         }
         $versions['typo3/cms-core'] = (new \TYPO3\CMS\Core\Information\Typo3Version())->getVersion();
-        $variables                  = \Netresearch\HttpGuard\Transport\OptionSanitizer::processProxyNames();
+        $variables                  = \Lufox\HttpGuard\Transport\OptionSanitizer::processProxyNames();
         $base                       = [
             'eventVersion' => 1,
             'versions'     => $versions,
@@ -116,8 +116,8 @@ final readonly class DiagnosticsService
     private function obstacle(GuardConfig $config, array $proxyVariables): array
     {
         try {
-            \Netresearch\HttpGuard\Transport\RuntimeSupport::assertSupported();
-            \Netresearch\NrHttpGuard\Http\RequestFactoryCompatibility::assertSupported();
+            \Lufox\HttpGuard\Transport\RuntimeSupport::assertSupported();
+            \Lufox\LfHttpGuard\Http\RequestFactoryCompatibility::assertSupported();
         } catch (PolicyException) {
             return ['reasonCode' => 'transport_unsupported', 'message' => '', 'refusedHttpSettings' => null];
         }
@@ -141,7 +141,7 @@ final readonly class DiagnosticsService
             ];
         }
         // The container of a former release does not have this name: its HTTP client may send without the guard while TYPO3 boots.
-        $clients = $this->container?->has('nr_http_guard.guarded_clients') === true ? $this->clientFactory : null;
+        $clients = $this->container?->has('lf_http_guard.guarded_clients') === true ? $this->clientFactory : null;
         try {
             $message = match (true) {
                 !$clients instanceof GuzzleClientFactory => RegistrationMessage::OUTDATED_CONTAINER,
@@ -257,7 +257,7 @@ final readonly class DiagnosticsService
         }
 
         // TYPO3 applies this setting to every request, and it decides which of the approved addresses are left.
-        return ($this->engine)()->evaluate($request, $context, \Netresearch\HttpGuard\Transport\OptionSanitizer::addressFamily(MiddlewareRegistry::httpConfiguration()));
+        return ($this->engine)()->evaluate($request, $context, \Lufox\HttpGuard\Transport\OptionSanitizer::addressFamily(MiddlewareRegistry::httpConfiguration()));
     }
 
     /**
