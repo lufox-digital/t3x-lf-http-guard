@@ -83,10 +83,11 @@ at its position there, HTTP requests on these paths are denied with
 a handler before or behind them after TYPO3 has booted. The modes
 :literal:`observe` and :literal:`disabled` have an exception: the HTTP client of
 the container then sends without the guard, and so does :php:`RequestFactory`
-when both middlewares are missing. Mode :literal:`observe` reports each of these
-requests as :literal:`would_deny`. When both are missing, other clients can be
-unguarded in every mode; the list below names them. If the installed Guzzle or
-cURL version is not supported, requests are denied in :literal:`enforce` mode.
+when both middlewares are missing. Mode :literal:`observe` reports these requests
+as :literal:`would_deny`. When both are missing, some clients send without the
+guard and without an event in every mode; the list below names them. If the
+installed Guzzle or cURL version is not supported, requests are denied in
+:literal:`enforce` mode.
 
 HTTP Guard does not replace a network firewall: it cannot stop PHP code that
 opens its own connections. The following paths are not covered. They need an
@@ -95,9 +96,11 @@ integration of their own or a network control:
 * Requests before the guard is registered at the end of TYPO3's boot process. In
   :literal:`enforce` mode, the :php:`RequestFactory` and the HTTP client of the
   container refuse them with :literal:`configuration_invalid`. In
-  :literal:`observe` mode they are sent and reported as :literal:`would_deny`,
-  in :literal:`disabled` mode they are sent without an event. The guard
-  registers its handlers in a listener for
+  :literal:`observe` mode these requests are sent and reported as
+  :literal:`would_deny`, in :literal:`disabled` mode they are sent without an
+  event. Some clients, such as a factory from :php:`new RequestFactory()`, send
+  without the guard and without an event in every mode; they are named further
+  down in this list. The guard registers its handlers in a listener for
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, and TYPO3 orders the
   listeners of an event by their identifiers. Give a listener of another
   extension that sends requests the entry
@@ -150,7 +153,12 @@ integration of their own or a network control:
   clients leave out the handlers that TYPO3 configures, nothing judges the
   requests of the :php:`RequestFactory` and of the client in the container, in
   any mode; :literal:`http-guard:doctor` then reports
-  :literal:`configuration_invalid`.
+  :literal:`configuration_invalid`. When its clients keep these handlers, two
+  gaps remain for the client of the container. If code takes it before the guard
+  is registered, for example in an :file:`ext_localconf.php`, it sends without
+  the guard until the process ends, and :literal:`http-guard:doctor` does not
+  notice it. It also sends without the guard if TYPO3 creates it only after an
+  extension has replaced the whole array :literal:`HTTP.handler`.
 * Connections for e-mail, databases, LDAP or Redis, and FTP, SSH and socket
   code that does not use a client of a :ref:`connection profile <connections>`.
   In an HTTP client a URL with another scheme than HTTP or HTTPS is denied with
@@ -407,8 +415,9 @@ Version 0.2.0 repairs these points:
 *   **A replaced handler list.** When project code replaces the array
     :literal:`HTTP.handler` after TYPO3 has booted, :php:`RequestFactory` in
     these versions sends without any policy, without an error and without an
-    event, in :literal:`enforce` mode too. An extension has to add its own key
-    to the array.
+    event, in :literal:`enforce` mode too. So does the HTTP client of the
+    container if TYPO3 creates it only afterwards. An extension has to add its
+    own key to the array.
 *   **Requests while TYPO3 loads the extensions.** What happens to a request of
     :php:`RequestFactory` in an :file:`ext_localconf.php` depends on the loading
     order in these versions, in every mode: when TYPO3 loads the extension after

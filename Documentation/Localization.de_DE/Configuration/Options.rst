@@ -101,8 +101,9 @@ Modus und Adressen
           - Schlägt mit :php:`PolicyException` fehl.
           - Wird trotzdem gesendet, außer bei einer ungültigen Policy oder
             Registrierung (:literal:`configuration_invalid`). Bei einer
-            ungültigen Registrierung senden einige Clients ohne den Guard, was
-            gemeldet wird; siehe :ref:`security-coverage`.
+            ungültigen Registrierung senden einige Clients ohne den Guard, und
+            nicht alle diese Anfragen werden gemeldet; siehe
+            :ref:`security-coverage`.
           - Wird trotzdem gesendet, außer bei einer ungültigen Policy oder
             Registrierung (:literal:`configuration_invalid`). Bei einer
             ungültigen Registrierung senden einige Clients ohne den Guard; siehe

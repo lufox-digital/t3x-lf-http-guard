@@ -344,8 +344,9 @@ and the extension ZIP.
 - **TYPO3's HTTP path only.** The guard covers the registered `RequestFactory`
   path, the HTTP client in TYPO3's container, factory-created clients, bound
   clients and Public Fetch. While TYPO3 boots, `enforce` mode refuses the
-  requests of the first two, and the other modes send them. Clients created with
-  `new \GuzzleHttp\Client()`, other clients that code creates while TYPO3 boots,
+  requests of the first two, apart from the exceptions in the security chapter,
+  and the other modes send them. Clients created with `new \GuzzleHttp\Client()`,
+  other clients that code creates while TYPO3 boots,
   direct cURL or socket calls and third-party SDKs with their own HTTP stack are
   outside the guard; a
   [recipe](Documentation/DeveloperGuide/HowTo.rst#developer-howto-migrate)
@@ -354,9 +355,12 @@ and the extension ZIP.
   handler stack and is not covered.
 - **A replaced handler list.** Once code has replaced the whole `HTTP.handler`
   array after the start of TYPO3, `RequestFactory` and the HTTP client of the
-  container refuse their requests in `enforce` mode. A client that code creates
-  afterwards with TYPO3's `GuzzleClientFactory` sends without the guard. In
-  versions up to 0.1.5, `RequestFactory` sends without it too.
+  container refuse their requests in `enforce` mode, apart from the exceptions in
+  the security chapter. A client that code creates afterwards with TYPO3's
+  `GuzzleClientFactory` sends without the guard in every mode, and so does a
+  factory from `new RequestFactory()`. In versions up to 0.1.5, every
+  `RequestFactory` sends without it, and so does the HTTP client of the container
+  if TYPO3 creates it only afterwards.
 - **Other protocols only through connection profiles.** FTP, SSH and socket
   connections that code opens itself are not checked, and there is no client for
   SMTP, LDAP, databases or Redis.

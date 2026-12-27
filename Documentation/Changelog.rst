@@ -4,6 +4,22 @@
 Changelog
 =========
 
+.. _changelog-unreleased:
+
+Unreleased
+==========
+
+The manual, the README and the security policy are more exact about requests that
+the guard does not see before it is registered, or after code has replaced the
+whole array :literal:`HTTP.handler`. The behavior has not changed. A factory from
+:php:`new RequestFactory()` then sends without the guard and without an event, in
+every mode. If a project has put a class of its own in place of
+:php:`GuzzleClientFactory`, the same applies to the HTTP client of the container
+in two cases, even if this class keeps the handlers of the guard: code takes the
+client before the guard is registered, or TYPO3 creates it only after code has
+replaced the array. The :ref:`security chapter <security-coverage>` has the
+complete list.
+
 .. _changelog-040:
 
 Version 0.4.0 (2026-12-27)

@@ -69,8 +69,8 @@ Mode and addresses
           - Fails with :php:`PolicyException`.
           - Is sent anyway, except with an invalid policy or registration
             (:literal:`configuration_invalid`). With an invalid registration,
-            some clients send without the guard, which is reported; see
-            :ref:`security-coverage`.
+            some clients send without the guard, and not all of these requests
+            are reported; see :ref:`security-coverage`.
           - Is sent anyway, except with an invalid policy or registration
             (:literal:`configuration_invalid`). With an invalid registration,
             some clients send without the guard; see :ref:`security-coverage`.
