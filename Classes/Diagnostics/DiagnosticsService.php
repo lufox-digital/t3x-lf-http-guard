@@ -131,7 +131,7 @@ final readonly class DiagnosticsService
         $refusal  = (new HttpSettingsReview($config))->refusal(MiddlewareRegistry::httpConfiguration());
         $settings = $refusal['settings'] ?? [];
         $enforced = $config->mode === 'enforce';
-        $named    = implode('; ', $settings) . ". They are in \$GLOBALS['TYPO3_CONF_VARS']['HTTP'], usually in config/system/settings.php or config/system/additional.php.";
+        $named    = implode('; ', $settings) . ". They are in \$GLOBALS['TYPO3_CONF_VARS']['HTTP'], usually in settings.php or additional.php in config/system, without Composer in typo3conf/system.";
         if ($refusal !== null && ($enforced || $refusal['proxy'])) {
             return [
                 'reasonCode'          => $enforced ? $refusal['reasonCode'] : 'proxy_unsupported',
