@@ -61,7 +61,7 @@ final class HttpSettingsReviewTest extends TestCase
         self::assertTrue($doctor->payload['registryValid'], 'The policy and the handlers are valid.');
         self::assertSame(
             'No request can pass with these HTTP settings of TYPO3: ' . implode('; ', $refused)
-                . ". They are in \$GLOBALS['TYPO3_CONF_VARS']['HTTP'], usually in config/system/settings.php or config/system/additional.php.",
+                . ". They are in \$GLOBALS['TYPO3_CONF_VARS']['HTTP'], usually in settings.php or additional.php in config/system, without Composer in typo3conf/system.",
             $doctor->payload['message'],
         );
         self::assertStringNotContainsString('private', json_encode($doctor->payload, JSON_THROW_ON_ERROR), 'No configured value may appear.');

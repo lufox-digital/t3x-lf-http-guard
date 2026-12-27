@@ -303,7 +303,8 @@ requests, and :literal:`message` names the settings and what is expected:
 
     No request can pass with these HTTP settings of TYPO3: HTTP.debug must be
     false. They are in $GLOBALS['TYPO3_CONF_VARS']['HTTP'], usually in
-    config/system/settings.php or config/system/additional.php.
+    settings.php or additional.php in config/system, without Composer in
+    typo3conf/system.
 
 If Guzzle refuses a setting before HTTP Guard does, the requests fail with an
 exception of Guzzle instead.
