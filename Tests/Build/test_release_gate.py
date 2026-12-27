@@ -270,15 +270,17 @@ class PublishingWorkflowsTest(unittest.TestCase):
 
     def test_gate_waits_longer_than_the_slowest_required_workflow(self):
         release = workflow_files.jobs('release.yml')['required-checks']
-        waits = [int(number) for number in re.findall(r'\d+', re.search(r'wait-minutes: (.+)', release).group(1))]
+        # Only a push of a tag waits for the runs on main that have just started.
+        wait = int(re.search(r"^      wait-minutes: \$\{\{ github\.event_name == 'push' && (\d+) \|\| \d+ \}\}$",
+                             release, flags=re.MULTILINE).group(1))
         gate = workflow_files.jobs('release-gate.yml')['gate']
         limit = int(re.search(r'^    timeout-minutes: (\d+)$', gate, flags=re.MULTILINE).group(1))
         slowest = max(int(number) for name in workflow_files.required_workflows()
-                      for line in re.findall(r'^    timeout-minutes: (.+)$', workflow_files.text(name), flags=re.MULTILINE)
+                      for line in re.findall(r'^ {4}(?: {2})?timeout-minutes: (.+)$', workflow_files.text(name), flags=re.MULTILINE)
                       for number in re.findall(r'\d+', line))
         # One more hour for the jobs before and after it and for free runners.
-        self.assertGreaterEqual(max(waits), slowest + 60)
-        self.assertGreater(limit, max(waits), 'The step must end with a message before GitHub ends the job')
+        self.assertGreaterEqual(wait, slowest + 60)
+        self.assertGreater(limit, wait, 'The step must end with a message before GitHub ends the job')
         self.assertLessEqual(limit, 360, 'GitHub ends every job after 360 minutes')
 
 
