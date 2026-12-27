@@ -34,6 +34,11 @@ the alias that follows from it. The signal and such answers had the request
 refused with :literal:`resolution_unverified`. The host of a URL must still
 not contain an underscore. See :ref:`security-dns`.
 
+A long list of :literal:`deniedCidrs` no longer slows down every request. TYPO3
+reads the policy in every request, and the guard compared each network with every
+other one: 1,000 networks took about 100 ms, and 5,000 networks 2.4 seconds. They
+now take about 4 and 24 ms. The policy and its revision stay the same.
+
 .. _changelog-030:
 
 Version 0.3.0 (2026-12-27)

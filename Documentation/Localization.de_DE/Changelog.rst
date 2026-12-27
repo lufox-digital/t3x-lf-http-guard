@@ -36,6 +36,11 @@ Alias akzeptiert, der aus ihm folgt. Das Signal und solche Antworten führten zu
 Ablehnung der Anfrage mit :literal:`resolution_unverified`. Der Host einer URL
 darf weiterhin keinen Unterstrich enthalten. Siehe :ref:`security-dns`.
 
+Eine lange Liste in :literal:`deniedCidrs` verlangsamt nicht mehr jede Anfrage.
+TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
+mit jedem anderen: 1.000 Netze kosteten etwa 100 ms, 5.000 Netze 2,4 Sekunden.
+Jetzt sind es etwa 4 und 24 ms. Die Policy und ihre Revision bleiben gleich.
+
 .. _changelog-030:
 
 Version 0.3.0 (2026-12-27)
