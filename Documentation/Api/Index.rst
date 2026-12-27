@@ -399,7 +399,8 @@ Optional nr-vault migration
 
 The extension does not read Vault secrets or automatically integrate
 Vault. The historical reference patch targets its recorded nr-vault
-source revision and requires deliberate integration in that project. Resource and
+source revision, uses the former namespaces of HTTP Guard and requires
+deliberate integration in that project. Resource and
 OAuth token origins require their own bound clients and, where
 needed, their own profiles. A private token origin does not inherit
 a public resource permission, or vice versa.
@@ -407,7 +408,7 @@ a public resource permission, or vice versa.
 Secret retrieval, auditing, masking, size limits and Vault's existing
 cancellation and streaming semantics remain the adapter's responsibility.
 The `reference migration and recorded evidence
-<https://github.com/lufox-digital/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/integrations/nr-vault/EVIDENCE.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/integrations/nr-vault/EVIDENCE.md>`_
 remain attached to that historical revision. This extension ships no Vault
 overlay and does not deploy or freshly qualify nr-vault. Ordinary TYPO3
 RequestFactory protection requires no Vault migration.

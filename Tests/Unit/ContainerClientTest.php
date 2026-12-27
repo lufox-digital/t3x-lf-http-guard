@@ -819,7 +819,7 @@ final class ContainerClientTest extends TestCase
      */
     private function services(string $mode, array $handlers = [], ?Closure $project = null, string $file = 'Services.php'): ContainerBuilder
     {
-        $this->fixture                                                                        = new AdapterRuntimeFixture(['mode' => $mode], ['handler' => $handlers], register: false);
+        $this->fixture                                                                  = new AdapterRuntimeFixture(['mode' => $mode], ['handler' => $handlers], register: false);
         $GLOBALS['TYPO3_CONF_VARS']['LOG']['Lufox']['HttpGuard']['writerConfiguration'] = [LogLevel::WARNING => [ClientLogWriter::class => []]];
         // What the Core provides, as far as HTTP Guard needs it.
         $services = new ContainerBuilder();

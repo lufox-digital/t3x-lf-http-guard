@@ -27,6 +27,9 @@ ADR-0019 records the bound clients for outbound connections that are not
 HTTP, accepted on 6 December 2026. It extends the scope of ADR-0001 to
 these explicitly integrated clients and leaves the HTTP decisions unchanged.
 
+ADR-0022 records the names of Lufox for package, extension key and namespaces;
+ADR-0001 through ADR-0018 keep the names of their time.
+
 .. _adr-status:
 
 Record status
@@ -53,6 +56,7 @@ Record status
 * :ref:`adr-0018`: accepted.
 * :ref:`adr-0019`: accepted.
 * :ref:`adr-0020`: accepted.
+* :ref:`adr-0022`: accepted.
 
 .. toctree::
     :maxdepth: 1
@@ -77,6 +81,7 @@ Record status
     ADR-0018-SingleUseCurlFactory
     ADR-0019-BoundNonHttpConnections
     ADR-0020-NoNativeCodeInTheRequestPath
+    ADR-0022-LufoxNames
 
 .. _adr-original-sources:
 
@@ -85,8 +90,8 @@ Original sources
 
 Each historical ADR links to its immutable original record and specification
 documents. The `original ADR index
-<https://github.com/netresearch/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/adr/README.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/adr/README.md>`_
 and `source catalogue S01-S23
-<https://github.com/netresearch/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/specs/08-evidence-and-sources.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/specs/08-evidence-and-sources.md>`_
 retain the proposal's provenance. Restoration does not turn specified
 tests into executed tests or historical proposals into accepted decisions.

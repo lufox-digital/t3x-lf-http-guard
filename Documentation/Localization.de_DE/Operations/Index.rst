@@ -35,9 +35,7 @@ Mit :literal:`--no-dns` bleibt auch dieser Befehl offline.
       - Tatsächliche Versionen, Registry, cURL, Proxyvariablennamen und
         deklarierte Abdeckung. :literal:`protected` gilt nur im unterstützten
         Enforce-Modus ohne Proxykonflikt und nur, wenn die Client-Factory von
-        TYPO3 Clients erzeugt, die die Handler des Guards enthalten. Nach einem
-        Update von 0.2.0 oder früher gilt es erst, wenn die Caches geleert sind;
-        siehe :ref:`installation-update`.
+        TYPO3 Clients erzeugt, die die Handler des Guards enthalten.
     * - :literal:`legacy-report`
       - Bestandsaufnahme bisheriger HTTP-Kontexte, Hostlisten und Optionen.
         Erzeugt weder Profile noch automatische Freigaben.
@@ -174,7 +172,8 @@ Für einen bewussten Rollback werden vorherige Policy, Extension und
 Dependency-Lock gemeinsam wiederhergestellt. Eine Version vor 0.2.0 weist eine
 Policy mit :literal:`connections` zurück. Danach PHP-FPM neu laden und die Caches
 leeren, in der Reihenfolge unter :ref:`installation-update`, Worker neu starten
-und Funktions-/Auditprüfungen wiederholen.
+und Funktions-/Auditprüfungen wiederholen. Der Weg zurück zum früheren Namen der
+Extension hat eine eigene Reihenfolge; siehe :ref:`rename-lufox-back`.
 Alternativ kann ausdrücklich :literal:`observe` oder :literal:`disabled`
 deployt werden. Beide reduzieren den zusätzlichen Schutz und müssen im
 Betrieb als ungeschützt ausgewiesen werden. :literal:`doctor` meldet den
