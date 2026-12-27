@@ -163,9 +163,8 @@ of them:
 
 If the list is empty, the policy is valid. Then :literal:`message` names what
 else is wrong, for example a handler in :literal:`HTTP.handler` that is not
-callable, the class or service of another extension that takes the place of
-TYPO3's request factory, or a service container that TYPO3 built from the files
-of an earlier version; see :ref:`installation-update`.
+callable, or the class or service of another extension that takes the place of
+TYPO3's request factory.
 
 :literal:`allowedCidrs#2` is the second entry of the field
 :literal:`allowedCidrs`. Static hosts, profiles with an invalid ID and unknown
@@ -233,8 +232,8 @@ Its only option is :literal:`--fail-on-warning`; see
       - :literal:`true` only in :literal:`enforce` mode with a supported
         runtime, without a proxy and without an HTTP setting that makes every
         request fail. The clients of TYPO3's client factory must also contain
-        the handlers of the guard, and TYPO3 must have built its service
-        container from the present files; see :ref:`installation-update`.
+        the handlers of the guard. The command does not notice when nobody has
+        flushed the caches after an update; see :ref:`installation-update`.
     * - :literal:`reasonCode`
       - :literal:`null`, :literal:`proxy_unsupported`,
         :literal:`transport_unsupported`, :literal:`configuration_invalid` or,
@@ -272,8 +271,7 @@ Its only option is :literal:`--fail-on-warning`; see
       - :literal:`"registryValid":false,"protected":false,"reasonCode":"configuration_invalid"`
         and :literal:`message`
       - 3
-    * - Clients without the handlers of the guard, or a service container from
-        the files of an earlier version
+    * - Clients without the handlers of the guard, or no clients at all
       - :literal:`"registryValid":true,"protected":false,"reasonCode":"configuration_invalid"`
         and :literal:`message`
       - 3

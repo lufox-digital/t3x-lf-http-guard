@@ -323,10 +323,12 @@ with Composer, :literal:`extension:setup` may also run first, as above:
     only as the former version did.
 3.  If OPcache does not check the files
     (:literal:`opcache.validate_timestamps=0`), reload PHP-FPM once more. It can
-    still hold the former service container.
+    still hold the former service container. Otherwise it notices the new one after
+    the time in :literal:`opcache.revalidate_freq`, 2 seconds by default. Until
+    then, a page can still end with an error.
 4.  Open a page and run :literal:`http-guard:doctor`. If the page answers with an
     error or the command reports :literal:`configuration_invalid`, repeat the
-    steps.
+    steps. The command does not notice a forgotten step 2.
 5.  Run :literal:`extension:setup`. It adds to the table of the
     :ref:`control-center` what a new version needs.
 

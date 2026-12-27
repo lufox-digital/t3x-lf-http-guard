@@ -59,7 +59,7 @@ verwenden:
 
 ```bash
 git clone https://github.com/lufox-digital/t3x-lf-http-guard.git
-cd typo3_http_guard
+cd t3x-lf-http-guard
 composer install
 ```
 

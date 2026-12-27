@@ -337,10 +337,13 @@ laufen:
     nur wie die bisherige Version.
 3.  Prüft OPcache die Dateien nicht (:literal:`opcache.validate_timestamps=0`),
     PHP-FPM noch einmal neu laden. Es kann noch den bisherigen Service-Container
-    enthalten.
+    enthalten. Sonst bemerkt OPcache den neuen nach der Zeit in
+    :literal:`opcache.revalidate_freq`, standardmäßig 2 Sekunden. Bis dahin kann
+    eine Seite noch mit einem Fehler enden.
 4.  Eine Seite öffnen und :literal:`http-guard:doctor` ausführen. Antwortet die
     Seite mit einem Fehler oder meldet der Befehl
-    :literal:`configuration_invalid`, die Schritte wiederholen.
+    :literal:`configuration_invalid`, die Schritte wiederholen. Einen vergessenen
+    Schritt 2 bemerkt der Befehl nicht.
 5.  :literal:`extension:setup` ausführen. Das ergänzt die Tabelle der
     :ref:`control-center` um das, was eine neue Version braucht.
 

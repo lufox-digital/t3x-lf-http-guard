@@ -335,12 +335,14 @@ Diese Punkte gelten für jede veröffentlichte Version:
     Anfrage wird abgelehnt und gezählt.
 *   **Diagnose.** Bei einer ungültigen Policy melden diese Versionen nur
     :literal:`configuration_invalid`, ohne die fehlerhafte Option, und
-    :literal:`cache:flush` schlägt fehl. :literal:`config-check` und
-    :literal:`doctor` prüfen weder :literal:`expiresAt` noch die Stelle, an der
-    die Policy steht, und kennen die Option :literal:`--fail-on-warning` nicht.
-    Von den HTTP-Einstellungen von TYPO3 prüft :literal:`doctor` nur
-    :literal:`HTTP.proxy` und ab Version 0.2.0 auch, ob Guzzle damit einen
-    Client erzeugen kann.
+    :literal:`cache:flush` schlägt fehl. Version 0.3.0 nennt in zwei Fällen eine
+    Ursache: Optionen aus dem früheren Schlüssel, die im neuen fehlen oder dort
+    anders gesetzt sind, und ein neuer Schlüssel ohne Wert.
+    :literal:`config-check` und :literal:`doctor` prüfen weder
+    :literal:`expiresAt` noch die Stelle, an der die Policy steht, und kennen
+    die Option :literal:`--fail-on-warning` nicht. Von den HTTP-Einstellungen
+    von TYPO3 prüft :literal:`doctor` nur :literal:`HTTP.proxy` und ab Version
+    0.2.0 auch, ob Guzzle damit einen Client erzeugen kann.
 *   **Sprachpakete.** Unter TYPO3 13.4 und unter 14.3 vor 14.3.8 endet ein
     Scheduler-Task, der :literal:`language:update` ausführt, mit
     :literal:`configuration_invalid`. Den Befehl direkt ausführen, zum Beispiel

@@ -299,6 +299,11 @@ valid UTF-8. It accepted such a URL, and creating the URI object from it then
 failed with an exception of Guzzle whose message contains the URL. See
 :ref:`api-raw-uri`.
 
+A long list of :literal:`deniedCidrs` no longer slows down every request. TYPO3
+reads the policy in every request, and the guard compared each network with every
+other one: 1,000 networks took about 100 ms, and 5,000 networks 2.4 seconds. They
+now take about 4 and 24 ms. The policy and its revision stay the same.
+
 The manual and the repository documents were restructured and extended in
 English and German. New chapters are a developer guide with recipes, testing
 and troubleshooting, an administrator guide with rollout, secure
@@ -308,7 +313,7 @@ endpoint profile and reason code references were rewritten from the code. New
 recipes cover a check with two real requests, the move of an existing Guzzle
 client to the guard, extensions of other vendors, the rollback and the removal
 of the extension. :ref:`security-versions` lists what differs in versions up
-to 0.2.0. :ref:`compatibility-constraints` names 13.4.34 and 14.3.6 as the
+to 0.3.0. :ref:`compatibility-constraints` names 13.4.34 and 14.3.6 as the
 first TYPO3 packages that work without Composer. The descriptions for
 Packagist and the TYPO3 Extension Repository name SSRF protection, and the
 documentation link of the Composer package leads to docs.typo3.org. The
@@ -357,11 +362,6 @@ with :literal:`--all`, all of them, and :ref:`adr-0021`. The output of
 The control center changes no policy decision, no entry of the decision log and
 nothing in the security core. The module only sees requests that pass through
 the guard; it cannot detect connections that bypass it.
-
-A long list of :literal:`deniedCidrs` no longer slows down every request. TYPO3
-reads the policy in every request, and the guard compared each network with every
-other one: 1,000 networks took about 100 ms, and 5,000 networks 2.4 seconds. They
-now take about 4 and 24 ms. The policy and its revision stay the same.
 
 .. _changelog-030:
 

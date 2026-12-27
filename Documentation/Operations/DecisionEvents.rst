@@ -296,10 +296,11 @@ When fields or events are missing
     logged. Another limit applies when the guard cannot tell whether a request
     belongs to the log writer; see :ref:`api-nested-requests-send`.
 *   A log writer that fails never changes a decision, neither while it writes an
-    event nor if TYPO3 cannot create it, for example because the log file
-    belongs to another user. The event is lost, the error is only counted inside
-    the reporter, and the next event is tried again. No message names the cause:
-    check after the setup that a refused request leaves an entry; see
+    event nor if TYPO3 cannot create it. The event is lost, the error is only
+    counted inside the reporter, and the next event is tried again. If the log
+    file belongs to another user, the TYPO3 log holds a PHP warning with the name
+    of the file; for other writers, no message names the cause. Check after the
+    setup that a refused request leaves an entry; see
     :ref:`admin-auditing-routing`. In versions up to 0.1.5, a log writer that
     cannot be created stops TYPO3; see :ref:`security-versions`.
 

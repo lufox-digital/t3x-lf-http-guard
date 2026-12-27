@@ -98,7 +98,7 @@ die die Extensions laden, wie das Leeren der Caches, enden mit demselben
 Fehler.
 
 Lässt sich die Policy nicht sofort korrigieren, ersetzt eine leere Policy am
-Ende von :file:`config/system/additional.php` die ganze Policy. Dann gelten die
+Ende derselben :file:`additional.php` die ganze Policy. Dann gelten die
 Standardwerte, und Anfragen an öffentliche Ziele bleiben möglich und geschützt:
 
 .. code-block:: php
@@ -111,12 +111,12 @@ Die zweite Zeile ist nur wichtig, solange das Projekt noch den Schlüssel der
 Releases 0.1 und 0.2 enthält, denn TYPO3 startet nicht, wenn dieser Schlüssel
 Optionen enthält, die im neuen fehlen; siehe :ref:`rename-lufox-refusal`.
 
-Auch mit der Policy :php:`['mode' => 'disabled']` startet TYPO3, sie schützt
-aber nichts. Keine der beiden enthält ein Profil, deshalb scheitert jeder
-Client, der an eines gebunden ist, mit :literal:`grant_invalid`. Keine hilft
-gegen eine Option, die eine :file:`ext_localconf.php` setzt, denn TYPO3 lädt
-diese Datei später, oder wenn die Meldung einen Handler oder eine Klasse einer
-anderen Extension nennt, denn diese stoppen TYPO3 in jedem Modus.
+Auch mit der Policy :php:`['mode' => 'disabled']` in der ersten Zeile startet
+TYPO3, sie schützt aber nichts. Keine der beiden enthält ein Profil, deshalb
+scheitert jeder Client, der an eines gebunden ist, mit :literal:`grant_invalid`.
+Keine hilft gegen eine Option, die eine :file:`ext_localconf.php` setzt, denn
+TYPO3 lädt diese Datei später, oder wenn die Meldung einen Handler oder eine
+Klasse einer anderen Extension nennt, denn diese stoppen TYPO3 in jedem Modus.
 
 .. _configuration-structure:
 

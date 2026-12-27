@@ -22,6 +22,7 @@ After an update without Composer, reload PHP-FPM, flush all caches and then run 
 - `http-guard:doctor` reports `statistics` with `enabled` and `tableAvailable`.
 - Command `http-guard:statistics-prune` to remove counters older than the retention period, or all of them with `--all`. Run it regularly: a request only removes a few expired hours in passing.
 - Manual chapter "Control center" in English and German, including what the module cannot know, and ADR-0021.
+
 The control center changes no policy decision, no entry of the decision log and nothing in the security core in `Classes/HttpGuard`. The module only sees requests that pass through the guard; it cannot detect connections that bypass it.
 
 ### Fixed
@@ -64,7 +65,7 @@ The control center changes no policy decision, no entry of the decision log and 
 - In observe mode, mark the redirect default also with `redirects.max` from 1 to 4, where enforce mode replaces it by one that follows fewer redirects: a missing, `true` or Core default `HTTP.allow_redirects`, and the default of kernel-built clients. The mark is an additional key in the setting, whose values stay.
 - **Breaking:** Stop TYPO3 with `configuration_invalid` when the policy changes after an extension has used a service of HTTP Guard, for example when one extension creates a connection client in its `ext_localconf.php` and the one of a site package then sets the policy. The decisions followed the policy from before the change, and nothing said so. The message names the cause.
 - **Breaking:** Public Fetch refuses answers above its new default limits. Code that retrieves larger documents or waits longer has to pass `PublicFetchLimits` to `fetch()`. A class of your own that implements `PublicFetchClientInterface`, such as a test double, needs the new third parameter.
-- Restructure and extend the manual, the README and the contribution documents in English and German: developer guide, administrator guide, command, decision event and reason code references, compatibility page, FAQ and glossary. New recipes cover a check with two real requests, the move of an existing Guzzle client to the guard, extensions of other vendors, the rollback and the removal of the extension. The manual lists what differs in versions up to 0.2.0 and names 13.4.34 and 14.3.6 as the first TYPO3 packages that work without Composer. The descriptions for Packagist and the TYPO3 Extension Repository name SSRF protection, and the documentation link of the Composer package leads to docs.typo3.org. The documentation work does not change HTTP protection.
+- Restructure and extend the manual, the README and the contribution documents in English and German: developer guide, administrator guide, command, decision event and reason code references, compatibility page, FAQ and glossary. New recipes cover a check with two real requests, the move of an existing Guzzle client to the guard, extensions of other vendors, the rollback and the removal of the extension. The manual lists what differs in versions up to 0.3.0 and names 13.4.34 and 14.3.6 as the first TYPO3 packages that work without Composer. The descriptions for Packagist and the TYPO3 Extension Repository name SSRF protection, and the documentation link of the Composer package leads to docs.typo3.org. The documentation work does not change HTTP protection.
 
 ### Removed
 

@@ -308,7 +308,9 @@ These points apply to every published version:
     request is refused and counted.
 *   **Diagnosis.** With an invalid policy these versions report only
     :literal:`configuration_invalid`, without the faulty option, and
-    :literal:`cache:flush` fails. :literal:`config-check` and :literal:`doctor`
+    :literal:`cache:flush` fails. Version 0.3.0 names a cause in two cases:
+    options that the former key holds and the new one lacks or sets differently,
+    and a new key without a value. :literal:`config-check` and :literal:`doctor`
     do not check :literal:`expiresAt` or the place of the policy, and they have
     no option :literal:`--fail-on-warning`. Of the HTTP settings of TYPO3,
     :literal:`doctor` checks only :literal:`HTTP.proxy`, and from version 0.2.0

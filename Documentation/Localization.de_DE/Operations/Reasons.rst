@@ -118,8 +118,7 @@ HTTP-Client senden.
         erzeugt hat. Auch eine Policy ohne Wert oder eine, in der eine Option des
         früheren Schlüssels :literal:`nr_http_guard` fehlt oder einen anderen Wert
         hat. Nur von :literal:`doctor`: Die Client-Factory im Container erzeugt
-        Clients ohne die Handler des Guards oder gar keine, oder der
-        Service-Container stammt noch aus den Dateien einer früheren Version.
+        Clients ohne die Handler des Guards oder gar keine.
       - Die Meldung lesen: Sie nennt die Ursache; siehe
         :ref:`operations-invalid-configuration`. Nach einem Update zuerst die
         Schritte unter :ref:`installation-update` ausführen. Für den früheren
@@ -137,7 +136,9 @@ HTTP-Client senden.
         verträgt, zweimal zu laufen, zum Beispiel weil sie das ganze Array
         :literal:`HTTP.handler` zuweist, statt einen Schlüssel zu ergänzen, oder
         die Policy beim zweiten Lauf mit :php:`array_merge_recursive()`
-        verändert. Erscheint der Code direkt nach dem Aktivieren einer
+        verändert, oder ob ein Listener für das :php:`BootCompletedEvent` die
+        Policy ohne den Eintrag :literal:`before: 'lf-http-guard/register'`
+        ändert. Erscheint der Code direkt nach dem Aktivieren einer
         Extension, hat entweder die neue Extension einen Handler hinter dem
         Guard ergänzt, was ab dem nächsten Webaufruf oder dem nächsten Befehl
         funktioniert, oder eine aktive Extension ersetzt das ganze Array

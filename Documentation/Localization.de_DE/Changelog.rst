@@ -322,6 +322,11 @@ gültiges UTF-8 sind. Die Methode ließ eine solche URL zu, und das Erzeugen des
 URI-Objekts scheiterte dann mit einer Exception von Guzzle, deren Meldung die
 URL enthält. Siehe :ref:`api-raw-uri`.
 
+Eine lange Liste in :literal:`deniedCidrs` verlangsamt nicht mehr jede Anfrage.
+TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
+mit jedem anderen: 1.000 Netze kosteten etwa 100 ms, 5.000 Netze 2,4 Sekunden.
+Jetzt sind es etwa 4 und 24 ms. Die Policy und ihre Revision bleiben gleich.
+
 Das Handbuch und die Dokumente des Repositorys wurden auf Englisch und Deutsch
 neu gegliedert und erweitert. Neu sind ein Entwicklerleitfaden mit Rezepten,
 Tests und Fehlersuche, ein Administrationsleitfaden mit Einführung, sicherer
@@ -331,7 +336,7 @@ Glossar. Die Referenzen der Optionen, Endpunktprofile und Ursachencodes wurden
 anhand des Codes neu geschrieben. Neue Rezepte behandeln eine Prüfung mit zwei
 echten Anfragen, die Umstellung eines vorhandenen Guzzle-Clients, Extensions
 anderer Hersteller, das Zurückrollen und die Deinstallation.
-:ref:`security-versions` nennt, was in Versionen bis 0.2.0 anders ist.
+:ref:`security-versions` nennt, was in Versionen bis 0.3.0 anders ist.
 :ref:`compatibility-constraints` nennt 13.4.34 und 14.3.6 als erste
 TYPO3-Pakete, die ohne Composer funktionieren. Die Beschreibungen für
 Packagist und das TYPO3 Extension Repository nennen den SSRF-Schutz, und der
@@ -384,11 +389,6 @@ Die Schaltzentrale ändert weder eine Policy-Entscheidung noch einen Eintrag des
 Entscheidungsprotokolls noch etwas im Sicherheitskern. Das Modul sieht nur
 Anfragen, die durch den Guard laufen; Verbindungen am Guard vorbei kann es nicht
 erkennen.
-
-Eine lange Liste in :literal:`deniedCidrs` verlangsamt nicht mehr jede Anfrage.
-TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
-mit jedem anderen: 1.000 Netze kosteten etwa 100 ms, 5.000 Netze 2,4 Sekunden.
-Jetzt sind es etwa 4 und 24 ms. Die Policy und ihre Revision bleiben gleich.
 
 .. _changelog-030:
 

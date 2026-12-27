@@ -50,7 +50,7 @@ Composer, Git, Bash and Python 3 with virtual-environment support:
 
 ```bash
 git clone https://github.com/lufox-digital/t3x-lf-http-guard.git
-cd typo3_http_guard
+cd t3x-lf-http-guard
 composer install
 ```
 

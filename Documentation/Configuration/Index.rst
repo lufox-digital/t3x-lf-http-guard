@@ -93,7 +93,7 @@ that load the extensions, such as flushing the caches, end with the same
 error.
 
 If the policy cannot be corrected at once, replace the whole policy with an
-empty one at the end of :file:`config/system/additional.php`. The defaults then
+empty one at the end of the same :file:`additional.php`. The defaults then
 apply, and requests to public targets remain possible and protected:
 
 .. code-block:: php
@@ -106,12 +106,12 @@ The second line matters only while the project still has the key of the 0.1 and
 0.2 releases, because TYPO3 does not start while that key holds options that the
 new one lacks; see :ref:`rename-lufox-refusal`.
 
-The policy :php:`['mode' => 'disabled']` also lets TYPO3 start, but it protects
-nothing. Neither of the two contains a profile, so every client that is bound to
-one fails with :literal:`grant_invalid`. Neither helps against an option that an
-:file:`ext_localconf.php` sets, because TYPO3 loads that file later, or if the
-message names a handler or a class of another extension, because these stop
-TYPO3 in every mode.
+The policy :php:`['mode' => 'disabled']` in the first line also lets TYPO3
+start, but it protects nothing. Neither of the two contains a profile, so every
+client that is bound to one fails with :literal:`grant_invalid`. Neither helps
+against an option that an :file:`ext_localconf.php` sets, because TYPO3 loads
+that file later, or if the message names a handler or a class of another
+extension, because these stop TYPO3 in every mode.
 
 .. _configuration-structure:
 
