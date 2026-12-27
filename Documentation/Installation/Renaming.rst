@@ -160,8 +160,12 @@ read :ref:`rename-lufox-buttons` as well.
     Without Composer, a policy can also stand in
     :file:`typo3conf/AdditionalConfiguration.php`, which the manual of 0.2.1 names.
     TYPO3 ignores that file when :file:`typo3conf/system/additional.php` exists, and
-    nothing reports it. Move its lines first, on the staging system and then on the
-    live system, and repeat step 1.
+    nothing reports it. Move its lines before you go on, because they then take
+    effect for the first time. Do this on the staging system first and run the
+    command from step 1 again. If :literal:`mode` or :literal:`policyRevision` differs
+    from before, the lines change the policy: delete those that you do not want. Only
+    then make the same change on the live system. Note the new value of both systems.
+    It replaces the value from step 1.
 
     The lines that copy the policy have no effect in a project without a policy of
     its own. Until step 8, change a policy only above them, under the old key.
@@ -251,7 +255,10 @@ read :ref:`rename-lufox-buttons` as well.
     make the changes in that file, before step 6 also those of steps 3 and 4. If you
     copy single files, change :file:`additional.php` first and reload PHP-FPM before
     you copy the others: OPcache can keep the former file, and the commands do not
-    show this. Then repeat the check there: :literal:`policyRevision` must have the
+    show this. Until the others are copied, a listener applies its part a second time.
+    That does no harm if it sets or adds fixed values. If it removes entries or
+    calculates with the value that it finds, stop the website and the scheduler while
+    you copy. Then repeat the check there: :literal:`policyRevision` must have the
     value from item 3.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
@@ -381,8 +388,10 @@ read :ref:`rename-lufox-buttons` as well.
     listener and at the four places in step 5, also in extensions of other vendors.
 
     Then send two real requests, a permitted and a forbidden one, and look for the
-    refused one in the decision log. :ref:`installation-check` describes a way
-    without PHP code. Repeat the search from step 2: in your own code and settings,
+    forbidden one in the decision log. :ref:`installation-check` describes a way
+    without PHP code and what to expect in each mode. In :literal:`disabled` mode,
+    HTTP Guard judges no request, so check only that the permitted one reaches its
+    target. Repeat the search from step 2: in your own code and settings,
     only the settings of steps 3 and 4, the entries with both identifiers from
     step 5, and the settings of other extensions of this vendor may still have an old
     name.
@@ -615,8 +624,9 @@ Store the named options under the new key as well, in the file that sets them:
 extension. If another extension already uses HTTP Guard in its
 :file:`ext_localconf.php`, store them in :file:`additional.php`: a file that TYPO3
 loads later has no effect, also with both keys. If the policy under the new key is
-already complete, remove the old key instead. Reload PHP-FPM after a change of
-:file:`additional.php`, and run :literal:`cache:flush` after a change of an
+already complete, remove the old key instead, but only when every system that gets
+this file has the new version: the old one reads only the old key. Until then, make
+both keys equal. Reload PHP-FPM after a change of :file:`additional.php`, and run :literal:`cache:flush` after a change of an
 :file:`ext_localconf.php`.
 
 If TYPO3 has to start again before the cause is found, replace the whole policy
