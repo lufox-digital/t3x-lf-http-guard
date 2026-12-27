@@ -24,12 +24,16 @@ final class ConfigurationLoader
     /** What load() has read, to notice a later change without checking the whole policy again */
     private mixed $deployed = null;
 
+    /** Where load() has found the policy. A later change has no effect, so its place would be the wrong answer. */
+    private string $source = '';
+
     public function load(): GuardConfig
     {
         if ($this->loaded instanceof GuardConfig) {
             return $this->loaded;
         }
         $this->deployed = $this->deployed();
+        $this->source   = $this->presentSource();
         $policy         = $this->policy();
         $lost           = (new FormerPolicy($this->former()))->missingIn($policy);
         if ($lost !== []) {
@@ -77,8 +81,13 @@ final class ConfigurationLoader
         return [...$lost, $policy === null ? 'policy has no value and must be an array' : 'policy must be an array'];
     }
 
-    /** Where the policy comes from: its place in the configuration of TYPO3, or "default" if there is none. */
+    /** Where the policy in force comes from: its place in the configuration of TYPO3, or "default" if there was none. */
     public function source(): string
+    {
+        return $this->loaded instanceof GuardConfig ? $this->source : $this->presentSource();
+    }
+
+    private function presentSource(): string
     {
         $extensions = $this->extensions();
 
