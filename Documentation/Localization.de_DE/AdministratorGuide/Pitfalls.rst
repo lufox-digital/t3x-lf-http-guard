@@ -374,8 +374,10 @@ Checkliste für Updates der Extension
     :literal:`http-guard:doctor` und :literal:`extension:setup` ausführen;
     :ref:`installation-update` erklärt die Reihenfolge. In einer klassischen
     Installation können Seiten mit einem Fehler enden, bis die Caches geleert
-    sind, oder der Guard prüft wie die bisherige Version. Die Versionsbedingung
-    :literal:`^0.3.1` erlaubt nur Releases der Reihe 0.3.x.
+    sind, oder der Guard prüft manche Anfragen nur wie die bisherige Version.
+    Die Versionsbedingung :literal:`^0.4` erlaubt nur Releases der Reihe 0.4.x,
+    :literal:`^0.3` keines davon; eine solche Bedingung zuerst mit
+    :literal:`composer require` ändern.
 3.  Mit einer neuen :literal:`policyRevision` rechnen, wenn sich die
     Adressregeln geändert haben, auch bei unveränderter Policy.
 4.  Die drei Testanfragen der Checkliste für die Inbetriebnahme

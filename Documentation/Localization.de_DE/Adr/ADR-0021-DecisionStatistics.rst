@@ -4,7 +4,7 @@
 ADR-0021: Aggregierte Entscheidungsstatistik für die Backend-Schaltzentrale
 ===========================================================================
 
-:Status: Vorgeschlagen
+:Status: Angenommen
 :Datum: 2026-12-06
 :Bezug: Ergänzt ADR-0012 und ADR-0015.
 

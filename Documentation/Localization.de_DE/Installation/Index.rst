@@ -36,7 +36,7 @@ Die Extension von `Packagist
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.3.1
+    composer require lufox/lf-http-guard:^0.4
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -48,7 +48,7 @@ Guzzle 8.5.4, lehnt Composer den ersten Befehl ab. Dann beide mit aktualisieren:
 .. code-block:: bash
     :caption: Mit einem älteren Guzzle in der Lock-Datei
 
-    composer require --no-update lufox/lf-http-guard:^0.3.1
+    composer require --no-update lufox/lf-http-guard:^0.4
     composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
 
 Die Option :literal:`--with-all-dependencies`, die Composer vorschlägt, nicht
@@ -309,13 +309,22 @@ der installierten Version und weist nicht darauf hin. Dann auch Guzzle nennen:
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
-Die Versionsbedingung :literal:`^0.3.1` aus :ref:`installation-composer`
-erlaubt nur Releases der Reihe 0.3.x: Composer installiert damit weder
-0.4.0 noch eine spätere Version und meldet eine solche beim Update nicht.
-:literal:`composer outdated lufox/lf-http-guard` zeigt, ob es eine
-spätere Version gibt. Für einen Wechsel in eine andere Release-Reihe
-zuerst das :ref:`changelog` lesen und dann die Versionsbedingung mit
-:literal:`composer require` ändern.
+Die Versionsbedingung :literal:`^0.4` aus :ref:`installation-composer`
+erlaubt nur Releases der Reihe 0.4.x, :literal:`^0.3` nur die der Reihe 0.3.x.
+Gilt die Bedingung für eine andere Reihe, endet :literal:`composer update` ohne
+Fehler, bleibt in dieser Reihe und meldet die spätere Version nicht;
+:literal:`composer outdated lufox/lf-http-guard` zeigt, ob es eine gibt. Für
+einen Wechsel in eine andere Release-Reihe, etwa von 0.3.1 auf 0.4.0, zuerst das
+:ref:`changelog` lesen und dann die Versionsbedingung mit
+:literal:`composer require` ändern, wie unter :ref:`installation-composer`.
+
+Eine Extension, die HTTP Guard benötigt, muss die neue Reihe auch erlauben.
+Sonst lehnt Composer die neue Version ab, und der Extension Manager kann es
+ablehnen, die Extension zu aktivieren. Für beide Reihen
+:literal:`^0.3 || ^0.4` in :file:`composer.json` und :literal:`0.3.0-0.4.99` in
+:file:`ext_emconf.php` eintragen. Benutzt die Extension etwas, das 0.4.0
+einführt, etwa :php:`PublicFetchLimits`, dort :literal:`^0.4` und
+:literal:`0.4.0-0.4.99` eintragen.
 
 Die Releases der Reihen 0.1 und 0.2 haben den Paketnamen
 :literal:`netresearch/nr-http-guard`. Weder Composer noch der Extension Manager

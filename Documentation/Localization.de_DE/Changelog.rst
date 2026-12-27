@@ -4,19 +4,35 @@
 Changelog
 =========
 
-.. _changelog-unreleased:
+.. _changelog-040:
 
-Unveröffentlicht
-================
+Version 0.4.0 (2026-12-27)
+==========================
 
-Nach einem Update ohne Composer PHP-FPM neu laden, alle Caches leeren und danach
+Neu ist die :ref:`control-center`, ein Backend-Modul, das zeigt, wie der Guard
+entschieden hat. Jeder Public Fetch hat Grenzen für Größe und Dauer, eine ungültige
+Policy nennt ihren Fehler, und mehr Funktionen von TYPO3 arbeiten hinter dem Guard. Die
+Beschreibungen unten kennzeichnen drei nicht abwärtskompatible Änderungen: die Grenzen
+eines Public Fetch, den Stopp von TYPO3, wenn eine Extension in ihrer
+:file:`ext_localconf.php` einen Service von HTTP Guard benutzt und eine später geladene
+Datei die Policy ändert, und zwei interne Services, die andere Extensions nicht mehr
+erhalten.
+
+In einem Composer-Projekt die Versionsbedingung auf :literal:`^0.4` ändern, denn
+:literal:`^0.3` erlaubt nur Versionen der Reihe 0.3.x. Eine Extension, die HTTP Guard
+benötigt, muss die neue Reihe auch erlauben; siehe :ref:`installation-update`.
+
+Nach dem Update PHP-FPM neu laden, :literal:`cache:flush` und danach
 :literal:`extension:setup` ausführen, was die Tabelle der :ref:`control-center`
-anlegt; :ref:`installation-update` nennt alle Schritte. Bis die Caches geleert
-sind, läuft die Website mit dem Service-Container der bisherigen Version weiter,
-und der Guard prüft wie diese Version. Auf dem Weg zurück zu einer Version ohne
-die Schaltzentrale antworten Website und Backend mit HTTP 500, bis die Caches
-geleert sind. Der Befehl :literal:`cache:flush` und das Install Tool
-funktionieren dann weiterhin.
+anlegt; :ref:`installation-update` nennt alle Schritte. Ohne Composer gelten die
+neuen Prüfungen und Grenzen schon vor :literal:`cache:flush`, aber die
+Schaltzentrale fehlt bis dahin oder endet mit HTTP 500. Sendet eine Extension in
+ihrer :file:`ext_localconf.php` eine Anfrage und setzt eine später geladene die
+Policy, enden bis dahin auch Website und Backend mit HTTP 500. Auf dem Weg zurück
+zu einer Version ohne die Schaltzentrale gilt das für jede Installation ohne
+Composer. :guilabel:`Alle Caches leeren` im Backend genügt nicht. Der Befehl
+:literal:`cache:flush` und das Install Tool funktionieren in allen diesen Fällen
+weiterhin.
 
 Der Befehl :literal:`language:update` läuft als Scheduler-Task. Unter TYPO3
 13.4 und unter 14.3 vor 14.3.8 brach er mit :literal:`configuration_invalid`
@@ -163,8 +179,9 @@ Entscheidungen des Guards nicht mehr bis zum Ende des Prozesses fest.
 Einstellungen aus einer später geladenen Datei wirkten nicht, und nichts wies
 darauf hin. Benutzt eine Extension so früh einen Service von HTTP Guard, etwa
 einen Verbindungsclient, und ändert sich die Policy danach, stoppt TYPO3 mit
-:literal:`configuration_invalid`. **Das ist eine inkompatible Änderung:** Die
-Entscheidungen folgten der Policy vor der Änderung. Siehe :ref:`configuration`.
+:literal:`configuration_invalid`. **Diese Änderung ist nicht
+abwärtskompatibel:** Bisher folgten die Entscheidungen weiter der früheren
+Policy. Siehe :ref:`configuration`.
 
 Der Beobachtungsmodus meldet eine Anfrage, die eine Extension vor der
 Registrierung des Guards sendet, etwa in ihrer :file:`ext_localconf.php`, als
@@ -214,10 +231,11 @@ fehlendes oder abgelaufenes Profil nur die Anfrage stoppt und nicht jede Seite,
 für die TYPO3 den Service erzeugt.
 
 Das Ereignis jeder HTTP-Anfrage nennt Schema, Host und Port, sofern der Guard
-die URL lesen kann. Bisher fehlten sie, wenn der Guard einen Redirect, eine
-Option, eine von einer Middleware geänderte Anfrage, ein abgelaufenes
-Endpunktprofil, eine Verbindung zu einer ungeprüften Adresse oder die
-RequestFactory von TYPO3 ablehnte. Das Ereignis eines abgelehnten Redirects
+die URL lesen kann. Der Host richtet sich nach :literal:`logging.hostMode` und
+fehlt in der Standardkonfiguration. Bisher fehlten alle drei, wenn der Guard
+einen Redirect, eine Option, eine von einer Middleware geänderte Anfrage, ein
+abgelaufenes Endpunktprofil, eine Verbindung zu einer ungeprüften Adresse oder
+die RequestFactory von TYPO3 ablehnte. Das Ereignis eines abgelehnten Redirects
 nennt den Server, der ihn gesendet hat. Siehe :ref:`operations-logging`.
 
 :literal:`http-guard:config-check` gibt in :literal:`policySource` aus, woher
@@ -285,10 +303,13 @@ anderen Klassen mit :php:`@internal`. Bisher stand nirgends, welche Klassen eine
 Extension verwenden darf. :php:`PolicyException` hat für jeden Ursachencode eine
 Konstante, :php:`OutboundConnectionException` für jede Fehlerkategorie. Der
 Service-Container injiziert die internen Klassen :php:`GuardedClientFactory` und
-:php:`GuardedConnectionFactory` nicht mehr in andere Extensions. Statt der
-ersten :php:`EndpointClientFactoryInterface` oder
-:php:`PublicFetchClientInterface` verwenden, statt der zweiten
-:php:`ConnectionClientFactoryInterface`. Siehe :ref:`api-stability`.
+:php:`GuardedConnectionFactory` nicht mehr in andere Extensions. **Diese
+Änderung ist nicht abwärtskompatibel:** Verlangt eine Extension noch eine der
+beiden in einem Konstruktor, endet :literal:`cache:flush` mit einem Fehler und
+danach jede Seite mit HTTP 500. Statt der ersten
+:php:`EndpointClientFactoryInterface` oder :php:`PublicFetchClientInterface`
+verwenden, statt der zweiten :php:`ConnectionClientFactoryInterface`. Siehe
+:ref:`api-stability`.
 
 :php:`TargetNormalizer::assertRawUri()` lehnt eine URL mit Bytes ab, die kein
 gültiges UTF-8 sind. Die Methode ließ eine solche URL zu, und das Erzeugen des
@@ -311,7 +332,11 @@ Packagist und das TYPO3 Extension Repository nennen den SSRF-Schutz, und der
 Dokumentationslink des Composer-Pakets führt zu docs.typo3.org. Die Arbeit an
 der Dokumentation ändert das HTTP-Schutzverhalten nicht.
 
-.. _changelog-unreleased-control-center:
+Public Fetch sendet den Header :literal:`User-Agent` mit dem Wert
+:literal:`HTTP-Guard-PublicFetch/0.4`. Der Betreiber eines Servers kann eine
+Regel für den bisherigen Wert :literal:`HTTP-Guard-PublicFetch/0.3` haben.
+
+.. _changelog-040-control-center:
 
 Schaltzentrale
 --------------

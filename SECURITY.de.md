@@ -7,7 +7,7 @@ Diese Übersetzung dient dem Verständnis. Bei Abweichungen gilt die
 
 ## Unterstützter Umfang
 
-HTTP Guard 0.3.1 ist eine Alpha-Version zur Evaluierung; ein stabiles Release
+HTTP Guard 0.4.0 ist eine Alpha-Version zur Evaluierung; ein stabiles Release
 gibt es noch nicht. Die Releases der Reihen 0.1 und 0.2 tragen den früheren Namen
 `nr_http_guard` (`netresearch/nr-http-guard`). Ab 0.3.0 erscheinen Releases, auch
 mit Sicherheitskorrekturen, nur als `lf_http_guard` im

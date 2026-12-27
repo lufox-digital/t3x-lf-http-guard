@@ -28,7 +28,7 @@ HTTP, accepted on 6 December 2026. It extends the scope of ADR-0001 to
 these explicitly integrated clients and leaves the HTTP decisions unchanged.
 
 ADR-0020 records that no native code runs in the request path, and ADR-0021
-proposes the counters of the backend control center. ADR-0022 records the names
+records the counters of the backend control center. ADR-0022 records the names
 of Lufox for package, extension key and namespaces; ADR-0001 through ADR-0018
 keep the names of their time.
 
@@ -58,7 +58,7 @@ Record status
 * :ref:`adr-0018`: accepted.
 * :ref:`adr-0019`: accepted.
 * :ref:`adr-0020`: accepted.
-* :ref:`adr-0021`: proposed with the backend control center.
+* :ref:`adr-0021`: accepted.
 * :ref:`adr-0022`: accepted.
 
 .. toctree::

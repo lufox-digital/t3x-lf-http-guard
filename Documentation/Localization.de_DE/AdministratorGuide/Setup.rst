@@ -213,7 +213,7 @@ Reihenfolge startet die Extension im Modus :literal:`enforce`:
 .. code-block:: bash
     :caption: Die Extension nach der Policy installieren
 
-    composer require lufox/lf-http-guard:^0.3.1
+    composer require lufox/lf-http-guard:^0.4
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check

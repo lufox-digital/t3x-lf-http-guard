@@ -204,7 +204,7 @@ Durchsetzung am tatsächlichen Transport.
 Alpha-Status
 ============
 
-Version 0.3.1 ist eine Alpha-Version zur Evaluierung. Die Releases der Reihen 0.1
+Version 0.4.0 ist eine Alpha-Version zur Evaluierung. Die Releases der Reihen 0.1
 und 0.2 tragen den früheren Namen :literal:`nr_http_guard` und erhalten ab 0.3.0
 keine Sicherheitskorrekturen; siehe :ref:`rename-lufox`. In der Alpha-Phase
 erfordern Entwicklung und Merges unabhängige Agentenreviews, behobene Befunde und
@@ -272,9 +272,9 @@ Unterschiede in Versionen bis 0.3.1
 ===================================
 
 Dieses Handbuch beschreibt den aktuellen Stand des Repositorys. Die vier
-folgenden Listen nennen die wichtigsten Abweichungen der veröffentlichten
-Versionen; das :ref:`changelog` beschreibt jede Änderung. Versionen bis 0.2.1
-tragen den früheren Namen :literal:`nr_http_guard`; den Umstieg beschreibt
+folgenden Listen nennen die wichtigsten Abweichungen früherer Versionen; das
+:ref:`changelog` beschreibt jede Änderung. Versionen bis 0.2.1 tragen den
+früheren Namen :literal:`nr_http_guard`; den Umstieg beschreibt
 :ref:`rename-lufox`.
 
 .. _security-versions-031:
@@ -282,7 +282,7 @@ tragen den früheren Namen :literal:`nr_http_guard`; den Umstieg beschreibt
 Versionen bis 0.3.1
 -------------------
 
-Diese Punkte gelten für jede veröffentlichte Version:
+Diese Punkte ändert Version 0.4.0:
 
 *   **Beobachtungsmodus.** Diese Versionen kündigen nicht alles an, was der
     Durchsetzungsmodus ablehnt. Eine Anfrage, die eine Extension sendet, bevor

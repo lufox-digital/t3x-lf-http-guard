@@ -4,18 +4,32 @@
 Changelog
 =========
 
-.. _changelog-unreleased:
+.. _changelog-040:
 
-Unreleased
-==========
+Version 0.4.0 (2026-12-27)
+==========================
 
-After an update without Composer, reload PHP-FPM, flush all caches and then run
+New is the :ref:`control-center`, a backend module that shows what the guard decided.
+Every Public Fetch has limits for size and time, an invalid policy says what is wrong
+with it, and more features of TYPO3 work behind the guard. The descriptions below mark
+three breaking changes: the limits of a Public Fetch, a stop of TYPO3 when an extension
+uses a service of HTTP Guard in its :file:`ext_localconf.php` and a file loaded later
+changes the policy, and two internal services that other extensions no longer get.
+
+In a Composer project, change the constraint to :literal:`^0.4`, because :literal:`^0.3`
+permits versions 0.3.x only. An extension that requires HTTP Guard has to permit the new
+series too; see :ref:`installation-update`.
+
+After the update, reload PHP-FPM, run :literal:`cache:flush` and then
 :literal:`extension:setup`, which creates the table of the
-:ref:`control-center`; :ref:`installation-update` names all steps. Until the
-flush the site keeps running with the service container of the former release,
-and the guard judges as that release did. On the way back to a version without
-the control center, the website and the backend answer with HTTP 500 until the
-flush. The command :literal:`cache:flush` and the Install Tool still work then.
+:ref:`control-center`; :ref:`installation-update` names all steps. Without
+Composer, the new checks and limits apply even before the flush, but the control
+center is missing or ends with HTTP 500 until then. If one extension sends a
+request in its :file:`ext_localconf.php` and a later one sets the policy, the
+website and the backend end with HTTP 500 too. On the way back to a version
+without the control center, they do so in every installation without Composer.
+:guilabel:`Flush all caches` in the backend is not enough. The command
+:literal:`cache:flush` and the Install Tool still work in all these cases.
 
 The command :literal:`language:update` runs as a scheduler task. On TYPO3 13.4,
 and on 14.3 before 14.3.8, it stopped with :literal:`configuration_invalid`,
@@ -199,10 +213,12 @@ its first request, so that a missing or expired profile stops only the request
 and not every page that TYPO3 creates the service for.
 
 The event of every HTTP request names scheme, host and port if the guard can
-read the URL. They were missing when the guard refused a redirect, an option, a
-request that a middleware had changed, an expired endpoint profile, a connection
-to an address that was not checked or the request factory of TYPO3. The event of
-a refused redirect names the server that sent it. See :ref:`operations-logging`.
+read the URL. The host follows :literal:`logging.hostMode` and is missing in the
+default configuration. Until now, all three were missing when the guard refused
+a redirect, an option, a request that a middleware had changed, an expired
+endpoint profile, a connection to an address that was not checked or the request
+factory of TYPO3. The event of a refused redirect names the server that sent it.
+See :ref:`operations-logging`.
 
 :literal:`http-guard:config-check` prints in :literal:`policySource` where the
 policy comes from. This command and :literal:`http-guard:doctor` warn about a
@@ -265,8 +281,10 @@ classes with :php:`@internal`. Nothing said which classes an extension may use.
 :php:`PolicyException` has a constant for each reason code, and
 :php:`OutboundConnectionException` one for each category. The service
 container no longer injects the internal classes :php:`GuardedClientFactory` and
-:php:`GuardedConnectionFactory` into other extensions. Instead of the first, ask
-for :php:`EndpointClientFactoryInterface` or
+:php:`GuardedConnectionFactory` into other extensions. **This is a breaking
+change:** if an extension still asks for one of them in a constructor,
+:literal:`cache:flush` ends with an error, and then every page with HTTP 500.
+Instead of the first, ask for :php:`EndpointClientFactoryInterface` or
 :php:`PublicFetchClientInterface`, and instead of the second for
 :php:`ConnectionClientFactoryInterface`. See :ref:`api-stability`.
 
@@ -290,7 +308,11 @@ Packagist and the TYPO3 Extension Repository name SSRF protection, and the
 documentation link of the Composer package leads to docs.typo3.org. The
 documentation work does not change HTTP protection.
 
-.. _changelog-unreleased-control-center:
+Public Fetch sends the :literal:`User-Agent` :literal:`HTTP-Guard-PublicFetch/0.4`. The
+operator of a server may have a rule for the former value
+:literal:`HTTP-Guard-PublicFetch/0.3`.
+
+.. _changelog-040-control-center:
 
 Control center
 --------------

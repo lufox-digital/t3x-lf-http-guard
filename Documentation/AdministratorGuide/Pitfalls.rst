@@ -351,8 +351,9 @@ Checklist for extension updates
     :literal:`http-guard:doctor` and :literal:`extension:setup`;
     :ref:`installation-update` explains the order. In a classic
     installation, pages can end with an error until the flush, or the guard
-    judges as the former version did. The constraint :literal:`^0.3.1` permits
-    0.3.x releases only.
+    judges some requests only as the former version did. The constraint
+    :literal:`^0.4` permits 0.4.x releases only, and :literal:`^0.3` none of
+    them: change it first with :literal:`composer require`.
 3.  Expect a new :literal:`policyRevision` when the address rules
     changed, even with an unchanged policy.
 4.  Repeat the three test requests of the go-live checklist.

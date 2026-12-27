@@ -20,7 +20,7 @@ Packagist führt das frühere Paket als aufgegeben und nennt das neue als Ersatz
 Diesem Hinweis nicht mit :literal:`composer require lufox/lf-http-guard` allein
 folgen: Neben dem früheren Paket installiert Composer dann Version 0.2.1 des neuen,
 die noch die alten Namen hat, und endet mit einem Fehler.
-:literal:`composer remove lufox/lf-http-guard` nimmt das zurück. Zu Version 0.3
+:literal:`composer remove lufox/lf-http-guard` nimmt das zurück. Zu Version 0.4
 führen die Schritte unten.
 
 Wegen derselben Markierung endet :literal:`composer audit` nach einem Update auf
@@ -291,8 +291,8 @@ Zugriff auf PHP-FPM auch :ref:`rename-lufox-buttons` lesen.
     beiden Versionen.
 
     Eine Abhängigkeit vom alten Paket in den eigenen Extensions ebenfalls ändern,
-    in :file:`composer.json` zu :literal:`"lufox/lf-http-guard": "^0.3"` und in
-    :file:`ext_emconf.php` zu :literal:`'lf_http_guard' => '0.3.0-0.3.99'`. Mit
+    in :file:`composer.json` zu :literal:`"lufox/lf-http-guard": "^0.4"` und in
+    :file:`ext_emconf.php` zu :literal:`'lf_http_guard' => '0.4.0-0.4.99'`. Mit
     dem alten Namen meldet Composer einen Konflikt, und der Extension Manager
     aktiviert wieder die alte Version. Mit dem neuen Namen und :literal:`^0.2`
     kann Composer den alten Code installieren, der die Policy unter dem neuen
@@ -314,7 +314,7 @@ Zugriff auf PHP-FPM auch :ref:`rename-lufox-buttons` lesen.
         :caption: Das Paket in einem Composer-Projekt austauschen
 
         composer remove --no-update netresearch/nr-http-guard
-        composer require --no-update lufox/lf-http-guard:^0.3.1
+        composer require --no-update lufox/lf-http-guard:^0.4
         composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush

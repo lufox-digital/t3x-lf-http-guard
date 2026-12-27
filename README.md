@@ -87,7 +87,7 @@ Guard stops and describes how it checks a request.
 | Purpose | Egress control and SSRF protection for outbound HTTP and HTTPS requests of a TYPO3 installation; bound clients for FTP, SSH, TCP and TLS |
 | Extension key and package | `lf_http_guard`, Composer package `lufox/lf-http-guard` |
 | Former name | `nr_http_guard`, Composer package `netresearch/nr-http-guard`, for the 0.1 and 0.2 releases; see [how to switch](Documentation/Installation/Renaming.rst) |
-| Release status | Version 0.3.1, an alpha for evaluation. This page describes the current state of the repository; the manual says [what is different up to 0.3.1](Documentation/Security/Index.rst#security-versions) |
+| Release status | Version 0.4.0, an alpha for evaluation. This page describes the current state of the repository; the manual says [what is different up to 0.3.1](Documentation/Security/Index.rst#security-versions) |
 | Supported versions | TYPO3 13.4 LTS and 14.3 LTS, PHP 8.2 or newer, Guzzle 7 and 8; see [Requirements](#requirements) |
 | Protected paths | TYPO3's `RequestFactory` after registration, bound PSR-18 clients, Public Fetch and the clients of connection profiles |
 | Modes | `enforce` (default, blocks), `observe` (reports, sends denied requests anyway) and `disabled` |
@@ -115,7 +115,7 @@ Install the extension from
 [Packagist](https://packagist.org/packages/lufox/lf-http-guard):
 
 ```bash
-composer require lufox/lf-http-guard:^0.3.1
+composer require lufox/lf-http-guard:^0.4
 ```
 
 Composer registers the extension automatically. If it refuses the command because
@@ -370,8 +370,8 @@ and the extension ZIP.
   up to 0.1.5 enforce the limit for ordinary requests with Guzzle 7 only for
   the status codes 301, 302, 303, 307 and 308; they follow any other 3xx
   response with `Location` to another origin too. The [security
-  chapter](Documentation/Security/Index.rst) lists all differences of the
-  published versions.
+  chapter](Documentation/Security/Index.rst) lists the most important
+  differences of the earlier versions.
 - **Own DNS resolution.** Host names that exist only in `/etc/hosts` or need a
   search domain are not resolved. Add them to `resolver.staticHosts`.
 - **New connection per request.** The controlled transport does not reuse
@@ -404,7 +404,7 @@ exact version ranges, the checks at runtime and the tested combinations.
 
 ## Security and release status
 
-Version 0.3.1 is an alpha for evaluation. Neither a human security review nor an
+Version 0.4.0 is an alpha for evaluation. Neither a human security review nor an
 operator pilot has been completed; both are recommended before production use.
 [SECURITY.md](SECURITY.md) describes how changes are reviewed during the alpha
 phase.

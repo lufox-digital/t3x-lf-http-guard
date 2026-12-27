@@ -11,6 +11,6 @@
                edit-on-github="lufox-digital/t3x-lf-http-guard"
                edit-on-github-branch="main"
                edit-on-github-directory="Documentation/Localization.de_DE"/>
-    <project title="HTTP Guard" version="0.3.1" release="0.3.1"
+    <project title="HTTP Guard" version="0.4.0" release="0.4.0"
              copyright="2026 by Lufox Digital GmbH"/>
 </guides>

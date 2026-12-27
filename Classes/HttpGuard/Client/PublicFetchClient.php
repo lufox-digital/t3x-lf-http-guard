@@ -40,7 +40,7 @@ final readonly class PublicFetchClient implements PublicFetchClientInterface
         $request = new Request(
             $method,
             $uri,
-            ['Accept' => '*/*', 'Accept-Encoding' => 'gzip, deflate', 'User-Agent' => 'HTTP-Guard-PublicFetch/0.3'],
+            ['Accept' => '*/*', 'Accept-Encoding' => 'gzip, deflate', 'User-Agent' => 'HTTP-Guard-PublicFetch/0.4'],
         );
         $body = new LimitedBody($limits);
         try {

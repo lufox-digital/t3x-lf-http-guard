@@ -34,7 +34,7 @@ Install the extension from `Packagist
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3.1
+    composer require lufox/lf-http-guard:^0.4
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -46,7 +46,7 @@ Guzzle 8.5.4, Composer refuses the first command. Then let it update both as wel
 .. code-block:: bash
     :caption: With an older Guzzle in the lock file
 
-    composer require --no-update lufox/lf-http-guard:^0.3.1
+    composer require --no-update lufox/lf-http-guard:^0.4
     composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
 
 Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
@@ -296,13 +296,21 @@ does not say so. Then name Guzzle as well:
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
-The constraint :literal:`^0.3.1` from :ref:`installation-composer` permits
-0.3.x releases only: with it, Composer does not install 0.4.0 or a
-later version and does not report one during the update.
-:literal:`composer outdated lufox/lf-http-guard` shows whether a
-later version exists. To change to another release series, read the
+The constraint :literal:`^0.4` from :ref:`installation-composer` permits
+0.4.x releases only, and :literal:`^0.3` permits 0.3.x only. With a constraint
+for another series, :literal:`composer update` ends without an error, stays in
+that series and does not report the later version;
+:literal:`composer outdated lufox/lf-http-guard` shows whether one exists. To
+change to another release series, for example from 0.3.1 to 0.4.0, read the
 :ref:`changelog` first and then change the constraint with
-:literal:`composer require`.
+:literal:`composer require`, as in :ref:`installation-composer`.
+
+An extension that requires HTTP Guard has to permit the new series too.
+Otherwise Composer refuses the new version, and the Extension Manager can refuse
+to activate the extension. For both series, write :literal:`^0.3 || ^0.4` in
+:file:`composer.json` and :literal:`0.3.0-0.4.99` in :file:`ext_emconf.php`. If
+the extension uses something that is new in 0.4.0, such as
+:php:`PublicFetchLimits`, write :literal:`^0.4` and :literal:`0.4.0-0.4.99`.
 
 The 0.1 and 0.2 releases have the package name
 :literal:`netresearch/nr-http-guard`. Neither Composer nor the Extension Manager

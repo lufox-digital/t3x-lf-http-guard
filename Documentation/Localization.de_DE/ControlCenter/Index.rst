@@ -78,9 +78,12 @@ arbeiten Guard und Aufzeichnung wie bisher, nur das Modul fehlt.
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
 
-    Ohne Kommandozeile legt :guilabel:`Analyze Database Structure` im
-    Wartungsmodul die Tabelle an (:guilabel:`System > Wartung` in TYPO3 14.3,
-    :guilabel:`Verwaltungswerkzeuge > Wartung` in TYPO3 13.4).
+    Ohne Kommandozeile im Wartungsmodul (:guilabel:`System > Wartung` in TYPO3
+    14.3, :guilabel:`Verwaltungswerkzeuge > Wartung` in TYPO3 13.4) zweimal
+    :guilabel:`Flush cache` und danach :guilabel:`Analyze Database Structure`
+    wählen. Nach einem Update ohne Composer genügt :guilabel:`Alle Caches leeren`
+    im Cache-Menü nicht: Das Modul endet dann mit HTTP 500. Siehe
+    :ref:`installation-update`.
 2.  In den Extension-Einstellungen
     :confval:`statisticsEnabled <control-center-statistics-enabled>`
     einschalten (:ref:`control-center-settings`). Bis dahin wird nichts
@@ -191,6 +194,10 @@ Fehlersuche
         - Die Person hat keine Administratorrechte, die Caches wurden nach dem
           Update nicht geleert, oder :literal:`typo3/cms-backend` oder
           :literal:`typo3/cms-fluid` ist nicht installiert.
+    *   - Das Modul endet beim Öffnen mit HTTP 500.
+        - Nach einem Update ohne Composer benutzt TYPO3 noch den
+          Service-Container der bisherigen Version. :guilabel:`Alle Caches leeren`
+          im Cache-Menü ändert das nicht; siehe :ref:`installation-update`.
     *   - „HTTP Guard ist nicht korrekt eingerichtet“
         - Eine Extension oder das Projekt hat die HTTP-Handler des Guards
           verändert oder seine RequestFactory oder die Client-Factory von TYPO3

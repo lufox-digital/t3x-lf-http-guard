@@ -191,7 +191,7 @@ nor an agent review replaces the enforcement at the actual transport.
 Alpha status
 ============
 
-Version 0.3.1 is an alpha for evaluation. The 0.1 and 0.2 releases have the
+Version 0.4.0 is an alpha for evaluation. The 0.1 and 0.2 releases have the
 former name :literal:`nr_http_guard` and get no security fixes from 0.3.0 on; see
 :ref:`rename-lufox`. During the alpha phase, development and merging require
 independent agent review, resolved findings and green applicable checks. No
@@ -252,7 +252,7 @@ Differences in versions up to 0.3.1
 ===================================
 
 This manual describes the current state of the repository. The four lists below
-name the most important differences of the published versions; the
+name the most important differences of earlier versions; the
 :ref:`changelog` describes every change. Versions up to 0.2.1 have the former
 name :literal:`nr_http_guard`; :ref:`rename-lufox` describes the switch.
 
@@ -261,7 +261,7 @@ name :literal:`nr_http_guard`; :ref:`rename-lufox` describes the switch.
 Versions up to 0.3.1
 --------------------
 
-These points apply to every published version:
+Version 0.4.0 changes these points:
 
 *   **Observe mode.** These versions do not announce everything that enforce
     mode refuses. A request that an extension sends before the guard is

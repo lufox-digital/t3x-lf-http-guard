@@ -21,7 +21,7 @@ follow this hint with :literal:`composer require lufox/lf-http-guard` alone: bes
 the former package, Composer then installs version 0.2.1 of the new one, which still
 has the old names, and ends with an error.
 :literal:`composer remove lufox/lf-http-guard` takes that back. The steps below lead
-to version 0.3.
+to version 0.4.
 
 Because of the same mark, :literal:`composer audit` ends with an error after an
 update to 0.2.1, although no security advisory exists for this version. The switch
@@ -276,9 +276,9 @@ read :ref:`rename-lufox-buttons` as well.
     versions.
 
     Change a requirement for the old package in your extensions too: in
-    :file:`composer.json` to :literal:`"lufox/lf-http-guard": "^0.3"` and in
+    :file:`composer.json` to :literal:`"lufox/lf-http-guard": "^0.4"` and in
     :file:`ext_emconf.php` to
-    :literal:`'lf_http_guard' => '0.3.0-0.3.99'`. With the old name, Composer
+    :literal:`'lf_http_guard' => '0.4.0-0.4.99'`. With the old name, Composer
     reports a conflict, and the Extension Manager activates the old version
     again. With the new name and :literal:`^0.2`, Composer can install the old
     code, which does not read the policy under the new key.
@@ -298,7 +298,7 @@ read :ref:`rename-lufox-buttons` as well.
         :caption: Exchange the package in a Composer project
 
         composer remove --no-update netresearch/nr-http-guard
-        composer require --no-update lufox/lf-http-guard:^0.3.1
+        composer require --no-update lufox/lf-http-guard:^0.4
         composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush

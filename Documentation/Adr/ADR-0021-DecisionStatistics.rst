@@ -4,7 +4,7 @@
 ADR-0021: Aggregated decision statistics for the backend control center
 =======================================================================
 
-:Status: Proposed
+:Status: Accepted
 :Date: 2026-12-06
 :Relation: Supplements ADR-0012 and ADR-0015.
 

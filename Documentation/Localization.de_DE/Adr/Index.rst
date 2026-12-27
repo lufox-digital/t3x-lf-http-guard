@@ -32,7 +32,7 @@ Schutzumfang aus ADR-0001 um diese ausdrücklich integrierten Clients und
 lässt die HTTP-Entscheidungen unverändert.
 
 ADR-0020 hält fest, dass bei einer Anfrage kein nativer Code läuft, und
-ADR-0021 schlägt die Zähler der Schaltzentrale im Backend vor. ADR-0022 hält
+ADR-0021 beschreibt die Zähler der Schaltzentrale im Backend. ADR-0022 hält
 die Namen von Lufox für Paket, Extension-Schlüssel und Namespaces fest;
 ADR-0001 bis ADR-0018 behalten die Namen ihrer Zeit.
 
@@ -62,7 +62,7 @@ Status der Entscheidungen
 * :ref:`adr-0018`: angenommen.
 * :ref:`adr-0019`: angenommen.
 * :ref:`adr-0020`: angenommen.
-* :ref:`adr-0021`: vorgeschlagen mit der Backend-Schaltzentrale.
+* :ref:`adr-0021`: angenommen.
 * :ref:`adr-0022`: angenommen.
 
 .. toctree::
