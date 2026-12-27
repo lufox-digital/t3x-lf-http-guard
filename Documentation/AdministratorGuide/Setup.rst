@@ -244,7 +244,7 @@ the decisions for each extension, but for the whole selected period: violations
 from before a change of the policy stay in the list. It does not show requests
 that an extension sends before TYPO3 has booted: only the command lists them, as
 :literal:`would_deny configuration_invalid`. Neither the command nor the view
-shows an early request that leaves no event, for example one from
+shows an early request that leaves no event in any mode, for example one from
 :php:`new RequestFactory()`; see the :ref:`security chapter <security-coverage>`.
 
 Every line needs a decision before the switch to enforce:

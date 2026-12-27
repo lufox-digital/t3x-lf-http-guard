@@ -235,7 +235,7 @@ Guzzle clients that TYPO3's :php:`GuzzleClientFactory` creates use the same
 handler list and are evaluated as well. Only the decorated :php:`RequestFactory`
 also checks the unchanged URL string strictly. If other code replaces the
 handler list after TYPO3 has booted, a client that is created afterwards with
-:php:`GuzzleClientFactory` sends unchecked, and so does a factory from
+:php:`GuzzleClientFactory` sends unchecked in every mode, and so does a factory from
 :php:`new RequestFactory()`. A :php:`RequestFactory` from dependency injection or
 :php:`GeneralUtility::makeInstance()` and the HTTP client of the container refuse
 their requests in :literal:`enforce` mode, apart from the exceptions in the

@@ -320,8 +320,8 @@ Guzzle-Clients, die die :php:`GuzzleClientFactory` von TYPO3 erzeugt,
 verwenden denselben Handler-Stack; auch ihre Anfragen werden bewertet. Nur die
 dekorierte :php:`RequestFactory` prüft zusätzlich streng den unveränderten
 URL-String. Ersetzt anderer Code die Handler-Liste, nachdem TYPO3 gestartet ist,
-sendet ein Client, der danach mit der :php:`GuzzleClientFactory` entsteht,
-ungeprüft, ebenso eine Factory aus :php:`new RequestFactory()`. Eine
+sendet ein Client, der danach mit der :php:`GuzzleClientFactory` entsteht, in
+jedem Modus ungeprüft, ebenso eine Factory aus :php:`new RequestFactory()`. Eine
 :php:`RequestFactory` aus der Dependency Injection oder aus
 :php:`GeneralUtility::makeInstance()` und der HTTP-Client des Containers lehnen
 ihre Anfragen im Modus :literal:`enforce` dagegen ab, bis auf die Ausnahmen im

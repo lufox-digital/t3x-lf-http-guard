@@ -143,8 +143,8 @@ einem eigenen Schlüssel in :file:`ext_localconf.php` oder in
 :file:`config/system/additional.php` registrieren. :literal:`HTTP.handler`
 später, zum Beispiel in :file:`ext_tables.php`, nie ein neues Array zuweisen:
 Das entfernt den Guard. Ein Client, den Code danach mit der
-:php:`GuzzleClientFactory` von TYPO3 erzeugt, sendet ungeprüft und ohne
-Ereignis, ebenso eine Factory aus :php:`new RequestFactory()`. Im Modus
+:php:`GuzzleClientFactory` von TYPO3 erzeugt, sendet in jedem Modus ungeprüft und
+ohne Ereignis, ebenso eine Factory aus :php:`new RequestFactory()`. Im Modus
 :literal:`enforce` lehnen die anderen Clients von TYPO3 ihre Anfragen mit
 :literal:`configuration_invalid` ab, bis auf die Ausnahmen im
 :ref:`Kapitel zur Sicherheit <security-coverage>`. In den Modi

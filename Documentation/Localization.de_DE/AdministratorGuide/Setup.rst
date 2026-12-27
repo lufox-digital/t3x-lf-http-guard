@@ -294,9 +294,9 @@ Zeichnet die Schaltzentrale auf, zeigt ihre Ansicht
 ganzen gewählten Zeitraum: Verstöße aus der Zeit vor einer Policyänderung
 bleiben darin stehen. Anfragen, die eine Extension vor dem Ende des Starts von
 TYPO3 sendet, zeigt sie nicht: Nur der Befehl listet sie auf, als
-:literal:`would_deny configuration_invalid`. Eine frühe Anfrage, die kein
-Ereignis hinterlässt, zum Beispiel aus :php:`new RequestFactory()`, zeigen weder
-der Befehl noch die Ansicht; siehe
+:literal:`would_deny configuration_invalid`. Eine frühe Anfrage, die in keinem
+Modus ein Ereignis hinterlässt, zum Beispiel aus :php:`new RequestFactory()`,
+zeigen weder der Befehl noch die Ansicht; siehe
 :ref:`Kapitel zur Sicherheit <security-coverage>`.
 
 Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:

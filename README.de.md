@@ -375,8 +375,8 @@ enthalten.
   Array `HTTP.handler` ersetzt, lehnen die `RequestFactory` und der HTTP-Client
   des Containers ihre Anfragen im Modus `enforce` ab, bis auf die Ausnahmen im
   Kapitel zur Sicherheit. Ein Client, den Code danach mit der
-  `GuzzleClientFactory` von TYPO3 erzeugt, sendet ohne den Guard, ebenso eine
-  Factory aus `new RequestFactory()`. In Versionen bis 0.1.5 sendet jede
+  `GuzzleClientFactory` von TYPO3 erzeugt, sendet in jedem Modus ohne den Guard,
+  ebenso eine Factory aus `new RequestFactory()`. In Versionen bis 0.1.5 sendet jede
   `RequestFactory` ohne ihn, ebenso der HTTP-Client des Containers, wenn TYPO3
   ihn erst danach erzeugt.
 - **Andere Protokolle nur über Verbindungsprofile.** FTP-, SSH- und
