@@ -254,11 +254,15 @@ Folgende Pfade benötigen eine eigene Integration:
   Handler in einem Listener für
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`. Der Listener einer anderen
   Extension für dasselbe Event kann vorher laufen: Sendet er Requests, braucht er
-  den Eintrag :literal:`after: 'nr-http-guard/register'`. Im Modus enforce lehnen
-  die geschützte RequestFactory und der HTTP-Client des Containers frühere
-  Aufrufe mit :literal:`configuration_invalid` ab. In den Modi observe und
-  disabled werden sie gesendet, und der Modus observe meldet sie als
-  :literal:`would_deny`.
+  den Eintrag :literal:`after: 'nr-http-guard/register'`. Sobald ein Listener
+  einen solchen Eintrag hat, ruft TYPO3 alle Listener ohne Eintrag erst nach dem
+  Guard auf. Deshalb braucht jeder Listener, der einen Handler ergänzt oder die
+  Policy ändert, den Eintrag :literal:`before: 'nr-http-guard/register'`. Läuft er
+  zu spät, lässt der Handler Requests scheitern, und die Änderung der Policy
+  bleibt ohne Wirkung und ohne Meldung. Im Modus enforce lehnen die geschützte
+  RequestFactory und der HTTP-Client des Containers Aufrufe vor der Registrierung
+  mit :literal:`configuration_invalid` ab. In den Modi observe und disabled werden
+  sie gesendet, und der Modus observe meldet sie als :literal:`would_deny`.
 * Requests, die TYPO3 aus seinem Failsafe-Container sendet, mit dem das
   Install-Tool und einige Befehle starten. TYPO3 lädt dort keine Extension, daher
   sendet sie die RequestFactory von TYPO3 selbst.
@@ -296,7 +300,9 @@ Folgende Pfade benötigen eine eigene Integration:
   noch geloggt. Code, der URLs von anderen erhält, ruft stattdessen die
   RequestFactory auf, die jede Schreibweise prüft. Braucht keine Extension URLs
   in den Dateifunktionen von PHP, in der PHP-Konfiguration
-  :literal:`allow_url_fopen = 0` setzen, was alle diese Requests unterbindet.
+  :literal:`allow_url_fopen = 0` setzen. Das unterbindet diese Requests. Es
+  unterbindet nicht den Stream-Wrapper einer Extension, der selbst Verbindungen
+  öffnet und den PHP nicht als URL-Wrapper behandelt.
 * Die Request-Option :literal:`sink` mit der URL eines anderen Stream-Wrappers,
   zum Beispiel :literal:`sftp://` von phpseclib oder :literal:`ssh2.sftp://`.
   Guzzle öffnet sie wie eine Datei. Im Modus :literal:`enforce` verweigert der
@@ -322,7 +328,7 @@ Agentenreview sind keine alternative Durchsetzung am echten Transport.
 Alpha-Freigabe
 ==============
 
-Version 0.2.0 ist eine Alpha-Version zur Erprobung. Für die vom Nutzer
+Version 0.2.1 ist eine Alpha-Version zur Erprobung. Für die vom Nutzer
 freigegebene Alpha-Entwicklung gelten unabhängige Agentenreviews, behobene
 Befunde und erfolgreiche einschlägige Prüfungen. Eine zusätzliche menschliche
 Freigabe oder ein Betreiberpilot ist dafür nicht erforderlich. Keines von
