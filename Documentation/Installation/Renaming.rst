@@ -373,11 +373,14 @@ read :ref:`rename-lufox-buttons` as well.
 
     :literal:`doctor` must end with exit code 0 in :literal:`enforce` mode, and must
     not report :literal:`configuration_invalid` in any mode. Exit code 2 in the modes
-    :literal:`observe` and :literal:`disabled` and the reason code
-    :literal:`proxy_unsupported` do not come from the switch: the old version reports
-    them too. If TYPO3 does not start or :literal:`doctor` fails in another way, and
-    no message names an option of the policy, look at the entries for the event
-    listener and at the four places in step 5, also in extensions of other vendors.
+    :literal:`observe` and :literal:`disabled` does not come from the switch, and
+    neither does the reason code :literal:`proxy_unsupported` for a proxy: the old
+    version reports both too. If :literal:`message` names an HTTP setting of TYPO3,
+    correct that setting. Requests failed with it before as well, but the old
+    version did not report it; see :ref:`operations-http-settings`. If TYPO3 does not
+    start or :literal:`doctor` fails in another way, and no message names an option
+    of the policy, look at the entries for the event listener and at the four places
+    in step 5, also in extensions of other vendors.
 
     Then send two real requests, a permitted and a forbidden one, and look for the
     refused one in the decision log. :ref:`installation-check-request` describes a

@@ -339,6 +339,20 @@ final class ConfigurationLoaderTest extends TestCase
         }
     }
 
+    /** A listener that runs too late can still set or remove a policy. That has no effect, and config-check must not name its place. */
+    public function testTheSourceIsTheOneOfThePolicyInForce(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = [];
+        $loader                     = new ConfigurationLoader();
+        self::assertSame('enforce', $loader->load()->mode);
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => ['lf_http_guard' => ['mode' => 'observe']]];
+        self::assertSame('default', $loader->source());
+        $loader = new ConfigurationLoader();
+        self::assertSame('observe', $loader->load()->mode);
+        $GLOBALS['TYPO3_CONF_VARS'] = [];
+        self::assertSame('EXTCONF.lf_http_guard', $loader->source());
+    }
+
     /**
      * @param array<array-key,mixed> $configuration
      * @param list<string>           $places

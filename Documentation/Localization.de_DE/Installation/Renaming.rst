@@ -391,12 +391,15 @@ Zugriff auf PHP-FPM auch :ref:`rename-lufox-buttons` lesen.
 
     :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden und
     darf in keinem Modus :literal:`configuration_invalid` melden. Der Exitcode 2 in
-    den Modi :literal:`observe` und :literal:`disabled` und der Ursachencode
-    :literal:`proxy_unsupported` kommen nicht vom Umstieg: Die alte Version meldet
-    sie auch. Startet TYPO3 nicht oder schlägt :literal:`doctor` auf andere Weise
-    fehl, und keine Meldung nennt eine Option der Policy, die Einträge für den
-    Event-Listener und die vier Stellen aus Schritt 5 prüfen, auch in Extensions
-    anderer Anbieter.
+    den Modi :literal:`observe` und :literal:`disabled` kommt nicht vom Umstieg, der
+    Ursachencode :literal:`proxy_unsupported` wegen eines Proxys auch nicht: Die alte
+    Version meldet beides ebenfalls. Nennt :literal:`message` eine HTTP-Einstellung
+    von TYPO3, diese Einstellung korrigieren. Mit ihr scheiterten Anfragen auch
+    vorher, die alte Version meldete das aber nicht; siehe
+    :ref:`operations-http-settings`. Startet TYPO3 nicht oder schlägt
+    :literal:`doctor` auf andere Weise fehl, und keine Meldung nennt eine Option der
+    Policy, die Einträge für den Event-Listener und die vier Stellen aus Schritt 5
+    prüfen, auch in Extensions anderer Anbieter.
 
     Danach zwei echte Anfragen senden, eine erlaubte und eine verbotene, und die
     abgelehnte im Entscheidungsprotokoll suchen. :ref:`installation-check-request`
