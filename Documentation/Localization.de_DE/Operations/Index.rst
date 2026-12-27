@@ -34,7 +34,10 @@ Mit :literal:`--no-dns` bleibt auch dieser Befehl offline.
     * - :literal:`doctor`
       - Tatsächliche Versionen, Registry, cURL, Proxyvariablennamen und
         deklarierte Abdeckung. :literal:`protected` gilt nur im unterstützten
-        Enforce-Modus ohne Proxykonflikt.
+        Enforce-Modus ohne Proxykonflikt und nur, wenn die Client-Factory von
+        TYPO3 Clients erzeugt, die die Handler des Guards enthalten. Nach einem
+        Update von 0.2.0 oder früher gilt es erst, wenn die Caches geleert sind;
+        siehe :ref:`installation-update`.
     * - :literal:`legacy-report`
       - Bestandsaufnahme bisheriger HTTP-Kontexte, Hostlisten und Optionen.
         Erzeugt weder Profile noch automatische Freigaben.
@@ -129,6 +132,10 @@ Ablehnungen werden pro Reporter und Zeitfenster gedrosselt; Zähler erfassen
 weiterhin jede Entscheidung mit begrenzten Labels. Reporterzähler leben
 in der Instanz und benötigen für eine zentrale Langzeitauswertung eine
 eigene Metrik-Anbindung. Loggerfehler verändern die Autorisierung nicht.
+Lässt sich ein Log-Writer nicht erzeugen, zum Beispiel weil seine Logdatei einem
+anderen Benutzer gehört, loggt der Guard keine seiner Entscheidungen, und keine
+Meldung nennt die Ursache: Nach der Einrichtung ist zu prüfen, ob ein
+abgelehnter Request einen Eintrag hinterlässt.
 Eine Middleware zwischen den beiden Schichten des Guards, die synchron auf den
 Request wartet, kann zwei Ereignisse für eine Ablehnung verursachen.
 
@@ -139,7 +146,14 @@ gemeldet. Ob er befolgt wird, bleibt Guzzle überlassen, das den Request
 weiterhin beenden kann, etwa bei der Höchstzahl der Redirects. Ein folgender
 Request wird für sich bewertet. Der Modus observe behält die Redirect-Vorgaben von Guzzle und des
 TYPO3 Core; :ref:`security-redirects` beschreibt, was er meldet, wo der
-Modus :literal:`enforce` andere Vorgaben setzt. :literal:`unverifiable`
+Modus :literal:`enforce` andere Vorgaben setzt. Er meldet nicht, was eine
+Middleware zwischen den beiden Schichten des Guards ändert, zum Beispiel eine in
+der Einstellung :literal:`HTTP.handler`: einen anderen Origin oder eine Methode,
+einen Body oder einen Header, die Public Fetch nicht erlaubt. Der Modus
+:literal:`enforce` lehnt einen solchen Request mit
+:literal:`authority_mismatch` oder :literal:`option_forbidden` ab. Ein Projekt
+mit einer solchen Middleware ist vor dem Wechsel des Modus auf einem
+Staging-System im Modus :literal:`enforce` zu testen. :literal:`unverifiable`
 kennzeichnet fehlende überprüfbare Transportbindung oder Auflösung. Diese
 Ereignisse stellen keinen Nachweis einer erzwungenen sicheren Verbindung
 dar.
@@ -149,8 +163,9 @@ dar.
 Sprachpakete und der Scheduler
 ==============================
 
-Unter TYPO3 13.4 scheitert ein Scheduler-Task, der den Befehl
-:literal:`language:update` ausführt, mit :literal:`configuration_invalid`.
+Unter TYPO3 13.4 und 14.3.0 bis 14.3.7 scheitert ein Scheduler-Task, der den
+Befehl :literal:`language:update` ausführt, mit
+:literal:`configuration_invalid`.
 Der Befehl baut dann im laufenden Prozess einen zweiten Service-Container
 auf, und der Guard akzeptiert nur die Registrierung des ersten. Der Befehl
 ist stattdessen direkt auszuführen, zum Beispiel über die Cron-Tabelle des
@@ -161,7 +176,9 @@ Systems:
 
     vendor/bin/typo3 language:update
 
-Unter TYPO3 14.3 funktioniert der Task.
+Ab TYPO3 14.3.8 akzeptiert der Guard den Task. Ob der Befehl direkt oder im
+Task läuft: Die Policy bewertet seine Requests und kann den Server der
+Sprachpakete ablehnen.
 
 .. _operations-rollback:
 
@@ -169,8 +186,10 @@ Rollback
 ========
 
 Für einen bewussten Rollback werden vorherige Policy, Extension und
-Dependency-Lock gemeinsam wiederhergestellt; danach Caches neu aufbauen,
-Worker neu starten und Funktions-/Auditprüfungen wiederholen.
+Dependency-Lock gemeinsam wiederhergestellt. Eine Version vor 0.2.0 weist eine
+Policy mit :literal:`connections` zurück. Danach PHP-FPM neu laden und die Caches
+leeren, in der Reihenfolge unter :ref:`installation-update`, Worker neu starten
+und Funktions-/Auditprüfungen wiederholen.
 Alternativ kann ausdrücklich :literal:`observe` oder :literal:`disabled`
 deployt werden. Beide reduzieren den zusätzlichen Schutz und müssen im
 Betrieb als ungeschützt ausgewiesen werden. :literal:`doctor` meldet den

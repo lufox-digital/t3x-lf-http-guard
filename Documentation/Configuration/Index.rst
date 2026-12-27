@@ -10,10 +10,18 @@ It is loaded as an immutable snapshot. Changes to
 :literal:`HTTP.allowed_hosts` or Vault's legacy host lists do not
 create an HTTP Guard endpoint permission.
 
-Add the examples to the project configuration, for example
-:file:`config/system/additional.php` or, in a matching classic project
-layout, :file:`typo3conf/AdditionalConfiguration.php`. HTTP Guard does
-not provide a backend editor for security permissions.
+Add the examples to the project configuration in
+:file:`config/system/additional.php`, without Composer in
+:file:`typo3conf/system/additional.php`. TYPO3 13.4 and 14.3 ignore the former
+:file:`typo3conf/AdditionalConfiguration.php` as soon as the new file exists. HTTP
+Guard does not provide a backend editor for security permissions.
+
+The guard reads the policy once per process, as soon as something needs one of
+its services. This can happen while TYPO3 still loads the
+:file:`ext_localconf.php` files, for example when an extension sends a request
+there. A policy that the :file:`ext_localconf.php` of an extension sets, or the
+log writers for the decisions of the guard, may then come too late. Set both in
+the project configuration.
 
 .. _configuration-example:
 

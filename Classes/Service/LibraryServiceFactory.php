@@ -11,7 +11,6 @@ namespace Netresearch\NrHttpGuard\Service;
 
 use Netresearch\HttpGuard\AddressClassifier;
 use Netresearch\HttpGuard\Client\GuardedClientFactory;
-use Netresearch\HttpGuard\Client\GuardedConnectionFactory;
 use Netresearch\HttpGuard\ClockInterface;
 use Netresearch\HttpGuard\DecisionReporter;
 use Netresearch\HttpGuard\DecisionReporterInterface;
@@ -29,17 +28,25 @@ final readonly class LibraryServiceFactory
 {
     public function __construct(private LogManager $logManager) {}
 
+    /** The same factory with loggers of its own: the ones of TYPO3 are still created with the settings of a later moment. */
+    public function withOwnLoggers(): self
+    {
+        return new self(clone $this->logManager);
+    }
+
     public function reporter(GuardConfig $config, ClockInterface $clock): DecisionReporterInterface
     {
-        $logger = $this->logManager->getLogger('Netresearch.HttpGuard');
-        $env    = $config->data['logging']['hostHmacKeyEnv'];
-        $key    = $env === null ? false : getenv($env, true);
+        $logs = $this->logManager;
+        $env  = $config->data['logging']['hostHmacKeyEnv'];
+        $key  = $env === null ? false : getenv($env, true);
 
         return new DecisionReporter(
             $config,
             $clock,
-            static function (array $event) use ($logger): void {
-                $logger->log(
+            static function (array $event) use ($logs): void {
+                // TYPO3 creates the log writers with the logger, so the logger has to wait for the first event: the
+                // guard is not registered yet now, and a writer may take an HTTP client when it is created.
+                $logs->getLogger('Netresearch.HttpGuard')->log(
                     ($event['decision'] ?? null) === 'allow' ? 'info' : 'warning',
                     'Outbound HTTP policy decision',
                     $event,
@@ -74,14 +81,6 @@ final readonly class LibraryServiceFactory
         PolicyRegistry $registry,
     ): GuardedClientFactory {
         return new GuardedClientFactory($engine, $config, $registry);
-    }
-
-    public function connectionFactory(
-        PolicyEngine $engine,
-        GuardConfig $config,
-        PolicyRegistry $registry,
-    ): GuardedConnectionFactory {
-        return new GuardedConnectionFactory($engine, $config, $registry);
     }
 
     public function contextFactory(

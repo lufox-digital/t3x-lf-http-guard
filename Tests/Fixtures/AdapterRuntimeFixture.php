@@ -31,6 +31,7 @@ use Netresearch\NrHttpGuard\Http\MiddlewareRegistry;
 use Netresearch\NrHttpGuard\Http\RawRequestFactoryRegistration;
 use Netresearch\NrHttpGuard\Http\RequestFactoryCompatibility;
 use Netresearch\NrHttpGuard\Service\LibraryServiceFactory;
+use Psr\Container\ContainerInterface;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Log\LogManager;
@@ -121,8 +122,11 @@ final class AdapterRuntimeFixture
             return $guarded;
         };
         $this->registration = new RawRequestFactoryRegistration($lookup, $lookup);
-        $core               = new GuzzleClientFactory();
-        $guarded            = new $replacement(
+        $this->boot         = new DiagnosticBootState();
+
+        DiagnosticBootState::$registeredInProcess = $register;
+        $core                                     = new GuzzleClientFactory();
+        $guarded                                  = new $replacement(
             $core,
             $this->loader,
             $this->registration,
@@ -134,8 +138,8 @@ final class AdapterRuntimeFixture
         $this->middleware = new MiddlewareRegistry($this->factory, $this->config, new GlobalHttpDefaults(), $this->registration);
         if ($register) {
             $this->middleware->register();
+            $this->boot->registered = true;
         }
-        $this->boot        = new DiagnosticBootState();
         $this->diagnostics = new DiagnosticsService(
             $this->loader,
             $this->boot,
@@ -144,7 +148,24 @@ final class AdapterRuntimeFixture
             fn (): PolicyEngine => $this->engine,
             fn (): PolicyRegistry => $this->policy,
             $this->clock,
+            container: self::currentContainer(),
         );
+    }
+
+    /** A service container that TYPO3 has built from the present files. */
+    public static function currentContainer(): ContainerInterface
+    {
+        return new class implements ContainerInterface {
+            public function has(string $id): bool
+            {
+                return $id === 'nr_http_guard.guarded_clients';
+            }
+
+            public function get(string $id): never
+            {
+                throw new LogicException('The diagnosis only asks for the name of a service.');
+            }
+        };
     }
 
     /** @return array<string,mixed> */
@@ -162,6 +183,7 @@ final class AdapterRuntimeFixture
 
     public function restore(): void
     {
+        DiagnosticBootState::$registeredInProcess = false;
         if ($this->hadGlobals) {
             $GLOBALS['TYPO3_CONF_VARS'] = $this->originalGlobals;
         } else {

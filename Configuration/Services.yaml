@@ -54,7 +54,6 @@ services:
     alias: nr_http_guard.context_factory
 
   Netresearch\HttpGuard\Client\GuardedConnectionFactory:
-    factory: ['@Netresearch\NrHttpGuard\Service\LibraryServiceFactory', 'connectionFactory']
     arguments:
       $engine: '@Netresearch\HttpGuard\PolicyEngine'
       $config: '@Netresearch\HttpGuard\GuardConfig'
@@ -63,6 +62,11 @@ services:
   Netresearch\NrHttpGuard\Http\MiddlewareRegistry:
     arguments:
       $globalFactory: '@nr_http_guard.global_factory'
+
+  Netresearch\NrHttpGuard\Http\ContainerClientFactory:
+    arguments:
+      $policyEngine: !service_closure '@Netresearch\HttpGuard\PolicyEngine'
+      $policyRegistry: !service_closure '@Netresearch\HttpGuard\PolicyRegistry'
 
   Netresearch\NrHttpGuard\Http\CoreStackProvider:
     arguments:
@@ -88,6 +92,8 @@ services:
 
   Netresearch\NrHttpGuard\Client\EndpointClientFactory:
     public: true
+    arguments:
+      $factory: !service_closure '@nr_http_guard.context_factory'
 
   Netresearch\HttpGuard\EndpointClientFactoryInterface:
     alias: Netresearch\NrHttpGuard\Client\EndpointClientFactory
@@ -95,6 +101,8 @@ services:
 
   Netresearch\NrHttpGuard\Client\PublicFetchClient:
     public: true
+    arguments:
+      $factory: !service_closure '@nr_http_guard.context_factory'
 
   Netresearch\HttpGuard\PublicFetchClientInterface:
     alias: Netresearch\NrHttpGuard\Client\PublicFetchClient

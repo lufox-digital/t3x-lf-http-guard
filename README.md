@@ -17,7 +17,7 @@
 <!-- Row 1: CI and coverage -->
 <p align="center">
   <a href="https://github.com/lufox-digital/typo3_http_guard/actions/workflows/ci.yml"><img src="https://github.com/lufox-digital/typo3_http_guard/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status on main"></a>
-  <a href="https://app.codecov.io/gh/netresearch/typo3_http_guard"><img src="https://codecov.io/gh/netresearch/typo3_http_guard/graph/badge.svg" alt="Codecov service status"></a>
+  <a href="https://app.codecov.io/gh/lufox-digital/typo3_http_guard"><img src="https://codecov.io/gh/lufox-digital/typo3_http_guard/graph/badge.svg" alt="Codecov service status"></a>
 </p>
 
 <!-- Row 2: Verified security report and release provenance -->
@@ -28,7 +28,7 @@
 
 <!-- Row 3: Supported ranges, license and release state -->
 <p align="center">
-  <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/status-0.1.5%20alpha-orange.svg" alt="Status: 0.1.5 alpha"></a>
+  <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/status-0.2.1%20alpha-orange.svg" alt="Status: 0.2.1 alpha"></a>
   <a href="Documentation/Development/Index.rst"><img src="https://img.shields.io/badge/PHP-%5E8.2-blue.svg?logo=php" alt="PHP constraint: ^8.2"></a>
   <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/TYPO3-13%20%7C%2014-orange.svg?logo=typo3" alt="Supported TYPO3 majors: 13 and 14"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg" alt="License: GPL-2.0-or-later"></a>
@@ -79,16 +79,18 @@ in this one extension.
 
 ### Composer projects
 
-Install the published 0.1 series from
+Install the published 0.2 series from
 [Packagist](https://packagist.org/packages/netresearch/nr-http-guard):
 
 ```bash
-composer require netresearch/nr-http-guard:^0.1
+composer require netresearch/nr-http-guard:^0.2.1
 ```
 
-Composer registers the extension automatically. Version 0.1.5 is an alpha for
-evaluation; see [the installation guide](Documentation/Installation/Index.rst)
-for the supported Core and transport requirements.
+Composer registers the extension automatically. If it refuses the command because
+the lock file holds an older Guzzle, use the two commands in
+[the installation guide](Documentation/Installation/Index.rst), which also names
+the supported Core and transport requirements. Version 0.2.1 is an alpha for
+evaluation.
 
 ### Classic TYPO3
 
@@ -181,9 +183,12 @@ The protected transport supports these dependency ranges:
 | Guzzle | Promises | PSR-7 |
 |---|---|---|
 | `^7.15.2` | `^2.5.1` | `^2.13.0` |
-| `^8.2` | `^3.0.2` | `^3.1` |
+| `^8.5.5` | `^3.0.2` | `^3.1` |
 
-These minima provide the required transport APIs. Each lease can create only one
+Guzzle 8.0.0 to 8.5.4 can send to another host than an application has read from
+the URI of another PSR-7 library (`GHSA-2g6w-c7gx-fxj8`), so Composer installs 8.5.5
+or later. Without Composer, TYPO3 supplies Guzzle, and the runtime accepts it from
+8.2.0 on. The other minima provide the required transport APIs. Each lease can create only one
 native handle, independently of Guzzle's private retry counters. Composer must
 resolve a compatible complete graph within the supported majors.
 
@@ -226,7 +231,7 @@ and the extension ZIP.
 
 ## Security and release status
 
-Version 0.1.5 is an alpha for evaluation. Alpha development and merging
+Version 0.2.1 is an alpha for evaluation. Alpha development and merging
 proceed after independent agent review, resolved findings and green applicable
 checks; no additional human approval or operator-pilot gate applies at this
 stage. Neither a human security review nor a representative operator pilot is
@@ -253,9 +258,11 @@ verified the existing signatures and archive provenance without republishing.
 See [release provenance](Documentation/Development/ReleaseProvenance.rst) for
 verification commands and scope; this is no SLSA level 3 certification.
 
-The guard covers the documented registered TYPO3 path and factory-created
-clients. Direct cURL calls, custom sockets, early bootstrap requests and unrelated
-SDK clients require separate integration. The optional nr-vault migration is
+The guard covers the TYPO3 RequestFactory, the HTTP client in the TYPO3 container
+and the clients of its own factories. While TYPO3 boots, enforce mode refuses the
+requests of the first two, and the other modes send them. Direct cURL calls, custom
+sockets, other clients that code creates while TYPO3 boots and unrelated SDK
+clients require separate integration. The optional nr-vault migration is
 documented in the [API guide](Documentation/Api/Index.rst) with an immutable
 reference patch; the extension does not automatically protect Vault. Policy snapshots are immutable,
 so changes require rebuilding clients and restarting long-lived workers.

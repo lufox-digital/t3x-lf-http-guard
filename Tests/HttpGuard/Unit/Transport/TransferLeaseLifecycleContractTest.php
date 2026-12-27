@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Netresearch\HttpGuard\Tests\Unit\Transport;
 
 use GuzzleHttp\Handler\CurlMultiHandler;
+use GuzzleHttp\Promise\Promise;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Promise\Utils;
 use GuzzleHttp\Psr7\Request;
@@ -18,11 +19,12 @@ use GuzzleHttp\TransferStats;
 use LogicException;
 use Netresearch\HttpGuard\{DecisionEvent, PolicyException};
 use Netresearch\HttpGuard\Tests\Unit\Transport\Fixtures\{LifecyclePolicy, OfflineCurlMultiHandler};
-use Netresearch\HttpGuard\Transport\{RuntimeSupport, SingleUseCurlFactory, TransferDriver, TransferLease};
+use Netresearch\HttpGuard\Transport\{RuntimeCapabilityProbe, RuntimeSupport, SingleUseCurlFactory, TransferDriver, TransferLease};
 use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 use ReflectionFunction;
 use RuntimeException;
+use WeakReference;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -165,6 +167,101 @@ final class TransferLeaseLifecycleContractTest extends TestCase
         $this->assertReleased($lease, $driver);
     }
 
+    /**
+     * libcurl drops a pin that holds no address of the family it is told to use and asks the system resolver.
+     * The guard therefore applies the family to the approved addresses and keeps the option to itself.
+     */
+    #[DataProvider('forcedFamilies')]
+    public function testAForcedAddressFamilyNarrowsThePinAndDoesNotReachTheNativeHandler(string $family, string $pin, string $primary, string $other): void
+    {
+        $policy                             = new LifecyclePolicy();
+        $policy->resolver->addresses        = ['8.8.8.8', '2606:4700:4700::1111', '1.1.1.1'];
+        [$lease, $driver]                   = $this->lease($policy, ['force_ip_resolve' => $family]);
+        OfflineCurlMultiHandler::$primaryIp = $primary;
+        $this->complete($lease, $driver);
+        $leaf = OfflineCurlMultiHandler::$instances[0]->leaf;
+        self::assertSame([$pin], $leaf['curl'][CURLOPT_RESOLVE]);
+        self::assertArrayNotHasKey('force_ip_resolve', $leaf);
+        self::assertArrayNotHasKey(CURLOPT_IPRESOLVE, $leaf['curl']);
+        $this->assertReleased($lease, $driver);
+
+        OfflineCurlMultiHandler::$instances = [];
+        [$lease, $driver]                   = $this->lease($policy, ['force_ip_resolve' => $family]);
+        OfflineCurlMultiHandler::$primaryIp = $other;
+        $driver->tick();
+        $reason = $this->rejectReason($lease);
+        self::assertInstanceOf(PolicyException::class, $reason, 'A connection to the other family is not one of the checked addresses');
+        self::assertSame('transport_unsupported', $reason->reasonCode());
+    }
+
+    public static function forcedFamilies(): iterable
+    {
+        yield 'IPv4' => ['v4', 'public.example:443:8.8.8.8,1.1.1.1', '1.1.1.1', '2606:4700:4700::1111'];
+        yield 'IPv6' => ['v6', 'public.example:443:[2606:4700:4700::1111]', '2606:4700:4700::1111', '8.8.8.8'];
+    }
+
+    #[DataProvider('missingFamilies')]
+    public function testAForcedFamilyWithoutAnApprovedAddressIsRefusedBeforeANativeHandlerExists(string $family, string $address): void
+    {
+        $policy                      = new LifecyclePolicy();
+        $policy->resolver->addresses = [$address];
+        [$lease, $driver]            = $this->lease($policy, ['force_ip_resolve' => $family]);
+        $driver->tick();
+        $reason = $this->rejectReason($lease);
+        self::assertInstanceOf(PolicyException::class, $reason);
+        self::assertSame('resolution_unverified', $reason->reasonCode());
+        self::assertSame([], OfflineCurlMultiHandler::$instances);
+        self::assertSame(['deny'], array_column($policy->reporter->events, 'decision'));
+        $this->assertReleased($lease, $driver, 0);
+    }
+
+    public static function missingFamilies(): iterable
+    {
+        yield 'IPv4 with an IPv6 answer' => ['v4', '2606:4700:4700::1111'];
+        yield 'IPv6 with an IPv4 answer' => ['v6', '8.8.8.8'];
+    }
+
+    /**
+     * A libcurl without IPv6 support skips the IPv6 addresses of a pin. When no other is left, a release before
+     * 7.78.0 drops the pin and asks the system resolver.
+     *
+     * @param list<string>         $addresses
+     * @param array<string,string> $options
+     */
+    #[DataProvider('targetsForALibcurlWithoutIpv6')]
+    public function testALibcurlWithoutIpv6NeedsAnApprovedIpv4Address(string $host, array $addresses, array $options, bool $sent): void
+    {
+        require_once __DIR__ . '/Fixtures/RuntimeCapabilities.php';
+        RuntimeCapabilityProbe::$overrides  = ['curl_version' => ['version_number' => 0x074D00, 'features' => CURL_VERSION_SSL]];
+        OfflineCurlMultiHandler::$primaryIp = '8.8.8.8';
+        $policy                             = new LifecyclePolicy();
+        $policy->resolver->addresses        = $addresses;
+        [$lease, $driver]                   = $this->lease($policy, $options, 'https://' . $host . '/path');
+        if ($sent) {
+            self::assertInstanceOf(Response::class, $this->complete($lease, $driver));
+            $this->assertReleased($lease, $driver);
+
+            return;
+        }
+        $driver->tick();
+        $reason = $this->rejectReason($lease);
+        self::assertInstanceOf(PolicyException::class, $reason);
+        self::assertSame('transport_unsupported', $reason->reasonCode());
+        self::assertSame([], OfflineCurlMultiHandler::$instances);
+        self::assertSame(['allow', 'deny'], array_column($policy->reporter->events, 'decision'));
+        self::assertSame([null, 'transport_unsupported'], array_column($policy->reporter->events, 'reasonCode'));
+        $this->assertReleased($lease, $driver, 0);
+    }
+
+    public static function targetsForALibcurlWithoutIpv6(): iterable
+    {
+        yield 'only IPv6 addresses' => ['public.example', ['2606:4700:4700::1111', '2606:4700:4700::1001'], [], false];
+        yield 'IPv6 chosen by the request' => ['public.example', ['8.8.8.8', '2606:4700:4700::1111'], ['force_ip_resolve' => 'v6'], false];
+        yield 'IPv6 literal' => ['[2606:4700:4700::1111]', [], [], false];
+        yield 'both families' => ['public.example', ['2606:4700:4700::1111', '8.8.8.8'], [], true];
+        yield 'only IPv4 addresses' => ['public.example', ['8.8.8.8'], [], true];
+    }
+
     public static function dnsPins(): iterable
     {
         yield 'v4 and canonical authority' => ['https://PUBLIC.EXAMPLE.:443/path', ['8.8.8.8'], 'public.example:443:8.8.8.8'];
@@ -237,7 +334,11 @@ final class TransferLeaseLifecycleContractTest extends TestCase
         yield 'invalid address text' => [['8.8.8.8'], 'invalid', true, false];
         yield 'absent address on response' => [['8.8.8.8'], null, true, false];
         yield 'numeric address on response' => [['8.8.8.8'], 42, true, false];
+        yield 'empty address on response' => [['8.8.8.8'], '', true, false];
         yield 'no response stats permit missing primary' => [['8.8.8.8'], null, false, true];
+        yield 'no response stats permit empty primary' => [['8.8.8.8'], '', false, true];
+        yield 'no response from an approved address' => [['8.8.8.8'], '8.8.8.8', false, true];
+        yield 'no response from another address' => [['8.8.8.8'], '1.1.1.1', false, false];
     }
 
     public function testPendingAttemptIsConstructedOnceAcrossTicksAndCancellationReachesInnerOnce(): void
@@ -270,6 +371,81 @@ final class TransferLeaseLifecycleContractTest extends TestCase
         self::assertSame(0, $handler->ticks);
         self::assertSame(1, $handler->cancellations);
         self::assertSame(PromiseInterface::REJECTED, $lease->promise()->getState());
+        $this->assertReleased($lease, $driver);
+    }
+
+    public function testCancellationDuringBodyPreparationQueuesNoCallbackThatHoldsTheTransfer(): void
+    {
+        [$lease, $driver]                      = $this->lease(new LifecyclePolicy());
+        OfflineCurlMultiHandler::$duringInvoke = static function () use ($lease): void {
+            $lease->promise()->cancel();
+        };
+        // The driver would run the queue after its tick.
+        $lease->tick();
+        self::assertTrue(Utils::queue()->isEmpty());
+        $this->assertReleased($lease, $driver);
+    }
+
+    public function testACancelledAttemptReportsNoRefusalWhenItsGrantExpiresAfterwards(): void
+    {
+        $policy                                = new LifecyclePolicy(null, true);
+        [$lease, $driver]                      = $this->lease($policy);
+        $checks                                = 0;
+        OfflineCurlMultiHandler::$duringInvoke = static function () use ($policy, $lease, &$checks): void {
+            $lease->promise()->cancel();
+            $policy->clock->duringNow = static function () use ($policy, &$checks): void {
+                if (++$checks === 2) {
+                    $policy->clock->seconds = 1;
+                }
+            };
+        };
+        $driver->tick();
+        self::assertSame(1, $checks, 'Nothing is checked for an attempt that ends');
+        self::assertSame(['allow'], array_column($policy->reporter->events, 'decision'));
+        $this->assertReleased($lease, $driver);
+    }
+
+    /** The next tick releases the attempt and sends nothing. */
+    public function testACancellationThatFailsInTheNativeLayerIsCompletedWithTheNextTick(): void
+    {
+        $failure                               = new RuntimeException('native cancellation failure');
+        OfflineCurlMultiHandler::$autoResolve  = false;
+        OfflineCurlMultiHandler::$duringInvoke = static function (OfflineCurlMultiHandler $handler) use ($failure): void {
+            $handler->inner = new class ($failure) extends Promise {
+                public function __construct(private readonly RuntimeException $failure)
+                {
+                    parent::__construct();
+                }
+
+                public function cancel(): void
+                {
+                    throw $this->failure;
+                }
+            };
+        };
+        [$lease, $driver] = $this->lease(new LifecyclePolicy());
+        $driver->tick();
+        $lease->promise()->cancel();
+        self::assertSame($failure, $this->rejectReason($lease));
+        self::assertFalse($lease->busy(), 'The failed cancellation is no longer running');
+        self::assertFalse($lease->settled());
+        $driver->tick();
+        self::assertSame(1, OfflineCurlMultiHandler::$instances[0]->ticks, 'A cancelled attempt is not driven on');
+        $this->assertReleased($lease, $driver);
+    }
+
+    public function testACleanupThatEndsTheAttemptOnceMoreRunsOnce(): void
+    {
+        [$lease, $driver]                       = $this->lease(new LifecyclePolicy());
+        $cleanups                               = 0;
+        OfflineCurlMultiHandler::$duringCleanup = static function () use ($lease, &$cleanups): void {
+            if (++$cleanups === 1) {
+                $lease->abandon();
+            }
+        };
+        $this->complete($lease, $driver);
+        self::assertSame(1, $cleanups);
+        OfflineCurlMultiHandler::$duringCleanup = null;
         $this->assertReleased($lease, $driver);
     }
 
@@ -956,6 +1132,7 @@ final class TransferLeaseLifecycleContractTest extends TestCase
     public function testNativeAndUserCallbackFailuresKeepExactReasonAndReleaseOnce(
         string $stage,
         bool $policyError,
+        bool $progressLeavesTick = false,
     ): void {
         $policy  = new LifecyclePolicy();
         $error   = $policyError ? new PolicyException('option_forbidden') : new RuntimeException('ordinary offline callback failure');
@@ -972,11 +1149,13 @@ final class TransferLeaseLifecycleContractTest extends TestCase
                 throw $error;
             };
         }
-        [$lease, $driver] = $this->lease($policy, $options);
+        OfflineCurlMultiHandler::$progressLeavesTick = $progressLeavesTick;
+        [$lease, $driver]                            = $this->lease($policy, $options);
         $driver->tick();
         $reason = $this->rejectReason($lease);
         // The native handler wraps a failure of on_headers, on_trailers and, on Guzzle 8, progress. On Guzzle 7
-        // a failure of progress leaves its tick. The guard keeps the reason that settles the native transfer.
+        // before 7.17.5 a failure of progress leaves its tick. The guard keeps the reason that settles the native
+        // transfer.
         $wrapped = in_array($stage, ['on_headers', 'on_trailers'], true) || $stage === 'progress' && RuntimeSupport::major() === 8;
         if ($wrapped) {
             self::assertSame(OfflineCurlMultiHandler::$instances[0]->callbackFailure, $reason);
@@ -992,7 +1171,7 @@ final class TransferLeaseLifecycleContractTest extends TestCase
         );
         if ($stage !== 'constructor') {
             // Only a failure that leaves the tick leaves a native transfer behind that has to be cancelled.
-            $leftTick = $stage === 'tick' || $stage === 'progress' && !$wrapped;
+            $leftTick = $stage === 'tick' || $progressLeavesTick;
             self::assertSame($leftTick ? 1 : 0, OfflineCurlMultiHandler::$instances[0]->cancellations);
         }
         $this->assertReleased($lease, $driver, $stage === 'constructor' ? 0 : 1);
@@ -1003,6 +1182,10 @@ final class TransferLeaseLifecycleContractTest extends TestCase
         foreach (['constructor', 'tick', 'inner', 'on_headers', 'progress', 'on_trailers', 'on_stats'] as $stage) {
             yield $stage . ' ordinary' => [$stage, false];
             yield $stage . ' policy' => [$stage, true];
+        }
+        if (RuntimeSupport::major() !== 8) {
+            yield 'progress before Guzzle 7.17.5 ordinary' => ['progress', false, true];
+            yield 'progress before Guzzle 7.17.5 policy' => ['progress', true, true];
         }
     }
 
@@ -1063,18 +1246,54 @@ final class TransferLeaseLifecycleContractTest extends TestCase
         $this->assertReleased($lease, $driver);
     }
 
+    /** The native handler can both settle the transfer with a refusal and let it leave the tick. */
+    public function testARefusalThatSettlesTheTransferAndLeavesTheTickIsReportedOnce(): void
+    {
+        OfflineCurlMultiHandler::$duringTick = static function (OfflineCurlMultiHandler $handler): never {
+            $refusal = $handler->constructorOptions['handle_factory']->refuse();
+            $handler->inner->reject($refusal);
+            Utils::queue()->run();
+
+            throw $refusal;
+        };
+        $policy           = new LifecyclePolicy();
+        [$lease, $driver] = $this->lease($policy);
+        $driver->tick();
+        self::assertInstanceOf(PolicyException::class, $this->rejectReason($lease));
+        self::assertSame(['allow', 'deny'], array_column($policy->reporter->events, 'decision'));
+        $this->assertReleased($lease, $driver);
+    }
+
+    /** A handle that waits for another request would keep the connection of this one open. */
+    public function testAReleasedNativeHandleIsNotKept(): void
+    {
+        $handle                              = null;
+        OfflineCurlMultiHandler::$duringTick = static function (OfflineCurlMultiHandler $handler) use (&$handle): void {
+            $factory = $handler->constructorOptions['handle_factory'];
+            $easy    = $factory->create($handler->request, []);
+            $handle  = WeakReference::create($easy->handle);
+            $factory->release($easy);
+        };
+        [$lease, $driver] = $this->lease(new LifecyclePolicy());
+        $this->complete($lease, $driver);
+        self::assertInstanceOf(WeakReference::class, $handle);
+        self::assertNull($handle->get());
+        $this->assertReleased($lease, $driver);
+    }
+
     /**
      * A caller callback that sends a nested request and lets its refusal propagate ends the outer transfer with
      * it. The outer request was allowed and sent, so the transfer adds no event, whether the refusal settles the
-     * native transfer (on_stats) or, on Guzzle 7, leaves the tick (progress). On Guzzle 8 the native handler
-     * wraps a failure of progress.
+     * native transfer (on_stats, and progress from Guzzle 7.17.5 on) or leaves the tick (progress before it). On
+     * Guzzle 8 the native handler wraps a failure of progress.
      */
     #[DataProvider('rethrowingCallbacks')]
-    public function testARefusalThrownByACallerCallbackAddsNoEventOfTheTransfer(string $callback): void
+    public function testARefusalThrownByACallerCallbackAddsNoEventOfTheTransfer(string $callback, bool $progressLeavesTick = false): void
     {
-        $policy           = new LifecyclePolicy();
-        $nested           = null;
-        [$lease, $driver] = $this->lease(
+        OfflineCurlMultiHandler::$progressLeavesTick = $progressLeavesTick;
+        $policy                                      = new LifecyclePolicy();
+        $nested                                      = null;
+        [$lease, $driver]                            = $this->lease(
             $policy,
             [
                 $callback => static function () use ($policy, &$nested): void {
@@ -1103,6 +1322,9 @@ final class TransferLeaseLifecycleContractTest extends TestCase
     {
         yield 'on_stats' => ['on_stats'];
         yield 'progress' => ['progress'];
+        if (RuntimeSupport::major() !== 8) {
+            yield 'progress before Guzzle 7.17.5' => ['progress', true];
+        }
     }
 
     /**
