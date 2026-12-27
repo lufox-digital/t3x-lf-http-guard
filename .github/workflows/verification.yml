@@ -12,7 +12,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: verification-${{ github.ref }}
+  # The release gate requires the run of the tagged commit on main, so a later merge must not cancel it.
+  group: verification-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 jobs:
   package:
