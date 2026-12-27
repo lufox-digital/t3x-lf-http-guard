@@ -9,28 +9,6 @@ Changelog
 Unveröffentlicht
 ================
 
-In der Reihe 8.x von Guzzle installiert Composer 8.5.5 oder später. Guzzle 8.0.0
-bis 8.5.4 kann einen Request an einen anderen Host oder Port senden, als eine
-Anwendung aus der URI einer anderen PSR-7-Bibliothek gelesen hat
-(`GHSA-2g6w-c7gx-fxj8 <https://github.com/advisories/GHSA-2g6w-c7gx-fxj8>`_).
-Der Guard wird dabei nicht umgangen, denn er beurteilt den fertigen Request,
-wohl aber eine eigene Prüfung der Anwendung. Ohne Composer bringt ein Update von
-TYPO3 auf 13.4.42 oder 14.3.14 ein korrigiertes Guzzle mit. Siehe
-:ref:`installation-requirements`.
-
-Der Modus :literal:`enforce` verweigert eine URL in den Request-Optionen
-:literal:`verify`, :literal:`cert` und :literal:`ssl_key` und eine FTP-URL in
-:literal:`sink` mit :literal:`option_forbidden`. Um eine solche Datei anzusehen,
-meldet PHP sich am Server einer URL mit :literal:`ftp://` an, und diesen Server
-hatte nichts geprüft. Eine Extension, die eine dieser Optionen aus fremden
-Eingaben übernimmt, konnte so einen internen Server erreichen. Funktioniert hat
-eine solche URL dort nie: libcurl liest Zertifikate nur aus lokalen Dateien, und
-Guzzle kann nicht auf einen FTP-Server schreiben.
-
-Geschützte Sockets lassen sich auch mit 32-Bit-PHP öffnen. :php:`openSocket()`
-und :php:`openSshSocket()` scheiterten dort mit einem :php:`TypeError`, bevor
-der erste Verbindungsversuch begann.
-
 Das Kommando :literal:`language:update` läuft als Scheduler-Aufgabe. Unter TYPO3
 13.4 und unter 14.3 vor 14.3.8 brach es mit :literal:`configuration_invalid`
 ab, weil der Core dafür einen zweiten Container im selben Prozess bootet und der
@@ -139,6 +117,68 @@ Server erlaubt. Er scheitert jetzt mit einer Exception von Guzzle, die diese
 Ursache nennt, wie mit einem neueren Guzzle, und wird weiterhin einmal gesendet.
 In den Modi observe und disabled wiederholt Guzzle ihn wie bisher.
 
+In einer Installation ohne Composer gehört die Policy in
+:file:`typo3conf/system/additional.php`. Das Handbuch von 0.2.1 und jeder früheren
+Version nennt :file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 und 14.3
+beachten diese Datei nicht, wenn die andere vorhanden ist, und nichts meldet das.
+Steht dort eine Policy, ihre Zeilen in die andere Datei übernehmen. Der Befehl
+:literal:`http-guard:config-check` zeigt die Revision und die Zahl der Profile der
+Policy, die gilt. Siehe :ref:`configuration`.
+
+Das Handbuch nennt Befehle, mit denen Composer 0.2.1 auch dann installiert, wenn
+die Lock-Datei ein älteres Guzzle oder :literal:`symfony/console` enthält, siehe
+:ref:`installation-composer`. Es nennt auch den Eintrag, den ein Event-Listener
+braucht, der einen Handler ergänzt oder die Policy ändert, siehe
+:ref:`security-coverage`.
+
+.. _changelog-021:
+
+Version 0.2.1 (2026-12-26)
+==========================
+
+Dies ist das letzte Release mit dem Extension-Key :literal:`nr_http_guard` und
+dem Composer-Namen :literal:`netresearch/nr-http-guard`. Ab Version 0.3.0 heißt
+die Extension :literal:`lf_http_guard` und :literal:`lufox/lf-http-guard`. Unter
+den bisherigen Namen erscheinen keine weiteren Versionen, auch keine
+Sicherheitskorrekturen. Das Handbuch von Version 0.3.0 wird den Wechsel
+beschreiben.
+
+Dieses Release behebt Fehler von 0.2.0. Im Composer-Projekt mit
+:literal:`composer require netresearch/nr-http-guard:^0.2.1` aktualisieren. Lehnt
+Composer das ab, weil die Lock-Datei Guzzle 8.2.0 bis 8.5.4 enthält, zuerst
+:literal:`composer require --no-update netresearch/nr-http-guard:^0.2.1` und dann
+:literal:`composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`
+ausführen. Mit einem solchen Guzzle bleibt
+:literal:`composer update netresearch/nr-http-guard` allein bei 0.2.0 und weist
+nicht darauf hin.
+
+Nach einem Update zuerst PHP-FPM neu laden, dann :literal:`cache:flush` ausführen.
+Die Schaltfläche :guilabel:`Alle Caches leeren` im Backend ersetzt diesen Befehl
+nicht: Außerhalb des Development-Kontexts behält sie den bisherigen
+Service-Container. Alle Schritte: :ref:`installation-update`.
+
+In der Reihe 8.x von Guzzle installiert Composer 8.5.5 oder später. Guzzle 8.0.0
+bis 8.5.4 kann einen Request an einen anderen Host oder Port senden, als eine
+Anwendung aus der URI einer anderen PSR-7-Bibliothek gelesen hat
+(`GHSA-2g6w-c7gx-fxj8 <https://github.com/advisories/GHSA-2g6w-c7gx-fxj8>`_).
+Der Guard wird dabei nicht umgangen, denn er beurteilt den fertigen Request,
+wohl aber eine eigene Prüfung der Anwendung. Ohne Composer bringt ein Update von
+TYPO3 auf 13.4.42 oder 14.3.14 ein korrigiertes Guzzle mit. Siehe
+:ref:`installation-requirements`.
+
+Der Modus :literal:`enforce` verweigert jede URL außer :literal:`file://` in den
+Request-Optionen :literal:`verify`, :literal:`cert` und :literal:`ssl_key` und
+eine FTP-URL in :literal:`sink` mit :literal:`option_forbidden`. Um eine solche
+Datei anzusehen, meldet PHP sich am Server einer URL mit :literal:`ftp://` an,
+und diesen Server hatte nichts geprüft. Eine Extension, die eine dieser Optionen
+aus fremden Eingaben übernimmt, konnte so einen internen Server erreichen.
+Funktioniert hat eine solche URL dort nie: libcurl liest Zertifikate nur aus
+lokalen Dateien, und Guzzle kann nicht auf einen FTP-Server schreiben.
+
+Geschützte Sockets lassen sich auch mit 32-Bit-PHP öffnen. :php:`openSocket()`
+und :php:`openSshSocket()` scheiterten dort mit einem :php:`TypeError`, bevor
+der erste Verbindungsversuch begann.
+
 Downloads und Verzeichnislisten über :literal:`ftps` funktionieren auch mit
 libcurl vor 7.63.0, zum Beispiel unter RHEL 8. In 0.2.0 endete jede dieser
 Operationen mit :literal:`transfer_failed`, wenn der Server vsftpd oder ProFTPD
@@ -146,8 +186,8 @@ in der Voreinstellung war, denn diese Version von libcurl nimmt eine Session in
 TLS 1.3 nicht wieder auf. Diese Operationen nutzen dort jetzt TLS 1.2. Siehe
 :ref:`connections-operations-requirements`.
 
-Eine Datei, die der Server über :literal:`ftps` oder :literal:`ftpes`
-verweigert, wird auch dann als :literal:`remote_not_found` oder
+In jedem Modus wird eine Datei, die der Server über :literal:`ftps` oder
+:literal:`ftpes` verweigert, auch dann als :literal:`remote_not_found` oder
 :literal:`remote_denied` gemeldet, wenn der Server die Datenverbindung zusammen
 mit seiner Ablehnung schließt, wie es ProFTPD tut. Mit libcurl ab 7.87.0 meldete
 0.2.0 den Download einer fehlenden Datei als :literal:`tls_failed` und einen
@@ -158,14 +198,15 @@ Der Timeout einer Dateiübertragung gilt auch dann, wenn der Server die Zeilen
 einer Antwort ohne Ende sendet. Mit libcurl vor 8.6.0 konnte ein solcher Server
 den Client in 0.2.0 festhalten, solange er sendete, bei voller Prozessorlast.
 
-Der Befehl :literal:`http-guard:doctor` meldet einen Service-Container, der aus
-den Dateien von 0.2.0 oder früher stammt, mit :literal:`protected: false` und
-:literal:`configuration_invalid`. Nach einem Update von 0.1.5 ohne Composer
-konnte 0.2.0 bis zum Leeren der Caches mit :literal:`protected: true` antworten,
-obwohl nichts die Requests des HTTP-Clients im Container prüfte. Dieser Zustand
-blieb auch nach dem Leeren bestehen, wenn PHP-FPM den neuen Container aus
-PHP-Dateien baute, die OPcache noch enthielt. :ref:`installation-update` nennt
-die Reihenfolge der Schritte nach einem Update.
+In jedem Modus meldet der Befehl :literal:`http-guard:doctor` einen
+Service-Container, der aus den Dateien von 0.2.0 oder früher stammt, mit
+:literal:`protected: false` und :literal:`configuration_invalid`. Nach einem
+Update von 0.1.5 ohne Composer konnte 0.2.0 bis zum Leeren der Caches mit
+:literal:`protected: true` antworten, obwohl nichts die Requests des
+HTTP-Clients im Container prüfte. Dieser Zustand blieb auch nach dem Leeren
+bestehen, wenn PHP-FPM den neuen Container aus PHP-Dateien baute, die OPcache
+noch enthielt. :ref:`installation-update` nennt die Reihenfolge der Schritte
+nach einem Update.
 
 Ein anderes Paket darf den Service
 :php:`Psr\Http\Message\RequestFactoryInterface` mit einer eigenen PSR-17-Factory
@@ -191,11 +232,10 @@ Bereich, betreffen die beschriebenen Wege an der Policy vorbei jedes Release von
 
 Ein Composer-Projekt mit einer Versionsbedingung wie :literal:`^0.1` erhält
 diese Version nicht, und :literal:`composer update` weist nicht darauf hin.
-Dafür ist :literal:`composer require netresearch/nr-http-guard:^0.2`
-auszuführen. Nach einem Update ohne Composer sind sofort alle Caches zu leeren.
-Bis dahin behält TYPO3 den Service-Container des bisherigen Releases, und der
-Guard prüft den HTTP-Client im Container nur wie dieses. Siehe
-:ref:`installation-update`.
+Direkt auf 0.2.1 aktualisieren; den Befehl nennt der Abschnitt
+:ref:`changelog-021`. Ohne Composer behält TYPO3 den Service-Container des
+bisherigen Releases, bis seine Caches geleert sind, und der Guard prüft den
+HTTP-Client im Container nur wie dieses. Siehe :ref:`installation-update`.
 
 Eine abgelehnte Anfrage scheitert für Code, der die Exceptions von Guzzle
 fängt, jetzt wie ein nicht erreichbarer Server, denn :php:`PolicyException`
@@ -554,8 +594,8 @@ ohne eine Verbindung zu öffnen.
 
 Die Datenverbindung einer FTP-Übertragung geht nur an die Adresse der
 Kontrollverbindung und im Modus enforce nur an einen Port innerhalb von
-:literal:`dataPorts` des Profils. Ein :literal:`tls`-Profil braucht seinen Hostnamen als DNS-Eintrag
-des Zertifikats; der Common Name zählt nicht.
+:literal:`dataPorts` des Profils. Ein :literal:`tls`-Profil braucht seinen
+Hostnamen als DNS-Eintrag des Zertifikats; der Common Name zählt nicht.
 :literal:`http-guard:config-check` und :literal:`http-guard:doctor` führen
 Verbindungsprofile mit überfälliger Prüfung auf, und :literal:`config-check`
 zählt die Profile.

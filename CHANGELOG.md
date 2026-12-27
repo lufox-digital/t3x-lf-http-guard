@@ -4,11 +4,6 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ## [Unreleased]
 
-### Security
-
-- Require Guzzle `^8.5.5` on the 8.x line in Composer projects. Guzzle 8.0.0 to 8.5.4 can send a request to another host or port than an application has read from the URI of another PSR-7 library ([GHSA-2g6w-c7gx-fxj8](https://github.com/advisories/GHSA-2g6w-c7gx-fxj8)). The guard is not bypassed, because it judges the host and port of the finished request. A check that an application makes itself is exposed. Without Composer, TYPO3 supplies Guzzle, and the runtime still accepts it from 8.2.0 on, because the archives of TYPO3 13.4.36 and 14.3.8 contain that version. An update of TYPO3 to 13.4.42 or 14.3.14 brings Guzzle 8.6.0.
-- Refuse a URL in the request options `verify`, `cert` and `ssl_key` and an FTP URL in `sink` in enforce mode with `option_forbidden`. To look at such a file, PHP logs in to the server of an `ftp://` URL, and nothing had judged that server. An extension that takes one of these options from foreign input could reach an internal server that way. No such URL ever worked there: libcurl reads certificates from local files only, and Guzzle cannot write to an FTP server.
-
 ### Fixed
 
 - Run the command `language:update` as a scheduler task. On TYPO3 13.4, and on 14.3 before 14.3.8, it stopped with `configuration_invalid` in all three modes, because the Core boots a second container in the same process for it and the guard refused the handlers of the first one. The guard now recognizes the handlers that the same process registered for the same policy.
@@ -25,6 +20,37 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 - Report the redirect default of TYPO3 and Guzzle in observe mode only for a request that enforce mode would not send. With `redirects.max` from 1 to 4, every request caused an additional `unverifiable` event with `redirect_forbidden`, although enforce mode lowers that default itself and sends the request. Observe mode now reports only the requests beyond the maximum.
 - Report the same reason and the same address class for every order of the addresses in a DNS answer. The check stopped at the first refused address, so the same name was reported once as `private_ipv4` and once as `mixed`, and with an endpoint profile once as `endpoint_mismatch` and once as `address_forbidden`. The decision itself did not depend on the order.
 - Let a request whose server breaks off its answer within the headers fail with an exception of Guzzle that names this cause. Guzzle before 7.17.3 and 8.6.3 repeats such a request itself. The guard permits one attempt for each decision, so in enforce mode the request failed with `transport_unsupported`, although the policy allows the server. It is still sent once. In observe and disabled mode, Guzzle repeats it as before.
+
+### Changed
+
+- Give all events that one request causes the same `correlationId` in the decision log, and likewise the events of one file transfer operation or one socket call. Every event had an ID of its own, so nobody could tell that an `allow` and a later refusal of the redirect belong to one request. A redirect that is followed is a request of its own, with an ID of its own.
+- Drive only the requests of one client while code waits for one of them. Requests that several clients send with `requestAsync()` no longer progress at the same time; use one client for requests that should run in parallel, as with Guzzle without the guard.
+- In observe mode, mark the redirect default also with `redirects.max` from 1 to 4, where enforce mode replaces it by one that follows fewer redirects: a missing, `true` or Core default `HTTP.allow_redirects`, and the default of kernel-built clients. The mark is an additional key in the setting, whose values stay.
+- The manual names `typo3conf/system/additional.php` as the place of the policy in an installation without Composer. The manual of 0.2.1 and every version before it names `typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and 14.3 ignore that file when the other one exists, and nothing reports it. If a policy stands there, move its lines to the other file. `http-guard:config-check` shows the revision and the number of profiles of the policy that applies.
+- The manual names commands with which Composer installs 0.2.1 also when the lock file holds an older Guzzle or `symfony/console`. It names the file that opens the Install Tool in a Composer project, and the order of the steps for a rollback as well.
+- The manual says that every event listener which adds a handler or changes the policy needs the entry `before: 'nr-http-guard/register'`. TYPO3 calls listeners without an entry after the guard as soon as one other listener names the guard in its own entry. The handler then makes every request fail, or the change of the policy has no effect.
+
+### Removed
+
+- `PolicyEngine::hostAllowed()`, `OutboundPolicyEvaluatorInterface` and `GuardedClientFactory::publicClient()`. Nothing used them, and no page of the manual named them. `PolicyEngine::evaluate()` answers the question of the first for a complete request, and `new Psr18Client($factory->createTransport())` is what the last returned.
+
+## [0.2.1] - 2026-12-26
+
+Last release under the names `nr_http_guard` and `netresearch/nr-http-guard`. The extension continues as `lf_http_guard` and `lufox/lf-http-guard` from version 0.3.0 on. The former names get no further versions, also no security fixes, so plan the switch. Its steps will be in the manual of version 0.3.0.
+
+This release fixes faults of 0.2.0. Among them is a way in which a request option that names a file could make PHP contact an FTP server that the policy had not judged. The extension remains an alpha for evaluation.
+
+In a Composer project, update with `composer require netresearch/nr-http-guard:^0.2.1`. If Composer refuses this because the lock file holds Guzzle 8.2.0 to 8.5.4, run `composer require --no-update netresearch/nr-http-guard:^0.2.1` and then `composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`. With such a Guzzle, `composer update netresearch/nr-http-guard` alone stays on 0.2.0 and does not say so.
+
+After an update, reload PHP-FPM first and then run `cache:flush`. The button *Flush all caches* in the backend does not replace this command: outside the development context it keeps the former service container. The manual names every step, also for a site without access to PHP-FPM or without a command line.
+
+### Security
+
+- Require Guzzle `^8.5.5` on the 8.x line in Composer projects. Guzzle 8.0.0 to 8.5.4 can send a request to another host or port than an application has read from the URI of another PSR-7 library ([GHSA-2g6w-c7gx-fxj8](https://github.com/advisories/GHSA-2g6w-c7gx-fxj8)). The guard is not bypassed, because it judges the host and port of the finished request. A check that an application makes itself is exposed. Without Composer, TYPO3 supplies Guzzle, and the runtime still accepts it from 8.2.0 on, because the archives of TYPO3 13.4.36 and 14.3.8 contain that version. An update of TYPO3 to 13.4.42 or 14.3.14 brings Guzzle 8.6.0.
+- Refuse a URL other than `file://` in the request options `verify`, `cert` and `ssl_key` and an FTP URL in `sink` in enforce mode with `option_forbidden`. To look at such a file, PHP logs in to the server of an `ftp://` URL, and nothing had judged that server. An extension that takes one of these options from foreign input could reach an internal server that way. No such URL ever worked there: libcurl reads certificates from local files only, and Guzzle cannot write to an FTP server.
+
+### Fixed
+
 - Open guarded sockets on 32-bit PHP. `openSocket()` and `openSshSocket()` failed there with a `TypeError` before the first connection attempt, because PHP counts nanoseconds in a float on these systems.
 - Complete downloads and directory lists over `ftps` with libcurl before 7.63.0, for example on RHEL 8. In 0.2.0, each of them ended with `transfer_failed` when the server was vsftpd or ProFTPD in its default setting: this libcurl does not resume a session in TLS 1.3, and such a server then refuses the data connection. These operations use TLS 1.2 there now. With a server that accepts only TLS 1.3 they end with `tls_failed` before the login.
 - Report a file that the server refuses over `ftps` or `ftpes` as `remote_not_found` or `remote_denied` also when the server closes the data connection together with its refusal, as ProFTPD does. With libcurl 7.87.0 or later, 0.2.0 reported the download of a missing file as `tls_failed`, and a refused upload or a directory list refused with the code 550 as `transfer_failed`.
@@ -35,20 +61,13 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ### Changed
 
-- Give all events that one request causes the same `correlationId` in the decision log, and likewise the events of one file transfer operation or one socket call. Every event had an ID of its own, so nobody could tell that an `allow` and a later refusal of the redirect belong to one request. A redirect that is followed is a request of its own, with an ID of its own.
-- Drive only the requests of one client while code waits for one of them. Requests that several clients send with `requestAsync()` no longer progress at the same time; use one client for requests that should run in parallel, as with Guzzle without the guard.
-- In observe mode, mark the redirect default also with `redirects.max` from 1 to 4, where enforce mode replaces it by one that follows fewer redirects: a missing, `true` or Core default `HTTP.allow_redirects`, and the default of kernel-built clients. The mark is an additional key in the setting, whose values stay.
 - The manual says that services which use `ConnectionClientFactoryInterface` have to be changed or disabled before the way back to a version before 0.2.0.
-
-### Removed
-
-- `PolicyEngine::hostAllowed()`, `OutboundPolicyEvaluatorInterface` and `GuardedClientFactory::publicClient()`. Nothing used them, and no page of the manual named them. `PolicyEngine::evaluate()` answers the question of the first for a complete request, and `new Psr18Client($factory->createTransport())` is what the last returned.
 
 ## [0.2.0] - 2026-12-26
 
 Security and feature release: it closes ways around the policy and binds FTP, FTPS and socket connections through connection profiles. Unless an entry names a narrower range, the weaknesses under *Security* affect every release from 0.1.0 to 0.1.5. The extension remains an alpha for evaluation.
 
-A Composer project with a constraint such as `^0.1` does not get this version, and `composer update` does not say so: run `composer require netresearch/nr-http-guard:^0.2`. After an update without Composer, flush all caches at once. Until then TYPO3 keeps the service container of the former release, and the guard judges the HTTP client in the container only as that release did.
+A Composer project with a constraint such as `^0.1` does not get this version, and `composer update` does not say so. Update directly to 0.2.1; its section names the command. Without Composer, TYPO3 keeps the service container of the former release until its caches are flushed, and the guard judges the HTTP client in the container only as that release did.
 
 Breaking changes, described under *Security* and *Changed*: enforce mode refuses requests that an extension sends while TYPO3 boots. The policy also applies to a log writer that sends its entries with the HTTP client of the container. Code that catches `GuzzleException` or `TransferException` now also catches a refusal. Waiting for a transfer while it is being prepared fails with a `LogicException`.
 
@@ -211,7 +230,8 @@ Initial alpha for evaluation, distributed as one complete TYPO3 extension.
 
 Independent human security review and a representative operator pilot remain outstanding for production acceptance. This alpha publication does not establish enterprise certification or SLSA level 3. The release workflow verifies artifacts and publication separately; registering the documentation webhook does not by itself confirm that an online manual has been approved and rendered.
 
-[Unreleased]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.3...v0.1.4

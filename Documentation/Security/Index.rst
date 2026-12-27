@@ -249,10 +249,15 @@ paths require their own integration:
 * Early bootstrap calls before registration. The guard registers its handlers
   in a listener for :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`. A
   listener of another extension for the same event may run before it: give one
-  that sends requests the entry :literal:`after: 'nr-http-guard/register'`. In
-  enforce mode the guarded RequestFactory and the HTTP client of the container
-  refuse earlier calls with :literal:`configuration_invalid`. In observe and
-  disabled mode they are sent without a report.
+  that sends requests the entry :literal:`after: 'nr-http-guard/register'`. As
+  soon as one listener has such an entry, TYPO3 calls all listeners without one
+  after the guard. Therefore give every listener that adds a handler or changes
+  the policy the entry :literal:`before: 'nr-http-guard/register'`. When it runs
+  too late, the handler makes requests fail, and the change of the policy has no
+  effect and is not reported. In enforce mode the guarded RequestFactory and the
+  HTTP client of the container refuse calls before the registration with
+  :literal:`configuration_invalid`. In observe and disabled mode they are sent
+  without a report.
 * Requests that TYPO3 sends from its failsafe container, with which the install
   tool and some commands start. TYPO3 loads no extension there, so its own
   RequestFactory sends them.
@@ -289,8 +294,9 @@ paths require their own integration:
   Such a request is neither judged nor logged. Code that receives URLs from
   others calls the RequestFactory instead, which judges every spelling. If no
   extension needs URLs in the file functions of PHP, set
-  :literal:`allow_url_fopen = 0` in the PHP configuration, which stops all of
-  these requests.
+  :literal:`allow_url_fopen = 0` in the PHP configuration. This stops these
+  requests. It does not stop a stream wrapper of an extension that opens
+  connections itself and that PHP does not treat as a URL wrapper.
 * The request option :literal:`sink` with the URL of another stream wrapper, for
   example :literal:`sftp://` of phpseclib or :literal:`ssh2.sftp://`. Guzzle
   opens it like a file. In enforce mode the guard refuses only FTP URLs there.
@@ -314,7 +320,7 @@ agent review do not substitute for enforcement at the actual transport.
 Alpha acceptance
 ================
 
-Version 0.2.0 is an alpha for evaluation. The user-authorized alpha
+Version 0.2.1 is an alpha for evaluation. The user-authorized alpha
 scope requires independent agent review, resolved findings and green
 applicable checks; it adds no separate human approval or operator-pilot gate.
 Neither activity is claimed completed. Both remain recommendations when
