@@ -240,7 +240,9 @@ final readonly class CurlFileTransferClient implements FileTransferClientInterfa
         #[SensitiveParameter] ?Closure $read,
         #[SensitiveParameter] ?Closure $inspect = null,
     ): void {
-        $profile = $this->local(function (): ConnectionProfile {
+        // Everything that is reported from here on belongs to this one operation.
+        $correlationId = $this->engine->newCorrelationId();
+        $profile       = $this->local(function (): ConnectionProfile {
             $profile = $this->profile();
             ConnectionRuntime::assertFileTransferSupported($profile->scheme, $profile->literalIp() !== null);
             if ($this->context->mode === 'enforce' && ConnectionRuntime::processProxyNames() !== []) {
@@ -248,9 +250,9 @@ final readonly class CurlFileTransferClient implements FileTransferClientInterfa
             }
 
             return $profile;
-        });
+        }, $correlationId);
         // The engine reports its own decision; everything around it is reported by local().
-        $plan     = $this->plan();
+        $plan     = $this->plan($correlationId);
         $replies  = $this->context->mode === 'disabled' ? null : new FtpReplyCheck($plan?->addresses, $profile->dataPorts ?? FtpReplyCheck::DEFAULT_DATA_PORTS);
         $codes    = '';
         $expired  = false;
@@ -302,7 +304,7 @@ final readonly class CurlFileTransferClient implements FileTransferClientInterfa
             }
 
             return $handle;
-        });
+        }, $correlationId);
         $succeeded = curl_exec($handle) === true;
         $errno     = curl_errno($handle);
         $peer      = curl_getinfo($handle, CURLINFO_PRIMARY_IP);
@@ -310,15 +312,15 @@ final readonly class CurlFileTransferClient implements FileTransferClientInterfa
         $refusal = $replies?->refusal();
         if ($refusal !== null) {
             if ($plan instanceof PinnedConnectionPlan) {
-                $this->local(static fn () => throw new PolicyException($refusal));
+                $this->local(static fn () => throw new PolicyException($refusal), $correlationId);
             }
-            $this->engine->reportConnectionDiagnostic($this->context, 'would_deny', $refusal);
+            $this->engine->reportConnectionDiagnostic($this->context, 'would_deny', $refusal, correlationId: $correlationId);
         }
         if ($plan instanceof PinnedConnectionPlan) {
             // A connected peer must be an approved address, and a finished transfer must name its peer.
             $connected = is_string($peer) && $peer !== '';
             if ($connected ? !ConnectionRuntime::addressIn($peer, $plan->addresses) : $succeeded) {
-                $this->local(static fn () => throw new PolicyException('transport_unsupported'));
+                $this->local(static fn () => throw new PolicyException('transport_unsupported'), $correlationId);
             }
         }
         if (!$succeeded || $errno !== 0) {
@@ -354,15 +356,15 @@ final readonly class CurlFileTransferClient implements FileTransferClientInterfa
     }
 
     /** Enforcing mode plans and pins. Observing mode evaluates and reports. Disabled mode does neither. */
-    private function plan(): ?PinnedConnectionPlan
+    private function plan(string $correlationId): ?PinnedConnectionPlan
     {
         if ($this->context->mode === 'enforce') {
-            return $this->engine->planConnection($this->context);
+            return $this->engine->planConnection($this->context, $correlationId);
         }
         if ($this->context->mode === 'observe') {
-            $this->engine->evaluateConnection($this->context);
+            $this->engine->evaluateConnection($this->context, correlationId: $correlationId);
             if (ConnectionRuntime::processProxyNames() !== []) {
-                $this->engine->reportConnectionDiagnostic($this->context, 'unverifiable', 'proxy_unsupported');
+                $this->engine->reportConnectionDiagnostic($this->context, 'unverifiable', 'proxy_unsupported', correlationId: $correlationId);
             }
         }
 
@@ -393,16 +395,17 @@ final readonly class CurlFileTransferClient implements FileTransferClientInterfa
      * @template T
      *
      * @param Closure():T $step
+     * @param string|null $correlationId the identifier that the events of one operation share, null for a new one
      *
      * @return T
      */
-    private function local(#[SensitiveParameter] Closure $step): mixed
+    private function local(#[SensitiveParameter] Closure $step, ?string $correlationId = null): mixed
     {
         try {
             return $step();
         } catch (PolicyException $error) {
             if ($this->context->mode !== 'disabled') {
-                $this->engine->reportConnectionDiagnostic($this->context, 'deny', $error->reasonCode());
+                $this->engine->reportConnectionDiagnostic($this->context, 'deny', $error->reasonCode(), correlationId: $correlationId);
             }
             throw $error;
         }

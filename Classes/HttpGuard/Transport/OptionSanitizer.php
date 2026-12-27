@@ -20,6 +20,9 @@ final readonly class OptionSanitizer
 {
     private const KNOWN = [
         'handler',
+        // The setting HTTP.allowed_hosts of TYPO3, which has no effect on a request. The Core removes it from the options
+        // of its own clients; extensions that build a client from the settings pass it on.
+        'allowed_hosts',
         'allow_redirects',
         'cookies',
         'http_errors',
@@ -51,6 +54,8 @@ final readonly class OptionSanitizer
         'multiplex',
         '__redirect_count',
         '__guzzle_digest_retries',
+        // Guzzle 8 keeps the sink of the caller here during a digest login and writes the final response to it.
+        '__guzzle_auth_original_sink',
         'protocols',
         'retries',
         'version',
@@ -74,6 +79,7 @@ final readonly class OptionSanitizer
         'ssl_key_type',
         'force_ip_resolve',
         'expect',
+        'delay',
         'request_factory',
         'response_factory',
         'stream_factory',
@@ -110,7 +116,7 @@ final readonly class OptionSanitizer
                 throw new PolicyException('option_forbidden');
             }
         }
-        if (($options['stream'] ?? false) !== false || ($options['delay'] ?? 0) !== 0 && ($options['delay'] ?? 0) !== 0.0 || ($options['debug'] ?? false) !== false || ($options['idn_conversion'] ?? false) !== false) {
+        if (($options['stream'] ?? false) !== false || !$this->nonnegativeNumber($options['delay'] ?? 0) || ($options['debug'] ?? false) !== false || ($options['idn_conversion'] ?? false) !== false) {
             throw new PolicyException('option_forbidden');
         }
         foreach (['synchronous', 'http_errors'] as $key) {
@@ -146,9 +152,11 @@ final readonly class OptionSanitizer
                 throw new PolicyException('option_forbidden');
             }
         }
-        // Guzzle looks for the folder of this path. PHP would log in to the server of an ftp:// URL to do so.
-        if (isset($options['sink']) && !is_resource($options['sink']) && !$options['sink'] instanceof StreamInterface && (!is_string($options['sink']) || preg_match('~^ftps?://~i', $options['sink']) === 1)) {
-            throw new PolicyException('option_forbidden');
+        // Guzzle looks for the folder of such a path. PHP would log in to the server of an ftp:// URL to do so.
+        foreach (['sink', '__guzzle_auth_original_sink'] as $key) {
+            if (isset($options[$key]) && !is_resource($options[$key]) && !$options[$key] instanceof StreamInterface && (!is_string($options[$key]) || preg_match('~^ftps?://~i', $options[$key]) === 1)) {
+                throw new PolicyException('option_forbidden');
+            }
         }
         if (isset($options['decode_content']) && !is_bool($options['decode_content']) && !is_string($options['decode_content'])) {
             throw new PolicyException('option_forbidden');
@@ -159,8 +167,12 @@ final readonly class OptionSanitizer
         if (isset($options['force_ip_resolve']) && !in_array($options['force_ip_resolve'], ['v4', 'v6'], true)) {
             throw new PolicyException('option_forbidden');
         }
-        if (!in_array($request->getProtocolVersion(), ['1.0', '1.1', '2', '2.0'], true) || array_key_exists('version', $options) && (!(is_string($options['version']) || is_int($options['version']) || is_float($options['version'])) || !in_array((string) $options['version'], ['1.0', '1.1', '2', '2.0'], true))) {
-            throw new PolicyException('option_forbidden');
+        foreach ([$request->getProtocolVersion(), ...(array_key_exists('version', $options) ? [$options['version']] : [])] as $version) {
+            // Guzzle formats a number with one decimal place in the same way.
+            $version = is_float($version) ? number_format($version, 1, '.', '') : $version;
+            if (!in_array($version, ['1.0', '1.1', '2', '2.0', 2], true)) {
+                throw new PolicyException('option_forbidden');
+            }
         }
         $cookies = $options['cookies'] ?? false;
         if ($cookies !== false && !$cookies instanceof CookieJarInterface) {
@@ -195,6 +207,11 @@ final readonly class OptionSanitizer
         $leaf['protocols'] = $options['protocols'] ?? ['http', 'https'];
         if ($managedAuth !== []) {
             $leaf['curl'] = $managedAuth;
+        }
+        if (($leaf['multiplex'] ?? null) === 'none') {
+            // Each attempt has a handler and a connection of its own, so it is never multiplexed. Guzzle takes this value
+            // only together with a handler that was created with it.
+            unset($leaf['multiplex']);
         }
 
         return $leaf;

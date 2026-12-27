@@ -100,11 +100,12 @@ Die Defaultfrist beträgt eine Sekunde je Nameserver und Query. Bei drei
 Nameservern, neun Namen in der maximalen CNAME-Kette und zwei Recordtypen
 kann die sequenzielle Auflösung theoretisch bis zu 54 Sekunden benötigen,
 zuzüglich lokalem Verwaltungsaufwand. Dies ist keine zugesicherte
-Gesamtfrist für Anwendung und HTTP. SDK-Timeouts beginnen nicht als
-allgemeiner Resolver-Abbruchvertrag, und ein Signal, das der Prozess
-behandelt, beendet das Warten nicht. Ein eigener Resolver ist eine
-vertrauenswürdige interne Erweiterung und muss dieselbe vollständige,
-begrenzt überprüfbare Antwortsemantik erfüllen.
+Gesamtfrist für Anwendung und HTTP. SDK-Timeouts brechen eine
+Namensauflösung nicht ab, und ein Signal, das der Prozess behandelt,
+beendet das Warten nicht. Eine Namensauflösung während eines laufenden
+Transfers zählt zu dessen Timeouts; siehe :ref:`api-concurrency`. Ein
+eigener Resolver ist eine vertrauenswürdige interne Erweiterung und muss
+dieselbe vollständige, begrenzt überprüfbare Antwortsemantik erfüllen.
 
 Positive DNS-Memo-Einträge gelten höchstens fünf Sekunden und nie länger
 als die kleinste verbleibende TTL der benutzten Ketten. Auch ein Memo-Treffer
@@ -171,12 +172,13 @@ Vorgabe setzt, die keinem Redirect folgt, für ein Endpoint-Profil ohne
 Redirects oder mit :literal:`redirects.max` 0, folgt der Modus observe wie
 bisher, meldet aber weder diese Redirects noch die Vorgabe; ein Request, der
 eigene Redirects festlegt, wird beurteilt. Mit :literal:`redirects.max` von
-1 bis 4 meldet das Terminal das Standardmaximum von fünf eines Clients, der
-es behält, als :literal:`unverifiable` mit :literal:`redirect_forbidden`.
-Der Redirect eines Requests wird nicht beurteilt, wenn die Policybewertung
-seines Ziels den Request ablehnt oder ihn nicht prüfen kann: Der Modus
-:literal:`enforce` hätte diesen Request nicht gesendet, und seine Ablehnung ist
-bereits gemeldet. Eine Meldung :literal:`unverifiable` zu einer Option, etwa zu
+1 bis 4 senkt der Modus :literal:`enforce` die Vorgabe auf dieses Maximum. Der
+Modus observe meldet dann nur die Anfragen jenseits des Maximums, jede als
+:literal:`unverifiable` mit :literal:`redirect_forbidden`.
+Der Redirect einer Anfrage wird nicht beurteilt, wenn der Modus observe bereits
+gemeldet hat, dass der Modus :literal:`enforce` die Anfrage nicht gesendet
+hätte, oder wenn sich ihr Ziel nicht prüfen lässt. Eine Meldung
+:literal:`unverifiable` zu einer Option, etwa zu
 Redirects, die der Aufrufer bei :literal:`redirects.max` 0 setzt, hat diese
 Wirkung nicht: Der Redirect wird beurteilt und kann zusätzlich gemeldet werden.
 

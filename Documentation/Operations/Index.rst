@@ -120,18 +120,29 @@ scheme, port, resolver source and an internally generated correlation
 ID. According to :ref:`configuration-logging`, the host can be omitted,
 represented by an HMAC or explicitly logged in clear text.
 
-Bodies, headers, cookies, credentials, queries, complete URLs, certificate or
-key paths and request objects are not part of the event format. The correlation
-ID is not taken from an arbitrary incoming header. By default, allowed decisions
-are not sampled for logging. Denial events are rate limited per reporter and
-time window; counters continue to record every decision with bounded labels.
-Reporter counters live in the instance and need a separate metrics integration
-for centralized long-term reporting. Logger failures do not change
-authorization. When a log writer cannot be created, for example because its log
-file belongs to another user, the guard logs none of its decisions, and no
-message names the cause: check after the setup that a refused request leaves an
-entry. A middleware between the two guard layers that waits synchronously for
-the request can cause two events for one refusal.
+Bodies, headers, cookies, credentials, queries, complete URLs,
+certificate or key paths and request objects are not part of the event
+format. The correlation ID is random and not taken from an incoming
+header. All events that one request causes carry the same ID, for example
+its :literal:`allow` and the later refusal of its redirect. A redirect that
+is followed is a request of its own, with an ID of its own. The ID has 24
+hexadecimal digits. The ID of a request that a log writer sends while it writes
+such an event has 26, and one of 28 digits belongs to a request that may be one
+of these, see :ref:`api-sdk-options`.
+
+By default, allowed decisions are not sampled for logging. Denial events
+are rate limited per reporter and time window; counters continue to record
+every decision with bounded labels. These counters end with the PHP
+process: :php:`DecisionReporter::metrics()` returns them to code of the
+same process, and an evaluation over a longer time needs the log. Logger
+failures do not change authorization. When a log writer cannot be created, the
+guard logs none of its decisions. If TYPO3 cannot open the log file, for example
+because the file or its folder belongs to another user, the TYPO3 log normally
+holds a PHP warning with the name of the file. In other cases, for example if the
+folder does not exist and cannot be created, no message names the cause. Check
+after the setup that a refused request leaves an entry. A middleware
+between the two guard layers that waits synchronously for the request can cause
+two events for one refusal.
 
 In :literal:`observe` mode, :literal:`would_deny` indicates a detected
 policy violation. This includes a redirect response that
@@ -141,35 +152,14 @@ can still stop the request, for example at the maximum number of redirects.
 A request that follows is evaluated on its own. Observe mode keeps the redirect
 defaults of Guzzle and of the TYPO3 Core; :ref:`security-redirects` lists
 what it reports where :literal:`enforce` mode installs other defaults.
-It does not report what a middleware between the two layers of the guard
-changes, for example one in the setting :literal:`HTTP.handler`: another origin,
-or a method, body or header that Public Fetch does not permit.
-:literal:`enforce` mode refuses such a request with
-:literal:`authority_mismatch` or :literal:`option_forbidden`. Test a project
-with such a middleware in :literal:`enforce` mode on a staging system before you
-change the mode.
+It also includes a request that a middleware between the two handlers of the
+guard changes in a way that :literal:`enforce` mode refuses: another origin
+(:literal:`authority_mismatch`), replaced options (:literal:`grant_invalid`),
+or a method, body or header that Public Fetch does not permit
+(:literal:`option_forbidden`). Such a request is reported once, with the
+reason that :literal:`enforce` mode would report, and it is still sent.
 :literal:`unverifiable` indicates missing verifiable transport binding or
 resolution. These events do not prove an enforced safe connection.
-
-.. _operations-language-packs:
-
-Language packs and the scheduler
-================================
-
-On TYPO3 13.4 and on 14.3.0 to 14.3.7, a scheduler task that runs the command
-:literal:`language:update` fails with :literal:`configuration_invalid`. The
-command then builds a second service container in the running process, and
-the guard accepts only the registration of the first one. Run the command
-directly instead, for example from the cron table of the system:
-
-.. code-block:: bash
-    :caption: Command to run in place of the scheduler task
-
-    vendor/bin/typo3 language:update
-
-From TYPO3 14.3.8 on, the guard accepts the task. Whether the command runs
-directly or in the task, the policy judges its requests and can refuse the
-server of the language packs.
 
 .. _operations-rollback:
 

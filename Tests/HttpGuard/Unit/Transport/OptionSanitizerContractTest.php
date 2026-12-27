@@ -87,8 +87,11 @@ final class OptionSanitizerContractTest extends TestCase
         foreach (['v4', 'v6'] as $value) {
             yield 'resolution:' . $value => [['force_ip_resolve' => $value]];
         }
-        foreach (['none', 'eager', 'wait', 'require_eager', 'require_wait'] as $value) {
+        foreach (['eager', 'wait', 'require_eager', 'require_wait'] as $value) {
             yield 'multiplex:' . $value => [['multiplex' => $value]];
+        }
+        foreach ([0, 0.0, 0.25, 1000, 86_400_000] as $value) {
+            yield 'delay:' . get_debug_type($value) . ':' . $value => [['delay' => $value]];
         }
         foreach ([['http'], ['https'], ['https', 'http']] as $value) {
             yield 'protocols:' . implode(',', $value) => [['protocols' => $value]];
@@ -141,7 +144,8 @@ final class OptionSanitizerContractTest extends TestCase
 
     public static function filesByUrl(): iterable
     {
-        foreach (['verify', 'cert', 'ssl_key', 'sink'] as $name) {
+        // Guzzle keeps the sink of a request with a digest login under the last name.
+        foreach (['verify', 'cert', 'ssl_key', 'sink', '__guzzle_auth_original_sink'] as $name) {
             yield $name => [$name, static fn (string $url): string => $url];
             yield $name . ' with TLS in capital letters' => [$name, static fn (string $url): string => str_replace('ftp:', 'FTPS:', $url)];
         }
@@ -286,8 +290,12 @@ final class OptionSanitizerContractTest extends TestCase
                 yield $name . ':bad:' . $i => [[$name => $value], 'option_forbidden'];
             }
         }
-        foreach ([-1, 0.25, '0', []] as $i => $value) {
+        foreach ([-1, -0.25, INF, NAN, '0', true, []] as $i => $value) {
             yield 'delay:bad:' . $i => [['delay' => $value], 'option_forbidden'];
+        }
+        foreach ([false, 1, [], new stdClass()] as $i => $value) {
+            yield 'sink:bad:' . $i => [['sink' => $value], 'option_forbidden'];
+            yield 'sink of a digest login:bad:' . $i => [['__guzzle_auth_original_sink' => $value], 'option_forbidden'];
         }
         foreach (['__redirect_count' => 5, '__guzzle_digest_retries' => 2, 'retries' => 1000] as $name => $max) {
             foreach ([-1, $max + 1, 0.0, '0'] as $i => $value) {
@@ -300,7 +308,7 @@ final class OptionSanitizerContractTest extends TestCase
         yield 'numeric option key' => [[0 => true], 'option_forbidden'];
         yield 'untrusted handler without expected identity' => [['handler' => HandlerStack::create()], 'option_forbidden'];
         yield 'explicit null handler is not absence' => [['handler' => null], 'option_forbidden'];
-        foreach (['3', '3.0', 3, 1.0, false, [], new stdClass()] as $i => $value) {
+        foreach (['3', '3.0', 3, 3.0, 1, '1', 1.5, NAN, '', null, false, [], new stdClass()] as $i => $value) {
             yield 'version:bad:' . $i => [['version' => $value], 'option_forbidden'];
         }
         foreach ([
@@ -338,17 +346,29 @@ final class OptionSanitizerContractTest extends TestCase
                 yield $name . ':' . $value => [[$name => $value]];
             }
         }
-        foreach (['1.0', '1.1', '2', '2.0', 2, 1.1, 2.0] as $i => $value) {
+        foreach (['1.0', '1.1', '2', '2.0', 2, 1.0, 1.1, 2.0] as $i => $value) {
             yield 'version:' . $i => [['version' => $value]];
         }
         foreach (['', null, []] as $i => $value) {
             yield 'direct proxy:' . $i => [['proxy' => $value]];
         }
-        yield 'zero scheduling' => [['stream' => false, 'debug' => false, 'idn_conversion' => false, 'delay' => 0.0]];
+        yield 'switched off' => [['stream' => false, 'debug' => false, 'idn_conversion' => false]];
+        yield 'multiplexing switched off, which every attempt with its own handler is' => [['multiplex' => 'none']];
+        yield 'allowed hosts from the settings of TYPO3' => [['allowed_hosts' => ['webhook' => ['hooks.example.org']]]];
+        yield 'path that Guzzle 8 keeps during a digest login' => [['__guzzle_auth_original_sink' => '/synthetic/output']];
+        yield 'stream that Guzzle 8 keeps during a digest login' => [['__guzzle_auth_original_sink' => Utils::streamFor('synthetic body')]];
         yield 'cookie jar' => [['cookies' => new CookieJar()]];
         yield 'higher layer basic authentication' => [['auth' => ['synthetic-user', 'synthetic-pass', 'basic']]];
         yield 'unspecified authentication mode' => [['auth' => ['synthetic-user', 'synthetic-pass']]];
         yield 'base URI cannot reroute a resolved request' => [['base_uri' => 'https://ignored.test']];
+    }
+
+    /** A request names a version of its own, which counts when no option replaces it. */
+    public function testTheVersionOfTheRequestIsCheckedAsWell(): void
+    {
+        self::assertSame(['proxy' => '', 'protocols' => ['http', 'https']], (new OptionSanitizer())->sanitize(new Request('GET', 'https://guard.test', version: '1.0'), []));
+        $this->expectExceptionObject(new PolicyException('option_forbidden'));
+        (new OptionSanitizer())->sanitize(new Request('GET', 'https://guard.test', version: '3'), []);
     }
 
     #[DataProvider('redirectSettings')]

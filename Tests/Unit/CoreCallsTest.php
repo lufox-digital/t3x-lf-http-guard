@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\LfHttpGuard\Tests\Unit;
 
+use ArrayObject;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -38,6 +39,8 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\UriInterface;
 use ReflectionProperty;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
@@ -287,6 +290,56 @@ final class CoreCallsTest extends TestCase
         self::assertSame(204, GeneralUtility::makeInstance(RequestFactory::class, $clients)->request('https://api.example/')->getStatusCode());
         self::assertCount(0, $handler);
         self::assertSame([], $reported);
+    }
+
+    #[DataProvider('fragments')]
+    public function testAnAnchorIsNoPartOfTheTarget(string $url, string $sent): void
+    {
+        /** @var ArrayObject<int,UriInterface> $seen */
+        $seen = new ArrayObject();
+        // The handler of an extension that answers by itself stands for the network.
+        $network = static fn (callable $next): callable => static function (RequestInterface $request) use ($seen): PromiseInterface {
+            $seen->append($request->getUri());
+
+            return Create::promiseFor(new Response(204));
+        };
+        foreach (['enforce', 'observe', 'disabled'] as $mode) {
+            $this->fixture?->restore();
+            $fixture = $this->start(['mode' => $mode], ['handler' => ['network' => $network]]);
+            self::assertSame(204, $fixture->guarded->request($url)->getStatusCode(), $mode);
+        }
+        self::assertSame([$sent, $sent, $sent], array_map(static fn (UriInterface $uri): string => (string) $uri->withFragment(''), $seen->getArrayCopy()));
+        self::assertSame('', $seen[0]->getFragment());
+        self::assertSame($seen[2]->getFragment(), $seen[1]->getFragment(), 'Observe mode sends what the caller asked for');
+    }
+
+    /** @return iterable<string,array{string,string}> */
+    public static function fragments(): iterable
+    {
+        yield 'anchor' => ['https://api.example/page?a=1#prices', 'https://api.example/page?a=1'];
+        yield 'empty anchor' => ['https://api.example/page#', 'https://api.example/page'];
+        yield 'directly after the host' => ['https://api.example#top', 'https://api.example'];
+        yield 'what only an anchor may hold' => ["https://api.example/#:~:text=\u{fc}ber uns\\", 'https://api.example/'];
+        yield 'another host behind the anchor' => ['https://api.example#@erp.test/', 'https://api.example'];
+        yield 'second number sign' => ['https://api.example/a#b#c', 'https://api.example/a'];
+    }
+
+    #[DataProvider('refusedBeforeTheAnchor')]
+    public function testAnAnchorHidesNothingThatStandsBeforeIt(string $url, string $reason): void
+    {
+        self::assertSame($reason, $this->refusal($this->start()->guarded, $url));
+    }
+
+    /** @return iterable<string,array{string,string}> */
+    public static function refusedBeforeTheAnchor(): iterable
+    {
+        yield 'forbidden address' => ['https://erp.test/#prices', 'address_forbidden'];
+        yield 'backslash' => ['https://api.example\#@erp.test/', 'invalid_target'];
+        yield 'credentials' => ['https://user:secret@api.example/#prices', 'invalid_target'];
+        yield 'space' => ['https://api.example/a b#prices', 'invalid_target'];
+        yield 'no host' => ['https://#api.example/', 'invalid_target'];
+        yield 'only an anchor' => ['#https://api.example/', 'invalid_target'];
+        yield 'scheme' => ['ftp://api.example/#prices', 'scheme_forbidden'];
     }
 
     /**

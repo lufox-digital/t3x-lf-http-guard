@@ -206,7 +206,7 @@ final class ContainerClientTest extends TestCase
         self::assertSame('project', $client->sendRequest(new Request('GET', self::ALLOWED))->getHeaderLine('X-Handler'));
         $client->getConfig('handler')->setHandler($this->network()(static fn (): null => null));
         self::assertSame($mode === 'enforce' ? 'authority_mismatch' : null, $this->refusal($client, self::ALLOWED . 'moved'));
-        self::assertSame(['enforce' => ['authority_mismatch'], 'observe' => ['address_forbidden'], 'disabled' => []][$mode], ClientLogWriter::$reasons);
+        self::assertSame($mode === 'disabled' ? [] : ['authority_mismatch'], ClientLogWriter::$reasons);
     }
 
     /**
@@ -628,14 +628,15 @@ final class ContainerClientTest extends TestCase
         ClientLogWriter::$sends = true;
         self::assertSame('address_forbidden', $this->refusal($container->get(ClientInterface::class)));
         self::assertSame(['address_forbidden', 'address_forbidden'], ClientLogWriter::$reasons);
-        // The limit ends with the entry.
+        // The refusal of the log server is logged once a minute.
         self::assertSame('address_forbidden', $this->refusal($container->get(ClientInterface::class)));
-        self::assertCount(4, ClientLogWriter::$reasons);
+        self::assertCount(3, ClientLogWriter::$reasons);
     }
 
     /**
      * The guard decides about the request of such a writer only after the writer has returned. An endless chain of these
      * decisions would use up the entries of a minute, and the refusals of the application would be missing in the log.
+     * The refusal of the log server is logged once a minute.
      */
     public function testALogWriterThatDoesNotWaitLeavesTheRefusalsOfTheApplicationInTheLog(): void
     {
@@ -653,7 +654,7 @@ final class ContainerClientTest extends TestCase
                 self::assertSame('address_forbidden', $refusal->reasonCode());
             }
         }
-        self::assertSame([7001 => 5, 7002 => 5], array_count_values(ClientLogWriter::$ports));
+        self::assertSame([7001 => 5, 7002 => 1], array_count_values(ClientLogWriter::$ports));
     }
 
     /**

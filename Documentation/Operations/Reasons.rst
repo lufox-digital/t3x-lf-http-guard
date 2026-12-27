@@ -15,7 +15,7 @@ investigation; it does not permit an automatic replacement transport.
       - Trigger
       - Next check
     * - :literal:`invalid_target`
-      - Invalid URI, forbidden raw syntax, userinfo or fragment.
+      - Invalid URI, forbidden raw syntax or userinfo.
       - Inspect the original string before PSR-7 construction.
     * - :literal:`scheme_forbidden`
       - Scheme other than HTTP or HTTPS.
@@ -58,7 +58,8 @@ investigation; it does not permit an automatic replacement transport.
       - Forbidden redirect origin, downgrade or invalid redirect option.
       - Inspect the actual Location and profile rules.
     * - :literal:`configuration_invalid`
-      - Schema error, inconsistent registry or middleware position, or a
+      - Schema error, inconsistent registry or middleware position, a request
+        factory that code created with a client factory class of its own, or a
         request of the RequestFactory or of the container's HTTP client before
         the guard is registered. Also a policy without a value, or one that
         lacks an option of the former key :literal:`nr_http_guard` or sets it
@@ -71,7 +72,9 @@ investigation; it does not permit an automatic replacement transport.
         :file:`ext_localconf.php` does not tolerate running twice, for
         example because it assigns the whole array :literal:`HTTP.handler`
         instead of adding a key, or changes the policy on the second run
-        with :php:`array_merge_recursive()`. If it occurs right after an
+        with :php:`array_merge_recursive()`, or whether a listener for the
+        :php:`BootCompletedEvent` changes the policy without the entry
+        :literal:`before: 'lf-http-guard/register'`. If it occurs right after an
         extension was activated, either the new extension added a handler
         behind the guard, which works from the next request on, or an active
         extension replaces the whole array :literal:`HTTP.handler`. That

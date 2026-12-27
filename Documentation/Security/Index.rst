@@ -100,9 +100,10 @@ two record types, sequential resolution can theoretically take up
 to 54 seconds plus local overhead. This is not a guaranteed total
 deadline for the application and HTTP. SDK timeouts do not provide
 a general resolver cancellation contract, and a signal that the
-process handles does not end the wait. A custom resolver is a
-trusted internal extension and must preserve the same complete,
-bounded and verifiable response semantics.
+process handles does not end the wait. A lookup during a running
+transfer counts against its timeouts; see :ref:`api-concurrency`. A
+custom resolver is a trusted internal extension and must preserve the
+same complete, bounded and verifiable response semantics.
 
 Positive DNS memo entries last at most five seconds and never longer
 than the smallest remaining TTL in the chains. A memo hit still passes
@@ -169,12 +170,13 @@ to five redirects. Where :literal:`enforce` mode installs a default that
 follows none, for an endpoint profile without redirects or with
 :literal:`redirects.max` set to 0, observe mode follows as before but
 reports neither these redirects nor that default; a request that sets its
-own redirects is judged. With :literal:`redirects.max` from 1 to 4, the
-terminal reports the default maximum of five of a client that keeps it as
-:literal:`unverifiable` with :literal:`redirect_forbidden`. The redirect of
-a request is not judged when the policy evaluation of its target refuses the
-request or cannot verify it: :literal:`enforce` mode would not have sent that
-request, and its refusal has been reported. An :literal:`unverifiable` report
+own redirects is judged. With :literal:`redirects.max` from 1 to 4,
+:literal:`enforce` mode lowers the default to that maximum. Observe mode then
+reports only the requests beyond the maximum, each as :literal:`unverifiable`
+with :literal:`redirect_forbidden`. The redirect of
+a request is not judged when observe mode has already reported that
+:literal:`enforce` mode would not have sent the request, or when its target
+cannot be verified. An :literal:`unverifiable` report
 about an option, such as redirects that the caller sets with
 :literal:`redirects.max` 0, does not have that effect: the redirect is judged
 and can be reported in addition.

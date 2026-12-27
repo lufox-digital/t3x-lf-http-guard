@@ -4,6 +4,110 @@
 Changelog
 =========
 
+.. _changelog-unreleased:
+
+Unreleased
+==========
+
+The command :literal:`language:update` runs as a scheduler task. On TYPO3 13.4,
+and on 14.3 before 14.3.8, it stopped with :literal:`configuration_invalid`,
+because the Core boots a second container in the same process for it and the
+guard refused the handlers of the first one. The guard recognizes the handlers
+that the same process registered for the same policy.
+
+A URL with an anchor, such as
+:literal:`https://www.example.org/page#prices`, is accepted in a request, a
+redirect and :literal:`http-guard:policy-check`. The guard refused it, so the
+link validator of TYPO3 reported working links as broken. The fragment is not
+part of the target: the guard removes it before the check and requests exactly
+what it checked. See :ref:`api-raw-uri`.
+
+Each client sends only its own requests. TYPO3 creates a client for almost
+every request, and all of them shared one list of waiting requests. When code
+dropped the promise of a :php:`requestAsync()` call, for example because an
+exception left the method before :php:`wait()`, the next guarded request of any
+other code sent the dropped one as well. Requests that several clients send
+with :php:`requestAsync()` no longer progress at the same time; use one client
+for requests that should run in parallel. See :ref:`api-concurrency`.
+
+The names of all waiting requests are resolved before the first of them is
+sent. The lookup for the second of two parallel requests ran while the first
+one was already waiting for its answer, so a slow name server let the first
+request fail with a timeout, although its server had answered.
+
+The guard accepts four options that it refused before. Guzzle's retry middleware
+sets :literal:`delay` for every further attempt, so no retry worked; in
+:literal:`enforce` mode, a delayed request is resolved and judged when it is
+sent. The setting :literal:`allowed_hosts` in a client that an extension builds
+from the complete :literal:`HTTP` settings, the :literal:`sink` of the caller
+during a digest login with Guzzle 8 and :literal:`multiplex` with the value
+:literal:`none` cannot change the route of a request. See
+:ref:`api-refused-options`.
+
+The package can be installed next to packages that still need
+:literal:`psr/http-message` 1.1, as TYPO3 13.4 and 14.3 permit. It insisted on
+version 2.0 before, so Composer refused the installation.
+
+The log writers are not called for each decision on a request that a log writer
+sends while it writes an event of the guard, whether it waits for the answer or
+not. Such decisions are only counted, except for one refusal per minute. Every
+entry about a refusal caused a second one when the policy refused the log
+server. When the guard cannot tell whose request it is, because a promise
+callback gets a value made from the answer, such as a token, it logs a refusal
+once a minute for each server and reason. A decision reporter of your own
+recognizes the requests of the log writer by the new property :php:`nested` of
+:php:`DecisionEvent`. See :ref:`api-sdk-options`.
+
+A refusal of the application is logged also while a log writer sends an entry,
+for example in a pool of requests. The log missed it when a promise callback
+started the request to the server named in that entry and the policy refused it
+for the same reason. See :ref:`api-sdk-options`.
+
+The number :php:`1.0` is accepted as HTTP version, as with Guzzle alone. With
+:literal:`HTTP.version` set to it, :php:`send()`, :php:`sendRequest()`, bound
+clients and Public Fetch failed with :literal:`option_forbidden`.
+
+All events that one request causes carry the same correlation ID in the
+decision log. So do the events of one file transfer operation or one socket
+call. Every event had an ID of its own, so nobody could tell that an
+:literal:`allow` and a later refusal of the redirect belong to one request. See
+:ref:`operations-logging`.
+
+:php:`PolicyEngine::hostAllowed()`,
+:php:`OutboundPolicyEvaluatorInterface` and
+:php:`GuardedClientFactory::publicClient()` are removed. Nothing used them, and
+no page of this manual named them.
+
+Observe mode reports every request that enforce mode refuses because of a
+middleware between the two handlers of the guard: another host, port or scheme
+(:literal:`authority_mismatch`), replaced options or an option reserved for the
+guard (:literal:`grant_invalid`), and a method, body or header that Public
+Fetch does not permit (:literal:`option_forbidden`). It reported such requests
+as allowed before, or an option as :literal:`unverifiable`, so they failed only
+after the switch to enforce mode. The requests are still sent. See
+:ref:`operations-logging`.
+
+With :literal:`redirects.max` from 1 to 4, observe mode reports only the
+requests beyond that maximum. Before, every request caused an additional
+:literal:`unverifiable` event with :literal:`redirect_forbidden`, although
+enforce mode lowers the default of TYPO3 and Guzzle itself and sends the
+request. See :ref:`security-redirects`.
+
+The reported reason and address class are the same for every order of the
+addresses in a DNS answer. The check stopped at the first refused address, so
+the same name was reported once as :literal:`private_ipv4` and once as
+:literal:`mixed`, and with an endpoint profile once as
+:literal:`endpoint_mismatch` and once as :literal:`address_forbidden`. The
+decision itself did not depend on the order.
+
+When a server breaks off its answer within the headers, this no longer counts as
+a refusal. Guzzle before 7.17.3 and 8.6.3 repeats such a request itself. The
+guard permits one attempt for each decision, so in enforce mode it failed with
+:literal:`transport_unsupported`, although the policy allows the server. It now
+fails with an exception of Guzzle that names this cause, as it does with a newer
+Guzzle, and is still sent once. In observe and disabled mode, Guzzle repeats it
+as before.
+
 .. _changelog-031:
 
 Version 0.3.1 (2026-12-27)

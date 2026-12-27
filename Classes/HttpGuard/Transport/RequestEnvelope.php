@@ -14,12 +14,21 @@ use LogicException;
 
 final readonly class RequestEnvelope
 {
+    /** Request options that only the guard may set, between its two handlers. */
+    public const RESERVED_OPTIONS = [
+        'lf_http_guard_context'    => true,
+        'lf_http_guard_envelope'   => true,
+        'lf_http_guard_invocation' => true,
+        'lf_http_guard_grant'      => true,
+    ];
+
     /** @param HandlerStack<covariant callable(\Psr\Http\Message\RequestInterface, array<array-key, mixed>): \GuzzleHttp\Promise\PromiseInterface>|null $expectedHandler */
     public function __construct(
         public string $origin,
         public string $scheme,
         public ?HandlerStack $expectedHandler,
         public bool $publicFetch = false,
+        public ?string $correlationId = null,
     ) {}
 
     private function __clone() {}

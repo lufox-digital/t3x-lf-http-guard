@@ -15,7 +15,7 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
       - Auslöser
       - Nächster Prüfschritt
     * - :literal:`invalid_target`
-      - Ungültige URI, verbotene rohe Syntax, Userinfo oder Fragment.
+      - Ungültige URI, verbotene rohe Syntax oder Userinfo.
       - Ursprünglichen String vor PSR-7-Erstellung untersuchen.
     * - :literal:`scheme_forbidden`
       - Anderes Scheme als HTTP/HTTPS.
@@ -61,11 +61,12 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
       - Verbotene Redirect-Origin, Downgrade oder ungültige Redirectoption.
       - Tatsächliche Location und Profilregeln untersuchen.
     * - :literal:`configuration_invalid`
-      - Schemafehler, widersprüchliche Registry oder Middlewareposition oder ein
-        Request der RequestFactory oder des HTTP-Clients im Container, bevor
-        der Guard registriert ist. Auch eine Policy ohne Wert oder eine, in der
-        eine Option des früheren Schlüssels :literal:`nr_http_guard` fehlt oder
-        einen anderen Wert hat.
+      - Schemafehler, widersprüchliche Registry oder Middlewareposition, eine
+        Request-Factory, die Code mit einer eigenen Client-Factory-Klasse
+        erzeugt hat, oder ein Request der RequestFactory oder des HTTP-Clients
+        im Container, bevor der Guard registriert ist. Auch eine Policy ohne
+        Wert oder eine, in der eine Option des früheren Schlüssels
+        :literal:`nr_http_guard` fehlt oder einen anderen Wert hat.
       - :literal:`config-check`, :literal:`doctor` und Serviceverdrahtung
         prüfen; fehlerhaften Deploymentstand beheben. Nach einem Update zuerst
         die Schritte unter :ref:`installation-update` ausführen. Für den
@@ -75,7 +76,9 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
         :file:`ext_localconf.php` es nicht verträgt, zweimal zu laufen, zum
         Beispiel weil sie das ganze Array :literal:`HTTP.handler` zuweist,
         statt einen Schlüssel zu ergänzen, oder die Policy beim zweiten Lauf
-        mit :php:`array_merge_recursive()` verändert. Tritt der Grund direkt
+        mit :php:`array_merge_recursive()` verändert, oder ob ein Listener für
+        das :php:`BootCompletedEvent` die Policy ohne den Eintrag
+        :literal:`before: 'lf-http-guard/register'` ändert. Tritt der Grund direkt
         nach dem Aktivieren einer Extension auf, hat entweder die neue
         Extension einen Handler hinter dem Guard ergänzt, was ab dem
         nächsten Request funktioniert, oder eine aktive Extension ersetzt
