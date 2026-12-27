@@ -23,7 +23,7 @@ installieren:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
@@ -34,7 +34,7 @@ Guzzle 8.5.4, lehnt Composer den ersten Befehl ab. Dann beide mit aktualisieren:
 .. code-block:: bash
     :caption: Mit einem älteren Guzzle in der Lock-Datei
 
-    composer require --no-update lufox/lf-http-guard:^0.3
+    composer require --no-update lufox/lf-http-guard:^0.3.1
     composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
 
 Die Option :literal:`--with-all-dependencies`, die Composer vorschlägt, nicht
@@ -46,7 +46,7 @@ ist, deshalb zuerst Composer selbst aktualisieren.
 
 Composer registriert die Extension automatisch. Nach dem Neuaufbau der
 Caches gilt für gewöhnliche RequestFactory-Aufrufe der geschützte
-Standardmodus. Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Die
+Standardmodus. Version 0.3.1 ist eine Alpha-Version zur Evaluierung. Die
 aufgelösten Dependencies sind vor dem Deployment mit
 :ref:`installation-requirements` abzugleichen. Eine separate
 HTTP-Guard-Bibliothek ist nicht nötig.
@@ -223,7 +223,7 @@ aktualisiert sie auf 0.3.0 oder eine spätere Version; den Umstieg beschreibt
 :ref:`rename-lufox`.
 
 Welche Versionen der Extension Composer installiert, entscheidet die
-Versionsbedingung. Mit :literal:`^0.3` aus :ref:`installation-composer` bleibt
+Versionsbedingung. Mit :literal:`^0.3.1` aus :ref:`installation-composer` bleibt
 :literal:`composer update` bei 0.3.x und nennt keine spätere Version;
 :literal:`composer outdated lufox/lf-http-guard` nennt sie. Benötigt eine spätere
 Version 0.3.x ein neueres Guzzle, als die Lock-Datei enthält, bleibt
