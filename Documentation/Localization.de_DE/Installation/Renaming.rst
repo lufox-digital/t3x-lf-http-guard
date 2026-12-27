@@ -401,13 +401,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     darf in keinem Modus :literal:`configuration_invalid` melden. Der Exitcode 2 in
     den Modi :literal:`observe` und :literal:`disabled` kommt nicht vom Umstieg, der
     Ursachencode :literal:`proxy_unsupported` wegen eines Proxys auch nicht: Die alte
-    Version meldet beides ebenfalls. Nennt :literal:`message` eine HTTP-Einstellung
-    von TYPO3, diese Einstellung korrigieren. Mit ihr scheiterten Anfragen auch
-    vorher, die alte Version meldete das aber nicht; siehe
-    :ref:`operations-http-settings`. Startet TYPO3 nicht oder schlägt
-    :literal:`doctor` auf andere Weise fehl, und keine Meldung nennt eine Option der
-    Policy, die Einträge für den Event-Listener und die vier Stellen aus Schritt 5
-    prüfen, auch in Extensions anderer Anbieter.
+    Version meldet beides ebenfalls. Gibt es keinen Proxy und nennt
+    :literal:`message` eine HTTP-Einstellung von TYPO3, diese Einstellung
+    korrigieren. Mit ihr scheiterten Anfragen auch vorher, die alte Version nannte
+    sie aber nicht; siehe :ref:`operations-http-settings`. Startet TYPO3 nicht oder
+    schlägt :literal:`doctor` auf andere Weise fehl, und keine Meldung nennt eine
+    Option der Policy, die Einträge für den Event-Listener und die vier Stellen aus
+    Schritt 5 prüfen, auch in Extensions anderer Anbieter.
 
     Danach zwei echte Anfragen senden, eine erlaubte und eine verbotene, und die
     verbotene im Entscheidungsprotokoll suchen. :ref:`installation-check` beschreibt
