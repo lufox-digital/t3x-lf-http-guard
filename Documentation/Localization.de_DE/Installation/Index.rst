@@ -197,6 +197,20 @@ Die Projektprüfung muss den tatsächlich verwendeten RequestFactory- oder
 gebundenen Client aufrufen. Ein erfolgreicher Diagnosebefehl beweist keinen
 beliebigen SDK-Pfad.
 
+Zwei statische Routen können diese Anfragen ohne eigenen PHP-Code senden. Beide in
+der Site-Konfiguration unter :guilabel:`Statische Routen` mit dem Typ
+:guilabel:`Seite, Datei oder URL` anlegen: eine mit einer öffentlichen URL und eine
+mit :literal:`http://127.0.0.1:9/`. Beim Aufruf der Adresse einer solchen Route ruft
+TYPO3 deren URL mit der RequestFactory ab. Die erste Adresse zeigt die Antwort des
+öffentlichen Ziels. Im Modus :literal:`enforce` endet die zweite mit dem Status 500,
+und das Entscheidungsprotokoll enthält danach ein Ereignis mit der
+:literal:`decision` :literal:`deny` und dem Ursachencode
+:literal:`address_forbidden`. Im Modus :literal:`observe` lautet die
+:literal:`decision` :literal:`would_deny`, und die Anfrage wird gesendet. Ein Status 500
+zeigt dann nur, dass unter dieser Adresse nichts antwortet. Im Modus
+:literal:`disabled` gibt es normalerweise kein Ereignis. Beide Routen danach wieder
+entfernen.
+
 .. _installation-update:
 
 Updates und Deinstallation
