@@ -24,7 +24,7 @@ to verified IP addresses.
 
 Version 0.2.1 is an alpha release. It includes the security core, the TYPO3
 adapter, the address rules and this manual in **one** extension with the key
-:literal:`nr_http_guard`. A classic installation requires neither a Composer
+:literal:`lf_http_guard`. A classic installation requires neither a Composer
 command nor an additional HTTP Guard package.
 
 .. _http-guard-start:
@@ -37,13 +37,13 @@ For a Composer project, install the published 0.2 series and rebuild caches:
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require netresearch/nr-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.2.1
     vendor/bin/typo3 cache:flush
 
 Composer registers the extension automatically. If it refuses the first command
 because of an older Guzzle, see :ref:`installation-composer`. For a classic
-installation, install :literal:`nr_http_guard` from
-`TER <https://extensions.typo3.org/extension/nr_http_guard>`_, then activate
+installation, install :literal:`lf_http_guard` from
+`TER <https://extensions.typo3.org/extension/lf_http_guard>`_, then activate
 it in the Extension Manager and rebuild caches.
 Default protection is active without endpoint configuration.
 See :ref:`installation` for requirements and diagnostics.

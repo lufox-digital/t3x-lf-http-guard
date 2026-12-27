@@ -4,7 +4,7 @@
 Using clients
 =============
 
-The public interfaces use the :php:`Netresearch\HttpGuard` namespace and
+The public interfaces use the :php:`Lufox\HttpGuard` namespace and
 are provided through TYPO3 services. Applications should inject bound
 PSR-18 clients or Public Fetch. The internal Guzzle client and its
 progress and cancellation driver belong together; they do not provide
@@ -54,7 +54,7 @@ request.
 Bound integration clients
 =========================
 
-.. php:class:: Netresearch\HttpGuard\EndpointClientFactoryInterface
+.. php:class:: Lufox\HttpGuard\EndpointClientFactoryInterface
 
     .. php:method:: forEndpoint(string $configuredEndpointId)
         :returntype: Psr\Http\Client\ClientInterface
@@ -81,7 +81,7 @@ policy error with an unprotected replacement client.
 Public Fetch
 ============
 
-.. php:class:: Netresearch\HttpGuard\PublicFetchClientInterface
+.. php:class:: Lufox\HttpGuard\PublicFetchClientInterface
 
     .. php:method:: fetch(Psr\Http\Message\UriInterface $uri, string $method = 'GET')
         :returntype: Psr\Http\Message\ResponseInterface

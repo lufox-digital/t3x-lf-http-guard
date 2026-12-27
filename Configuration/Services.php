@@ -6,9 +6,9 @@
  */
 
 declare(strict_types=1);
-use Netresearch\NrHttpGuard\DependencyInjection\ContainerClientPass;
-use Netresearch\NrHttpGuard\Http\ContainerClientFactory;
-use Netresearch\NrHttpGuard\Http\RequestFactoryCompatibility;
+use Lufox\LfHttpGuard\DependencyInjection\ContainerClientPass;
+use Lufox\LfHttpGuard\Http\ContainerClientFactory;
+use Lufox\LfHttpGuard\Http\RequestFactoryCompatibility;
 use Psr\Http\Message\RequestFactoryInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -31,5 +31,5 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(RequestFactoryInterface::class, $replacement)->public();
     $builder->addCompilerPass(new ContainerClientPass(), PassConfig::TYPE_BEFORE_REMOVING);
     // The doctor command looks for this name: a container from the files of an earlier version, without the pass, does not have it.
-    $services->alias('nr_http_guard.guarded_clients', ContainerClientFactory::class)->public();
+    $services->alias('lf_http_guard.guarded_clients', ContainerClientFactory::class)->public();
 };

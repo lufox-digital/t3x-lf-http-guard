@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Transport;
+namespace Lufox\HttpGuard\Transport;
 
 use Closure;
 use Exception;
@@ -18,12 +18,12 @@ use GuzzleHttp\Promise\Promise;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\TransferStats;
 use LogicException;
-use Netresearch\HttpGuard\Cidr;
-use Netresearch\HttpGuard\ConnectionPlan;
-use Netresearch\HttpGuard\NativeOperation;
-use Netresearch\HttpGuard\PolicyEngine;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\RequestPolicyContext;
+use Lufox\HttpGuard\Cidr;
+use Lufox\HttpGuard\ConnectionPlan;
+use Lufox\HttpGuard\NativeOperation;
+use Lufox\HttpGuard\PolicyEngine;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\RequestPolicyContext;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionProperty;

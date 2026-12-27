@@ -4,7 +4,7 @@
 Allgemeine Optionen
 ===================
 
-Alle Werte sind relativ zu :literal:`EXTCONF.nr_http_guard` angegeben.
+Alle Werte sind relativ zu :literal:`EXTCONF.lf_http_guard` angegeben.
 Fehlende Felder erhalten die unten genannten Defaults.
 
 .. _configuration-mode:

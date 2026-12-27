@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use ArrayObject;
 use GuzzleHttp\Client;
@@ -19,21 +19,21 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use LogicException;
-use Netresearch\HttpGuard\{AddressClassifier, DecisionEvent, DecisionReporterInterface, PolicyEngine, PolicyException, PolicyRegistry, TargetNormalizer};
-use Netresearch\HttpGuard\Client\GuardedConnectionFactory;
-use Netresearch\NrHttpGuard\Client\EndpointClientFactory;
-use Netresearch\NrHttpGuard\Client\PublicFetchClient;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticsService;
-use Netresearch\NrHttpGuard\Diagnostics\LegacyConfigurationInventory;
-use Netresearch\NrHttpGuard\EventListener\RegisterGuardListener;
-use Netresearch\NrHttpGuard\Http\ContainerClientFactory;
-use Netresearch\NrHttpGuard\Http\CoreStackProvider;
-use Netresearch\NrHttpGuard\Http\MiddlewareRegistry;
-use Netresearch\NrHttpGuard\Http\RawRequestFactoryRegistration;
-use Netresearch\NrHttpGuard\Http\RequestFactoryCompatibility;
-use Netresearch\NrHttpGuard\Service\LibraryServiceFactory;
-use Netresearch\NrHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\HttpGuard\{AddressClassifier, DecisionEvent, DecisionReporterInterface, PolicyEngine, PolicyException, PolicyRegistry, TargetNormalizer};
+use Lufox\HttpGuard\Client\GuardedConnectionFactory;
+use Lufox\LfHttpGuard\Client\EndpointClientFactory;
+use Lufox\LfHttpGuard\Client\PublicFetchClient;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticsService;
+use Lufox\LfHttpGuard\Diagnostics\LegacyConfigurationInventory;
+use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
+use Lufox\LfHttpGuard\Http\ContainerClientFactory;
+use Lufox\LfHttpGuard\Http\CoreStackProvider;
+use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
+use Lufox\LfHttpGuard\Http\RawRequestFactoryRegistration;
+use Lufox\LfHttpGuard\Http\RequestFactoryCompatibility;
+use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -384,7 +384,7 @@ final class CoreCallsTest extends TestCase
                 $this->reported[] = $event->decision . ':' . $event->reasonCode;
             }
         };
-        $resolver = $this->createStub(\Netresearch\HttpGuard\ResolverInterface::class);
+        $resolver = $this->createStub(\Lufox\HttpGuard\ResolverInterface::class);
         $engine   = new PolicyEngine(new TargetNormalizer(), new AddressClassifier(), $resolver, $fixture->policy, $fixture->clock, $reporter);
         $class    = RequestFactoryCompatibility::replacementClass();
 

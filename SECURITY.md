@@ -3,8 +3,8 @@
 ## Supported scope
 
 HTTP Guard 0.2.1 is an alpha for evaluation. The published 0.2 series is available from
-[TER](https://extensions.typo3.org/extension/nr_http_guard) and
-[Packagist](https://packagist.org/packages/netresearch/nr-http-guard). No stable
+[TER](https://extensions.typo3.org/extension/lf_http_guard) and
+[Packagist](https://packagist.org/packages/lufox/lf-http-guard). No stable
 release is advertised. Supported PHP, Core and SDK semantic ranges are listed in
 [the installation manual](Documentation/Installation/Index.rst). Compatible
 patches and minors can run without a new extension release when the complete
@@ -84,6 +84,6 @@ This verification-only run did not republish or replace the release assets.
 The release SBOMs are supplemental repository inventories; separate production
 security jobs generate resolved dependency SBOMs. The archive provenance does not
 attest the release SBOMs. No SLSA level 3 certification or OpenSSF badge level is
-claimed. The [English manual](https://docs.typo3.org/p/netresearch/nr-http-guard/main/en-us/)
-and [German manual](https://docs.typo3.org/p/netresearch/nr-http-guard/main/de-de/)
+claimed. The [English manual](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/)
+and [German manual](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/)
 are published on docs.typo3.org; both sources are also included in the extension.

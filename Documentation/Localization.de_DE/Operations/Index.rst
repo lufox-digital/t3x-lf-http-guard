@@ -117,7 +117,7 @@ Entscheidungsprotokolle
 =======================
 
 Die TYPO3-Integration schreibt über den Loggerkanal
-:literal:`Netresearch.HttpGuard`. Der Reporter verwendet Ereignisversion 1
+:literal:`Lufox.HttpGuard`. Der Reporter verwendet Ereignisversion 1
 mit Zeitpunkt, Modus, Entscheidung, festem Reason-Code, Profil-ID,
 Policyrevision, Adressklasse, Scheme, Port, Resolverquelle und einer
 intern erzeugten Korrelations-ID. Ein Host kann gemäß

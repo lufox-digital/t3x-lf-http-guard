@@ -7,24 +7,24 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use Closure;
 use LogicException;
-use Netresearch\HttpGuard\Client\GuardedConnectionFactory;
-use Netresearch\HttpGuard\ConnectionClientFactoryInterface;
-use Netresearch\HttpGuard\FileTransferClientInterface;
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\Tests\Unit\Connection\Fixtures\HostKeys;
-use Netresearch\HttpGuard\TransferCredentials;
-use Netresearch\HttpGuard\Transport\NativeProbe;
-use Netresearch\HttpGuard\Transport\RuntimeCapabilityProbe;
-use Netresearch\NrHttpGuard\Client\ConnectionClientFactory;
-use Netresearch\NrHttpGuard\Command\AbstractGuardCommand;
-use Netresearch\NrHttpGuard\Command\ConnectionCheckCommand;
-use Netresearch\NrHttpGuard\EventListener\RegisterGuardListener;
-use Netresearch\NrHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\HttpGuard\Client\GuardedConnectionFactory;
+use Lufox\HttpGuard\ConnectionClientFactoryInterface;
+use Lufox\HttpGuard\FileTransferClientInterface;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\Tests\Unit\Connection\Fixtures\HostKeys;
+use Lufox\HttpGuard\TransferCredentials;
+use Lufox\HttpGuard\Transport\NativeProbe;
+use Lufox\HttpGuard\Transport\RuntimeCapabilityProbe;
+use Lufox\LfHttpGuard\Client\ConnectionClientFactory;
+use Lufox\LfHttpGuard\Command\AbstractGuardCommand;
+use Lufox\LfHttpGuard\Command\ConnectionCheckCommand;
+use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -124,9 +124,9 @@ final class ConnectionAdapterContractTest extends TestCase
         self::assertSame(
             [
                 'arguments' => [
-                    '$engine'   => '@Netresearch\HttpGuard\PolicyEngine',
-                    '$config'   => '@Netresearch\HttpGuard\GuardConfig',
-                    '$registry' => '@Netresearch\HttpGuard\PolicyRegistry',
+                    '$engine'   => '@Lufox\HttpGuard\PolicyEngine',
+                    '$config'   => '@Lufox\HttpGuard\GuardConfig',
+                    '$registry' => '@Lufox\HttpGuard\PolicyRegistry',
                 ],
             ],
             $services[GuardedConnectionFactory::class],

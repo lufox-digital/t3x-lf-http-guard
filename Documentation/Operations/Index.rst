@@ -115,7 +115,7 @@ registry or client update.
 Decision logs
 =============
 
-The TYPO3 integration uses the :literal:`Netresearch.HttpGuard` logging
+The TYPO3 integration uses the :literal:`Lufox.HttpGuard` logging
 channel. The reporter uses event version 1 with timestamp, mode,
 decision, fixed reason code, profile ID, policy revision, address class,
 scheme, port, resolver source and an internally generated correlation

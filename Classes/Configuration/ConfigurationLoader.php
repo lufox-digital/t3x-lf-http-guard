@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Configuration;
+namespace Lufox\LfHttpGuard\Configuration;
 
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\PolicyException;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyException;
 
 final class ConfigurationLoader
 {
@@ -29,7 +29,7 @@ final class ConfigurationLoader
         if (!is_array($extensions)) {
             throw new PolicyException('configuration_invalid');
         }
-        $data = $extensions['nr_http_guard'] ?? [];
+        $data = $extensions['lf_http_guard'] ?? [];
         if (!is_array($data)) {
             throw new PolicyException('configuration_invalid');
         }

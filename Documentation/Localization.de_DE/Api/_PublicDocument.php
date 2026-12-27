@@ -4,8 +4,8 @@ declare (strict_types=1);
 namespace Vendor\SitePackage\Service;
 
 use GuzzleHttp\Psr7\Uri;
-use Netresearch\HttpGuard\PublicFetchClientInterface;
-use Netresearch\HttpGuard\TargetNormalizer;
+use Lufox\HttpGuard\PublicFetchClientInterface;
+use Lufox\HttpGuard\TargetNormalizer;
 use Psr\Http\Message\ResponseInterface;
 final readonly class PublicDocument
 {

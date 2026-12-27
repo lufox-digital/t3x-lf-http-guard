@@ -244,7 +244,7 @@ läuft ein Handler dahinter nicht. Code, der dem Stack eines Clients mit
 :php:`push()` einen Handler hinzufügt, etwa um jeden Request zu signieren oder
 zu loggen, setzt ihn dorthin. In den Modi observe und disabled läuft ein solcher
 Handler und kann den Request ändern, nachdem der Guard ihn beurteilt hat.
-Stattdessen ist er mit :php:`before('nr/http-guard-terminal', ...)` oder
+Stattdessen ist er mit :php:`before('lf/http-guard-terminal', ...)` oder
 :php:`unshift()` hinzuzufügen.
 
 Die Extension kann keine beliebige PHP-Codeausführung einschließen.
@@ -254,10 +254,10 @@ Folgende Pfade benötigen eine eigene Integration:
   Handler in einem Listener für
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`. Der Listener einer anderen
   Extension für dasselbe Event kann vorher laufen: Sendet er Requests, braucht er
-  den Eintrag :literal:`after: 'nr-http-guard/register'`. Sobald ein Listener
+  den Eintrag :literal:`after: 'lf-http-guard/register'`. Sobald ein Listener
   einen solchen Eintrag hat, ruft TYPO3 alle Listener ohne Eintrag erst nach dem
   Guard auf. Deshalb braucht jeder Listener, der einen Handler ergänzt oder die
-  Policy ändert, den Eintrag :literal:`before: 'nr-http-guard/register'`. Läuft er
+  Policy ändert, den Eintrag :literal:`before: 'lf-http-guard/register'`. Läuft er
   zu spät, lässt der Handler Requests scheitern, und die Änderung der Policy
   bleibt ohne Wirkung und ohne Meldung. Im Modus enforce lehnen die geschützte
   RequestFactory und der HTTP-Client des Containers Aufrufe vor der Registrierung
@@ -275,7 +275,7 @@ Folgende Pfade benötigen eine eigene Integration:
   Container, den ein Projekt mit einer eigenen Factory oder mit einer Expression
   erzeugt.
 * Ein Client, aus dessen Stack Code den letzten Handler des Guards mit
-  :php:`remove('nr/http-guard-terminal')` entfernt hat. Er sendet ohne den Guard
+  :php:`remove('lf/http-guard-terminal')` entfernt hat. Er sendet ohne den Guard
   und ohne Meldung, auch im Modus enforce. Beim Client des Containers betrifft
   das jeden Service des Prozesses.
 * Eine RequestFactory der Klasse des Core. Code erhält sie von
