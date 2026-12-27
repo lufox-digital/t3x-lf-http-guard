@@ -405,10 +405,10 @@ Guzzle 7 um; Guzzle 8 lehnt sie ab. Siehe auch :ref:`operations-reasons`.
 PSR-7-Stream schreiben, ohne dass der Guard eine zusätzliche Kopie der
 Antwort anlegt.
 
-Eine URL in :literal:`verify`, :literal:`cert` oder :literal:`ssl_key` und eine
-FTP-URL in :literal:`sink` lehnt der Modus :literal:`enforce` mit
-:literal:`option_forbidden` ab: Um eine solche Datei anzusehen, würde PHP sich
-mit diesem Server verbinden.
+Jede URL außer :literal:`file://` in :literal:`verify`, :literal:`cert` oder
+:literal:`ssl_key` und eine FTP-URL in :literal:`sink` lehnt der Modus
+:literal:`enforce` mit :literal:`option_forbidden` ab: Um eine solche Datei
+anzusehen, würde PHP sich mit diesem Server verbinden.
 
 In den Callbacks eines Transfers nicht synchron auf denselben Transfer warten;
 siehe :ref:`api-nested-requests`.

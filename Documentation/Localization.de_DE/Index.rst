@@ -27,7 +27,7 @@ und Redirects werden geprüft. Erlaubte Verbindungen werden an die geprüften
 IP-Adressen gebunden. Das schließt die Lücke für DNS-Rebinding zwischen
 Prüfung und Verbindungsaufbau.
 
-Die Version 0.2.0 ist eine Alpha-Version zur Evaluierung; siehe
+Die Version 0.2.1 ist eine Alpha-Version zur Evaluierung; siehe
 :ref:`security-alpha`. Dieses Handbuch beschreibt den aktuellen Stand des
 Repositorys; :ref:`security-versions` nennt, worin die veröffentlichten
 Versionen abweichen.
@@ -51,11 +51,12 @@ Caches neu aufbauen:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
 
-Composer registriert die Extension automatisch. Bei einer klassischen
+Composer registriert die Extension automatisch. Lehnt es den ersten Befehl wegen
+eines älteren Guzzle ab, hilft :ref:`installation-composer`. Bei einer klassischen
 Installation von TYPO3 ab 13.4.34 oder 14.3.6 :literal:`nr_http_guard` aus dem
 `TER <https://extensions.typo3.org/extension/nr_http_guard>`_ installieren,
 anschließend im Extension Manager aktivieren und die Caches neu aufbauen; ein

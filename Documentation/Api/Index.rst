@@ -389,8 +389,8 @@ rejects it. See also :ref:`operations-reasons`.
 :literal:`sink` can write to a file path, resource or PSR-7 stream without
 creating an additional response copy inside the guard.
 
-Enforce mode refuses a URL in :literal:`verify`, :literal:`cert` or
-:literal:`ssl_key` and an FTP URL in :literal:`sink` with
+Enforce mode refuses a URL other than :literal:`file://` in :literal:`verify`,
+:literal:`cert` or :literal:`ssl_key` and an FTP URL in :literal:`sink` with
 :literal:`option_forbidden`: to look at such a file, PHP would connect to that
 server.
 

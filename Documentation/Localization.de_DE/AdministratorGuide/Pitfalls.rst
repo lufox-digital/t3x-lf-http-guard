@@ -122,8 +122,9 @@ eine URL hinter einem Stream-Wrapper, etwa :literal:`compress.zlib://http://`,
 ohne den Guard und ohne Ereignis. Code, der URLs von anderen erhält, sollte die
 :php:`RequestFactory` aufrufen: Sie bewertet jede Schreibweise. Braucht keine
 Extension URLs in den Dateifunktionen von PHP, :literal:`allow_url_fopen` in der
-PHP-Konfiguration auf :literal:`0` setzen. Das schließt die Lücke für alle diese
-Funktionen.
+PHP-Konfiguration auf :literal:`0` setzen. Das verhindert diese Anfragen. Es
+verhindert nicht den Stream-Wrapper einer Extension, der selbst Verbindungen
+öffnet und den PHP nicht als URL-Wrapper behandelt.
 
 **Andere Protokolle nur mit Verbindungsprofil.** Verbindungen über FTP, FTPS,
 SFTP, SSH, TCP und TLS werden geprüft, wenn Code sie mit den Clients aus

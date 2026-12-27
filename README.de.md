@@ -94,7 +94,7 @@ Prüfung.
 | --- | --- |
 | Zweck | Egress-Kontrolle und SSRF-Schutz für ausgehende HTTP- und HTTPS-Anfragen einer TYPO3-Installation; gebundene Clients für FTP, SSH, TCP und TLS |
 | Extension-Schlüssel und Paket | `nr_http_guard`, Composer-Paket `netresearch/nr-http-guard` |
-| Release-Status | Version 0.2.0, eine Alpha-Version zur Evaluierung. Diese Seite beschreibt den aktuellen Stand des Repositorys; [was bis 0.2.0 anders ist](Documentation/Localization.de_DE/Security/Index.rst#security-versions), steht im Handbuch |
+| Release-Status | Version 0.2.1, eine Alpha-Version zur Evaluierung. Diese Seite beschreibt den aktuellen Stand des Repositorys; [was bis 0.2.0 anders ist](Documentation/Localization.de_DE/Security/Index.rst#security-versions), steht im Handbuch |
 | Unterstützte Versionen | TYPO3 13.4 LTS und 14.3 LTS, PHP 8.2 oder neuer, Guzzle 7 und 8; siehe [Voraussetzungen](#voraussetzungen) |
 | Geschützte Pfade | Die `RequestFactory` von TYPO3 nach der Registrierung, gebundene PSR-18-Clients, Public Fetch und die Clients der Verbindungsprofile |
 | Modi | `enforce` (Standard, blockiert), `observe` (meldet, sendet abgelehnte Anfragen trotzdem) und `disabled` |
@@ -124,7 +124,7 @@ Die veröffentlichte 0.2-Reihe von
 installieren:
 
 ```bash
-composer require netresearch/nr-http-guard:^0.2
+composer require netresearch/nr-http-guard:^0.2.1
 ```
 
 Composer registriert die Extension automatisch. In einem neuen Projekt brechen
@@ -422,7 +422,7 @@ nennt die
 
 ## Sicherheit und Release-Status
 
-Version 0.2.0 ist eine Alpha-Version zur Evaluierung. Weder eine menschliche
+Version 0.2.1 ist eine Alpha-Version zur Evaluierung. Weder eine menschliche
 Sicherheitsprüfung noch ein Pilotbetrieb bei einem Betreiber ist abgeschlossen;
 beide werden vor einem Produktivbetrieb empfohlen. Wie Änderungen in der
 Alpha-Phase geprüft werden, beschreibt [SECURITY.de.md](SECURITY.de.md).

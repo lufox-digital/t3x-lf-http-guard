@@ -211,8 +211,11 @@ Dateiliste von Git wird geprüft und in Form von Pfadargumenten an Infection
 übergeben. Infection mutiert die vollständigen Dateien einschließlich
 unveränderter Funktionen, direkt unter :file:`Classes/` und in
 Unterverzeichnissen. Eine Datei, in der sich gegenüber dem Basiscommit nur
-Kommentare oder das Layout unterscheiden, entfällt, denn sie enthält dieselben
-Mutanten. Für MSI und Covered MSI gilt weiterhin die Schwelle von jeweils 90 %;
+Kommentare, das Layout oder die früheren Namespaces der Extension unterscheiden,
+entfällt, denn sie enthält dieselben Mutanten. In einer Klasse mit
+:literal:`@infection-ignore-all` oder :literal:`@codeCoverageIgnore` zählen auch
+Kommentare und Layout. Für MSI und Covered MSI gilt weiterhin die Schwelle von
+jeweils 90 %;
 Standardmutatoren, nicht abgedeckte Mutanten und gemessene Fehler bleiben im
 Prüfumfang.
 
@@ -221,8 +224,7 @@ zuerst die auf geänderten Zeilen. Bis zu zehn geänderte Zeilen erhalten im
 Pull Request eine Anmerkung. Die Liste entscheidet nichts; ein Mutant, der
 nichts ändert, braucht keinen Test.
 
-Ohne hinzugefügte, geänderte oder umbenannte produktive PHP-Dateien, oder wenn
-sich nur deren Kommentare oder Layout geändert haben, wird die Mutationsmessung
+Bleibt keine produktive PHP-Datei zu messen, wird die Mutationsmessung
 ausdrücklich als übersprungen dokumentiert. Unit-Tests und native
 Verhaltensprüfungen laufen weiterhin; daraus ergibt sich kein Mutationswert.
 Zeitgesteuerte Läufe, Pushes auf :literal:`main` und manuelle Aufrufe prüfen das

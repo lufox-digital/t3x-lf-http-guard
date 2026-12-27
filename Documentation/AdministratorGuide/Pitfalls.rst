@@ -120,7 +120,9 @@ wrapper, such as :literal:`compress.zlib://http://`, to
 without an event. Code that receives URLs from others should call
 :php:`RequestFactory`: it evaluates every spelling. If no extension needs URLs
 in PHP's file functions, set :literal:`allow_url_fopen` to :literal:`0` in the
-PHP configuration. This closes the gap for all of these functions.
+PHP configuration. This stops these requests. It does not stop a stream wrapper
+of an extension that opens connections itself and that PHP does not treat as a
+URL wrapper.
 
 **Other protocols only with a connection profile.** FTP, FTPS, SFTP, SSH,
 TCP and TLS connections are checked when code opens them with the clients

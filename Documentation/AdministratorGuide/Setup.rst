@@ -174,7 +174,7 @@ extension starts in :literal:`enforce` mode:
 .. code-block:: bash
     :caption: Install the extension after the policy
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -413,8 +413,9 @@ To return to the last working state, restore the previous policy, the extension
 and the dependency lock together. A version before 0.2.0 rejects a policy with
 :literal:`connections` and does not have
 :php:`ConnectionClientFactoryInterface`; :ref:`installation-update` names what
-to change first. Rebuild the caches, restart PHP-FPM and all long-running
-workers and repeat the three test requests from step 5. In an installation
+to change first. Reload PHP-FPM and flush the caches in the order of
+:ref:`installation-update`, restart all long-running workers and repeat the three
+test requests from step 5. In an installation
 without Composer, stop the cron job of the TYPO3 scheduler and replace the whole
 folder of the extension. The website answers with HTTP 500 then until the caches
 are flushed; see :ref:`installation-update`. Changing only the mode to

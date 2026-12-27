@@ -106,9 +106,15 @@ Netzwerkmaßnahme:
   ab. Im Modus :literal:`observe` werden sie gesendet und als
   :literal:`would_deny` gemeldet, im Modus :literal:`disabled` ohne Ereignis
   gesendet. Der Guard registriert seine Handler in einem Listener für
-  :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`. Ein Listener einer
-  anderen Extension für dasselbe Ereignis kann vorher laufen: Sendet er
-  Anfragen, braucht er den Eintrag :literal:`after: 'nr-http-guard/register'`.
+  :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, und TYPO3 ordnet die
+  Listener eines Ereignisses nach ihren Bezeichnern. Sendet ein Listener einer
+  anderen Extension Anfragen, braucht er den Eintrag
+  :literal:`after: 'nr-http-guard/register'`. Sobald ein Listener einen solchen
+  Eintrag hat, ruft TYPO3 alle Listener ohne Eintrag erst nach dem Guard auf.
+  Deshalb braucht jeder Listener, der einen Handler ergänzt oder die Policy
+  ändert, den Eintrag :literal:`before: 'nr-http-guard/register'`. Läuft er zu
+  spät, lässt der Handler Anfragen scheitern, und die Änderung der Policy bleibt
+  ohne Wirkung und ohne Meldung.
 * Anfragen, die TYPO3 aus seinem Failsafe-Container sendet, mit dem das Install
   Tool und einige Befehle starten. TYPO3 lädt dort keine Extension, deshalb
   sendet seine eigene :php:`RequestFactory` diese Anfragen.
@@ -198,7 +204,7 @@ Durchsetzung am tatsächlichen Transport.
 Alpha-Status
 ============
 
-Version 0.2.0 ist eine Alpha-Version zur Evaluierung. In der Alpha-Phase
+Version 0.2.1 ist eine Alpha-Version zur Evaluierung. In der Alpha-Phase
 erfordern Entwicklung und Merges unabhängige Agentenreviews, behobene Befunde
 und erfolgreiche einschlägige Prüfungen. Eine zusätzliche menschliche
 Freigabe oder ein Pilotbetrieb bei einem Betreiber ist dafür nicht

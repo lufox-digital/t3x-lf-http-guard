@@ -98,9 +98,15 @@ integration of their own or a network control:
   :literal:`observe` mode they are sent and reported as :literal:`would_deny`,
   in :literal:`disabled` mode they are sent without an event. The guard
   registers its handlers in a listener for
-  :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`. A listener of another
-  extension for the same event may run before it: give one that sends requests
-  the entry :literal:`after: 'nr-http-guard/register'`.
+  :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, and TYPO3 orders the
+  listeners of an event by their identifiers. Give a listener of another
+  extension that sends requests the entry
+  :literal:`after: 'nr-http-guard/register'`. As soon as one listener has such an
+  entry, TYPO3 calls all listeners without one after the guard. Therefore give
+  every listener that adds a handler or changes the policy the entry
+  :literal:`before: 'nr-http-guard/register'`. When it runs too late, the handler
+  makes requests fail, and the change of the policy has no effect and is not
+  reported.
 * Requests that TYPO3 sends from its failsafe container, with which the install
   tool and some commands start. TYPO3 loads no extension there, so its own
   :php:`RequestFactory` sends them.
@@ -185,7 +191,7 @@ nor an agent review replaces the enforcement at the actual transport.
 Alpha status
 ============
 
-Version 0.2.0 is an alpha for evaluation. During the alpha phase,
+Version 0.2.1 is an alpha for evaluation. During the alpha phase,
 development and merging require independent agent review, resolved
 findings and green applicable checks. No additional human approval or
 operator pilot is required. Neither a human security review nor an

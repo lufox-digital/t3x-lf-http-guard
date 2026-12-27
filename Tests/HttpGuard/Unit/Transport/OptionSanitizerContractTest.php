@@ -210,6 +210,19 @@ final class OptionSanitizerContractTest extends TestCase
         }
     }
 
+    #[DataProvider('schemesForLocalFiles')]
+    public function testAFolderBehindAFileUrlStaysUsable(string $scheme): void
+    {
+        $url = $scheme . '://' . __DIR__;
+        self::assertSame($url, (new OptionSanitizer())->sanitize(new Request('GET', 'https://guard.test'), ['verify' => $url])['verify']);
+    }
+
+    public static function schemesForLocalFiles(): iterable
+    {
+        yield 'small letters' => ['file'];
+        yield 'capital letters' => ['FILE'];
+    }
+
     public static function pathsThatLookLikeAUrl(): iterable
     {
         yield 'drive of Windows' => ['C:', false];

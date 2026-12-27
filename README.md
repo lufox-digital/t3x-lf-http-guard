@@ -86,7 +86,7 @@ Guard stops and describes how it checks a request.
 | --- | --- |
 | Purpose | Egress control and SSRF protection for outbound HTTP and HTTPS requests of a TYPO3 installation; bound clients for FTP, SSH, TCP and TLS |
 | Extension key and package | `nr_http_guard`, Composer package `netresearch/nr-http-guard` |
-| Release status | Version 0.2.0, an alpha for evaluation. This page describes the current state of the repository; the manual says [what is different up to 0.2.0](Documentation/Security/Index.rst#security-versions) |
+| Release status | Version 0.2.1, an alpha for evaluation. This page describes the current state of the repository; the manual says [what is different up to 0.2.0](Documentation/Security/Index.rst#security-versions) |
 | Supported versions | TYPO3 13.4 LTS and 14.3 LTS, PHP 8.2 or newer, Guzzle 7 and 8; see [Requirements](#requirements) |
 | Protected paths | TYPO3's `RequestFactory` after registration, bound PSR-18 clients, Public Fetch and the clients of connection profiles |
 | Modes | `enforce` (default, blocks), `observe` (reports, sends denied requests anyway) and `disabled` |
@@ -114,7 +114,7 @@ Install the published 0.2 series from
 [Packagist](https://packagist.org/packages/netresearch/nr-http-guard):
 
 ```bash
-composer require netresearch/nr-http-guard:^0.2
+composer require netresearch/nr-http-guard:^0.2.1
 ```
 
 Composer registers the extension automatically. In a new project, versions up to
@@ -401,7 +401,7 @@ exact version ranges, the checks at runtime and the tested combinations.
 
 ## Security and release status
 
-Version 0.2.0 is an alpha for evaluation. Neither a human security review nor an
+Version 0.2.1 is an alpha for evaluation. Neither a human security review nor an
 operator pilot has been completed; both are recommended before production use.
 [SECURITY.md](SECURITY.md) describes how changes are reviewed during the alpha
 phase.

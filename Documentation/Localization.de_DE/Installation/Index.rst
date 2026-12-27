@@ -36,15 +36,30 @@ Die veröffentlichte 0.2-Reihe aus `Packagist
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
+Ist Guzzle oder :literal:`symfony/console` in der Lock-Datei zu alt, zum Beispiel
+Guzzle 8.5.4, lehnt Composer den ersten Befehl ab. Dann beide mit aktualisieren:
+
+.. code-block:: bash
+    :caption: Mit einem älteren Guzzle in der Lock-Datei
+
+    composer require --no-update netresearch/nr-http-guard:^0.2.1
+    composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console
+
+Die Option :literal:`--with-all-dependencies`, die Composer vorschlägt, nicht
+verwenden. Sie gibt auch den TYPO3 Core frei, und Composer ab Version 2.9 bricht
+dann ab, wenn für die installierte TYPO3-Version eine Sicherheitslücke bekannt ist.
+Mit Composer 2.9.0 und 2.9.1 scheitern in einem solchen Projekt auch die beiden
+Wege oben, deshalb zuerst Composer selbst aktualisieren.
+
 Composer registriert die Extension automatisch. :literal:`extension:setup` legt
 die Tabelle der :ref:`control-center` an. Nach dem Neuaufbau der Caches gilt für
-gewöhnliche RequestFactory-Aufrufe der geschützte Standardmodus. Version 0.2.0
+gewöhnliche RequestFactory-Aufrufe der geschützte Standardmodus. Version 0.2.1
 ist eine Alpha-Version zur Evaluierung. Vor dem Deployment die aufgelösten
 Dependencies mit
 :ref:`installation-requirements` abgleichen. Die Extension benötigt kein
@@ -64,7 +79,7 @@ zusätzliches Paket :literal:`netresearch/http-guard`.
 
         composer remove netresearch/nr-http-guard
         vendor/bin/typo3 setup --force
-        composer require netresearch/nr-http-guard:^0.2
+        composer require netresearch/nr-http-guard:^0.2.1
         vendor/bin/typo3 cache:flush
 
 .. _installation-classic:
@@ -300,9 +315,16 @@ Mit ihr installiert Composer 0.2.0 nie. In einem Projekt mit dieser
 Versionsbedingung ist sie einmal zu ändern:
 
 .. code-block:: bash
-    :caption: Von 0.1.x auf 0.2.x wechseln
+    :caption: Von 0.1.x oder 0.2.0 auf 0.2.1 wechseln
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1
+
+Version 0.2.1 benötigt in der Reihe 8.x Guzzle 8.5.5 oder später. Enthält die
+Lock-Datei Guzzle 8.2.0 bis 8.5.4, bleibt
+:literal:`composer update netresearch/nr-http-guard` bei 0.2.0 und weist nicht
+darauf hin. Der Befehl oben endet stattdessen mit einem Fehler. Dann die beiden
+Befehle unter :ref:`installation-composer` verwenden, die Guzzle mit
+aktualisieren.
 
 In einer klassischen Installation wird die Extension im Extension Manager
 aktualisiert, aus dem TER oder durch Hochladen des neuen Archivs mit
@@ -381,7 +403,8 @@ Install Tool:
     leert OPcache, aber nicht den Service-Container. Antwortet das Backend mit
     HTTP 500, geht es mit Schritt 2 weiter.
 2.  Das Install Tool öffnen. Das geht auch, während die Website mit HTTP 500
-    antwortet: die Datei :file:`typo3conf/ENABLE_INSTALL_TOOL` anlegen, in
+    antwortet: die Datei :file:`typo3conf/ENABLE_INSTALL_TOOL` (im
+    Composer-Projekt :file:`var/transient/ENABLE_INSTALL_TOOL`) anlegen, in
     TYPO3 14.3 :literal:`/?__typo3_install` und in TYPO3 13.4
     :literal:`/typo3/install.php` öffnen und mit dem Passwort des Install Tools
     anmelden.

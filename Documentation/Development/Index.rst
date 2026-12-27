@@ -185,16 +185,18 @@ PHP files added, modified or renamed relative to the validated base commit. A
 NUL-separated Git file list is validated and passed as positional paths to
 Infection, which mutates the complete selected files, including unchanged
 functions. Direct and nested :file:`Classes/` files are included. A file in
-which only comments or the layout differ from the base commit is left out,
-because it contains the same mutants. MSI and Covered MSI both retain 90%
+which only comments, the layout or the former namespaces of the extension differ
+from the base commit is left out, because it contains the same mutants. In a
+class with :literal:`@infection-ignore-all` or :literal:`@codeCoverageIgnore`,
+comments and layout count as well. MSI and Covered MSI both retain 90%
 thresholds, default mutators, uncovered mutants and measured failures.
 
 The job summary lists every mutant that no test noticed, those on changed
 lines first. Up to ten changed lines get an annotation in the pull request.
 The list decides nothing; a mutant that changes nothing needs no test.
 
-When no production PHP was added, modified or renamed, or only its comments or
-layout changed, the workflow records an explicit skipped mutation measurement.
+When no production PHP remains to be measured, the workflow records an explicit
+skipped mutation measurement.
 Unit and native behavior still run; that skip establishes no mutation score.
 Scheduled runs, pushes to :literal:`main` and manual dispatch retain the
 complete :file:`Classes/` scope without changed-file selection. Full alpha

@@ -213,7 +213,7 @@ Reihenfolge startet die Extension im Modus :literal:`enforce`:
 .. code-block:: bash
     :caption: Die Extension nach der Policy installieren
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -474,9 +474,9 @@ Um zum letzten funktionierenden Stand zurückzukehren, die vorherige Policy, die
 Extension und den Dependency-Lock gemeinsam wiederherstellen. Eine Version vor
 0.2.0 weist eine Policy mit :literal:`connections` zurück und kennt
 :php:`ConnectionClientFactoryInterface` nicht; :ref:`installation-update` nennt,
-was vorher zu ändern ist. Danach die Caches neu aufbauen, PHP-FPM und alle
-langlebigen Worker neu starten und die drei Testanfragen aus Schritt 5
-wiederholen. In einer Installation ohne Composer den Cronjob des
+was vorher zu ändern ist. Danach PHP-FPM neu laden und die Caches leeren, in der
+Reihenfolge unter :ref:`installation-update`, alle langlebigen Worker neu starten
+und die drei Testanfragen aus Schritt 5 wiederholen. In einer Installation ohne Composer den Cronjob des
 TYPO3-Schedulers anhalten und den ganzen Ordner der Extension ersetzen. Die
 Website antwortet dann mit HTTP 500, bis die Caches geleert sind; siehe
 :ref:`installation-update`. Auch der Wechsel des Modus auf :literal:`observe`
