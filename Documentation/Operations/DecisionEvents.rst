@@ -297,10 +297,11 @@ When fields or events are missing
     belongs to the log writer; see :ref:`api-nested-requests-send`.
 *   A log writer that fails never changes a decision, neither while it writes an
     event nor if TYPO3 cannot create it. The event is lost, the error is only
-    counted inside the reporter, and the next event is tried again. If the log
-    file belongs to another user, the TYPO3 log holds a PHP warning with the name
-    of the file. In other cases, for example if the folder of the file cannot be
-    created, no message names the cause. Check after the setup that a refused
+    counted inside the reporter, and the next event is tried again. If TYPO3
+    cannot open the log file, for example because the file or its folder belongs
+    to another user, the TYPO3 log normally holds a PHP warning with the name of
+    the file. In other cases, for example if the folder does not exist and cannot
+    be created, no message names the cause. Check after the setup that a refused
     request leaves an entry; see :ref:`admin-auditing-routing`. In versions up to
     0.1.5, a log writer that cannot be created stops TYPO3; see
     :ref:`security-versions`.

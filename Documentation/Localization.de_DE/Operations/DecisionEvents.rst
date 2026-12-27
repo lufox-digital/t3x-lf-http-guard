@@ -314,9 +314,10 @@ Wann Felder oder Ereignisse fehlen
 *   Ein Log-Writer, der fehlschlägt, ändert nie eine Entscheidung, weder beim
     Schreiben eines Ereignisses noch, wenn TYPO3 ihn nicht erzeugen kann. Das
     Ereignis geht verloren, der Fehler wird nur im Reporter gezählt, und beim
-    nächsten Ereignis folgt ein neuer Versuch. Gehört die Logdatei einem anderen
-    Benutzer, enthält das TYPO3-Log eine PHP-Warnung mit dem Namen der Datei. In
-    anderen Fällen, zum Beispiel wenn sich der Ordner der Datei nicht anlegen
+    nächsten Ereignis folgt ein neuer Versuch. Kann TYPO3 die Logdatei nicht
+    öffnen, zum Beispiel weil sie oder ihr Ordner einem anderen Benutzer gehört,
+    enthält das TYPO3-Log normalerweise eine PHP-Warnung mit dem Namen der Datei.
+    In anderen Fällen, zum Beispiel wenn der Ordner fehlt und sich nicht anlegen
     lässt, nennt keine Meldung die Ursache. Nach der Einrichtung prüfen, ob eine
     abgelehnte Anfrage einen Eintrag hinterlässt; siehe
     :ref:`admin-auditing-routing`. In Versionen bis 0.1.5 stoppt ein Log-Writer,

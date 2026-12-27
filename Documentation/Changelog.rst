@@ -46,12 +46,13 @@ one was already waiting for its answer, so a slow name server let the first
 request fail with a timeout, although its server had answered.
 
 The guard accepts four options that it refused before. Guzzle's retry middleware
-sets :literal:`delay` for every further attempt, so no retry worked; a delayed
-request is resolved and judged when it is sent. The setting
-:literal:`allowed_hosts` in a client that an extension builds from the complete
-:literal:`HTTP` settings, the :literal:`sink` of the caller during a digest
-login with Guzzle 8 and :literal:`multiplex` with the value :literal:`none`
-cannot change the route of a request. See :ref:`api-sdk-options`.
+sets :literal:`delay` for every further attempt, so no retry worked; in
+:literal:`enforce` mode, a delayed request is resolved and judged when it is
+sent. The setting :literal:`allowed_hosts` in a client that an extension builds
+from the complete :literal:`HTTP` settings, the :literal:`sink` of the caller
+during a digest login with Guzzle 8 and :literal:`multiplex` with the value
+:literal:`none` cannot change the route of a request. See
+:ref:`api-sdk-options`.
 
 The package can be installed next to packages that still need
 :literal:`psr/http-message` 1.1, as TYPO3 13.4 and 14.3 permit. It insisted on

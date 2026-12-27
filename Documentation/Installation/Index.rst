@@ -266,9 +266,12 @@ in the site configuration, below :guilabel:`Static Routes`, with the type
 :guilabel:`Page, File or URL`: one with a public URL and one with
 :literal:`http://127.0.0.1:9/`. When you open the address of such a route, TYPO3
 requests its URL with the RequestFactory. The first address shows the answer of the
-public target. The second one ends with status 500, and the decision log then holds an
-event with the reason code :literal:`address_forbidden`. Remove both routes
-afterwards.
+public target. In :literal:`enforce` mode, the second one ends with status 500, and
+the decision log then holds an event with the :literal:`decision` :literal:`deny` and
+the reason code :literal:`address_forbidden`. In :literal:`observe` mode, the
+:literal:`decision` is :literal:`would_deny` and the request is sent, so a status 500
+only shows that nothing answers at this address. In :literal:`disabled` mode, there is
+normally no event. Remove both routes afterwards.
 
 .. _installation-update:
 
