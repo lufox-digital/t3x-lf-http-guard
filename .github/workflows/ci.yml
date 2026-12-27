@@ -10,9 +10,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  # A new commit replaces the running check of a pull request. On main every run
-  # has a group of its own: the release gate needs the run of each push.
-  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  # The release gate requires the run of the tagged commit on main, so a later merge must not cancel it.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 jobs:
   php:
