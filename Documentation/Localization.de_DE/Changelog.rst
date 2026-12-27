@@ -63,7 +63,8 @@ Die Namen aller wartenden Anfragen werden aufgelöst, bevor die erste von ihnen
 gesendet wird. Bei zwei parallelen Anfragen lief die Namensauflösung der
 zweiten, während die erste schon auf ihre Antwort wartete. Ein langsamer
 Nameserver ließ die erste Anfrage dadurch an ihrem Timeout scheitern, obwohl
-deren Server geantwortet hatte.
+deren Server geantwortet hatte. Fügt ein Pool später eine Anfrage hinzu, zählt
+deren Namensauflösung weiterhin zum Timeout der Anfragen, die dann laufen.
 
 Der Guard akzeptiert vier Optionen, die er bisher ablehnte. Die Retry-Middleware
 von Guzzle setzt :literal:`delay` für jeden weiteren Versuch, daher gelang keine
@@ -150,15 +151,13 @@ gesendet. In den Modi :literal:`observe` und :literal:`disabled` wiederholt
 Guzzle sie wie bisher.
 
 Die Diagnosebefehle starten bei einer ungültigen Policy auch dann, wenn eine
-andere Extension während des Starts von TYPO3 die :literal:`RequestFactory`,
-:literal:`EndpointClientFactoryInterface`,
-:literal:`ConnectionClientFactoryInterface` oder
-:literal:`PublicFetchClientInterface` braucht, zum Beispiel in einem Listener
-für :literal:`BootCompletedEvent`. Der Container konnte den Service dieser
-Extension nicht bauen, deshalb endeten :literal:`http-guard:doctor` und
+andere Extension während des Starts von TYPO3 dessen :literal:`RequestFactory`
+oder :literal:`ConnectionClientFactoryInterface` braucht, zum Beispiel in einem
+Listener für :literal:`BootCompletedEvent`. Der Container konnte den Service
+dieser Extension nicht bauen, deshalb endeten :literal:`http-guard:doctor` und
 :literal:`http-guard:config-check` mit Exitcode 1 und einfachem Text statt mit
-Exitcode 3 und JSON. Diese Services entstehen jetzt auch bei einer
-ungültigen Policy und lehnen jede Anfrage und jede Verbindung mit
+Exitcode 3 und JSON. Beide Services entstehen jetzt auch bei einer ungültigen
+Policy und lehnen jede Anfrage und jede Verbindung mit
 :literal:`configuration_invalid` ab.
 
 Wenn HTTP Guard TYPO3 mit :literal:`configuration_invalid` stoppt, sagt die

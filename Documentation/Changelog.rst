@@ -57,7 +57,9 @@ for requests that should run in parallel. See :ref:`api-concurrency`.
 The names of all waiting requests are resolved before the first of them is
 sent. The lookup for the second of two parallel requests ran while the first
 one was already waiting for its answer, so a slow name server let the first
-request fail with a timeout, although its server had answered.
+request fail with a timeout, although its server had answered. The lookup for a
+request that a pool adds later still counts against the timeouts of the requests
+that are running then.
 
 The guard accepts four options that it refused before. Guzzle's retry middleware
 sets :literal:`delay` for every further attempt, so no retry worked; in
@@ -134,14 +136,12 @@ Guzzle, and is still sent once. In observe and disabled mode, Guzzle repeats it
 as before.
 
 The diagnostic commands start with an invalid policy although another extension
-needs the :literal:`RequestFactory`,
-:literal:`EndpointClientFactoryInterface`,
-:literal:`ConnectionClientFactoryInterface` or
-:literal:`PublicFetchClientInterface` while TYPO3 boots, for example in a
+needs the :literal:`RequestFactory` of TYPO3 or
+:literal:`ConnectionClientFactoryInterface` while TYPO3 boots, for example in a
 listener for :literal:`BootCompletedEvent`. The container could not build the
 service of that extension, so :literal:`http-guard:doctor` and
 :literal:`http-guard:config-check` ended with exit code 1 and plain text
-instead of exit code 3 and JSON. These services are now also built with an
+instead of exit code 3 and JSON. Both services are now also built with an
 invalid policy, and they refuse every request and connection with
 :literal:`configuration_invalid`.
 
