@@ -73,8 +73,7 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
         Wert oder eine, in der eine Option des früheren Schlüssels
         :literal:`nr_http_guard` fehlt oder einen anderen Wert hat. Nur von
         :literal:`doctor`: Die Client-Factory im Container erzeugt Clients ohne
-        die Handler des Guards oder gar keine, oder der Service-Container stammt
-        noch aus den Dateien einer früheren Version.
+        die Handler des Guards oder gar keine.
       - Die Meldung lesen, sie nennt die Ursache, siehe
         :ref:`operations-invalid-configuration`. Nach einem Update zuerst die
         Schritte unter :ref:`installation-update` ausführen. Für den früheren
@@ -84,7 +83,9 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
         :file:`ext_localconf.php` es nicht verträgt, zweimal zu laufen, zum
         Beispiel weil sie das ganze Array :literal:`HTTP.handler` zuweist,
         statt einen Schlüssel zu ergänzen, oder die Policy beim zweiten Lauf
-        mit :php:`array_merge_recursive()` verändert. Tritt der Grund direkt
+        mit :php:`array_merge_recursive()` verändert, oder ob ein Listener für
+        das :php:`BootCompletedEvent` die Policy ohne den Eintrag
+        :literal:`before: 'lf-http-guard/register'` ändert. Tritt der Grund direkt
         nach dem Aktivieren einer Extension auf, hat entweder die neue
         Extension einen Handler hinter dem Guard ergänzt, was ab dem
         nächsten Request funktioniert, oder eine aktive Extension ersetzt
