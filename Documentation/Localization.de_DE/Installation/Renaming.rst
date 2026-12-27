@@ -17,11 +17,18 @@ Projekt umsteigt. Diese Seite beschreibt den Umstieg. Eine neue Installation
 beginnt mit :ref:`installation`.
 
 Packagist führt das frühere Paket als aufgegeben und nennt das neue als Ersatz.
-Nach einem Update auf 0.2.1 endet :literal:`composer audit` deshalb mit einem
-Fehler, obwohl es zu dieser Version keine Sicherheitsmeldung gibt. Der Umstieg
-beseitigt diese Ursache. Bis dahin macht
-:literal:`composer config audit.abandoned report` aus dem Fehler einen Hinweis, und
-zwar für jedes aufgegebene Paket des Projekts.
+Diesem Hinweis nicht mit :literal:`composer require lufox/lf-http-guard` allein
+folgen: Neben dem früheren Paket installiert Composer dann Version 0.2.1 des neuen,
+die noch die alten Namen hat, und endet mit einem Fehler.
+:literal:`composer remove lufox/lf-http-guard` nimmt das zurück. Zu Version 0.3
+führen die Schritte unten.
+
+Wegen derselben Markierung endet :literal:`composer audit` nach einem Update auf
+0.2.1 mit einem Fehler, obwohl es zu dieser Version keine Sicherheitsmeldung gibt.
+Der Umstieg beseitigt diese Ursache. Mit TYPO3 13.4 kann der Fehler bleiben, denn
+:literal:`doctrine/annotations` ist ebenso markiert.
+:literal:`composer config audit.abandoned report` macht aus dem Fehler einen
+Hinweis, und zwar für jedes aufgegebene Paket des Projekts.
 :literal:`composer config --unset audit.abandoned` nimmt das zurück.
 
 .. _rename-lufox-names:
@@ -94,12 +101,17 @@ werden die Befehle meist mit :file:`typo3/sysext/core/bin/typo3` aufgerufen.
 Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
 :ref:`rename-lufox-buttons` lesen.
 
-1.  Die :literal:`policyRevision` notieren, die die alte Version meldet:
+1.  Die :literal:`policyRevision` notieren, die die alte Version auf dem
+    Staging-System und auf dem Live-System meldet:
 
     .. code-block:: bash
         :caption: Vor dem Umstieg
 
         vendor/bin/typo3 http-guard:config-check
+
+    Unterscheiden sich die beiden Werte oder ist eine Extension nur auf dem
+    Live-System aktiv, eine Kopie des Live-Systems als Staging-System verwenden.
+    Sonst zeigen sich manche Folgen des Umstiegs erst auf dem Live-System.
 
 2.  Das Projekt nach den alten Namen durchsuchen:
 
@@ -152,7 +164,12 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :file:`typo3conf/AdditionalConfiguration.php` stehen, denn diese Datei nennt das
     Handbuch von 0.2.1. TYPO3 beachtet sie nicht, wenn
     :file:`typo3conf/system/additional.php` vorhanden ist, und nichts meldet das.
-    Ihre Zeilen zuerst dorthin verschieben und dann Schritt 1 wiederholen.
+    Ihre Zeilen vor den weiteren Schritten dorthin verschieben, denn sie wirken dann
+    zum ersten Mal. Das zuerst auf dem Staging-System tun und den Befehl aus
+    Schritt 1 noch einmal ausführen. Weicht :literal:`mode` oder
+    :literal:`policyRevision` von vorher ab, ändern die Zeilen die Policy: Die nicht
+    gewünschten löschen. Erst danach dieselbe Änderung auf dem Live-System vornehmen.
+    Den neuen Wert beider Systeme notieren. Er ersetzt den Wert aus Schritt 1.
 
     In einem Projekt ohne eigene Policy haben die Zeilen, die sie kopieren, keine
     Wirkung. Bis Schritt 8 eine Policy nur oberhalb dieser Zeilen ändern, unter dem alten
@@ -235,21 +252,28 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         :literal:`configuration_invalid`, in allen Extensions nach Listenern für
         das :php:`BootCompletedEvent` suchen, auch in denen anderer Anbieter. Ändert
         einer die Policy und hat keinen Eintrag, seinen Teil in der
-        :file:`additional.php` oberhalb der Zeilen aus Schritt 3 eintragen. Ergänzt
-        einer einen Handler, braucht auch er den Eintrag von oben. Bietet sein
-        Anbieter keine solche Version an, die Korrekturen rückgängig machen und bei
-        0.2.1 bleiben. Nach jeder dieser Änderungen die drei Befehle noch einmal
-        ausführen.
+        :file:`additional.php` unterhalb der Policy und oberhalb der Zeilen aus
+        Schritt 3 eintragen. Ergänzt einer einen Handler, braucht auch er den Eintrag
+        von oben. Bietet sein Anbieter keine solche Version an, die Korrekturen
+        rückgängig machen und bei 0.2.1 bleiben. Diese Änderungen einzeln vornehmen
+        und nach jeder die drei Befehle ausführen: Ein eingetragener Teil wirkt nur,
+        wenn die :literal:`policyRevision` vom vorigen Lauf abweicht.
     3.  Die :literal:`policyRevision` des letzten Laufs notieren und in den
         Schritten 7 und 8 mit ihr vergleichen. Bei der Rückkehr zu Code ohne die
         Korrekturen gilt wieder der anfangs notierte Wert.
 
-    Den Befehl aus Schritt 1 auch auf dem Live-System ausführen, bevor dort etwas
-    ausgeliefert wird. Zeigt er dort einen anderen Wert als auf dem Staging-System
-    oder sind dort andere Extensions aktiv, die Korrekturen dort zuerst allein
-    ausliefern, diese Prüfung dort wiederholen und den Wert des Live-Systems
-    notieren. Ein Teil der Policy, der dort verloren geht, gehört in die
-    :file:`additional.php` dieses Systems.
+    Auf dem Live-System die Korrekturen und die Änderungen aus Punkt 2 zusammen
+    ausliefern, sonst noch nichts: Mit den Korrekturen allein kann es Anfragen
+    senden, die seine Policy verbietet, oder gar keine mehr. Hat es eine eigene
+    :file:`additional.php`, die Änderungen in dieser Datei vornehmen, vor Schritt 6
+    auch die aus den Schritten 3 und 4. Beim Kopieren einzelner Dateien zuerst die
+    :file:`additional.php` ändern und PHP-FPM neu laden, erst dann die anderen
+    kopieren: OPcache kann die bisherige Datei behalten, und die Befehle zeigen das
+    nicht. Bis die anderen kopiert sind, wendet ein Listener seinen Teil ein zweites
+    Mal an. Das schadet nicht, wenn er feste Werte setzt oder ergänzt. Entfernt er
+    Einträge oder rechnet er mit dem vorgefundenen Wert, die Website und den Scheduler
+    während des Kopierens anhalten. Danach die Prüfung dort wiederholen: Die :literal:`policyRevision` muss
+    den Wert aus Punkt 3 haben.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
@@ -375,25 +399,31 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     ändert.
 
     :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden und
-    darf in keinem Modus :literal:`configuration_invalid` melden. Startet TYPO3
-    nicht oder schlägt :literal:`doctor` fehl, und keine Meldung nennt eine Option
-    der Policy, die Einträge für den Event-Listener und die vier Stellen aus
-    Schritt 5 prüfen, auch in Extensions anderer Anbieter.
+    darf in keinem Modus :literal:`configuration_invalid` melden. Der Exitcode 2 in
+    den Modi :literal:`observe` und :literal:`disabled` und der Ursachencode
+    :literal:`proxy_unsupported` kommen nicht vom Umstieg: Die alte Version meldet
+    sie auch. Startet TYPO3 nicht oder schlägt :literal:`doctor` auf andere Weise
+    fehl, und keine Meldung nennt eine Option der Policy, die Einträge für den
+    Event-Listener und die vier Stellen aus Schritt 5 prüfen, auch in Extensions
+    anderer Anbieter.
 
-    Danach :ref:`zwei echte Anfragen senden <installation-check>`, eine erlaubte
-    und eine verbotene, und die abgelehnte im Entscheidungsprotokoll suchen. Die
-    Suche aus Schritt 2 wiederholen: Im eigenen Code und in den eigenen
-    Einstellungen dürfen nur die Einstellungen aus den Schritten 3 und 4, die
-    Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen anderer
-    Extensions dieses Anbieters noch einen alten Namen haben.
+    Danach zwei echte Anfragen senden, eine erlaubte und eine verbotene, und die
+    verbotene im Entscheidungsprotokoll suchen. :ref:`installation-check` beschreibt
+    einen Weg ohne PHP-Code und das erwartete Ergebnis je Modus. Im Modus
+    :literal:`disabled` beurteilt HTTP Guard keine Anfrage. Dort nur prüfen, ob die
+    erlaubte ihr Ziel erreicht. Die Suche aus Schritt 2 wiederholen: Im eigenen Code und
+    in den eigenen Einstellungen dürfen nur die Einstellungen aus den Schritten 3 und
+    4, die Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen
+    anderer Extensions dieses Anbieters noch einen alten Namen haben.
 
-8.  :literal:`nr_http_guard` in der Policy selbst in :literal:`lf_http_guard`
-    umbenennen und die Zeilen aus Schritt 3 löschen, denn sie kopieren die
-    Policy nur. Die Teile unter dem alten Schlüssel aus anderen Dateien und die
-    alten Einstellungen aus Schritt 4 entfernen und die Einträge aus Schritt 5 auf
-    :literal:`lf-http-guard/register` kürzen. Einen Log-Writer unter
-    :php:`['LOG']['Netresearch']` behalten, wenn weitere Extensions dieses
-    Anbieters installiert sind.
+8.  Warten, bis jedes System, das diese Dateien erhält, die neue Version hat, denn
+    die alte liest den neuen Schlüssel nicht. Dann :literal:`nr_http_guard` in der
+    Policy selbst in :literal:`lf_http_guard` umbenennen und die Zeilen aus Schritt 3
+    löschen, die sie nur kopieren. Die Teile unter dem alten Schlüssel aus anderen
+    Dateien und die alten Einstellungen aus Schritt 4 entfernen und die Einträge aus
+    Schritt 5 auf :literal:`lf-http-guard/register` kürzen. Einen Log-Writer unter
+    :php:`['LOG']['Netresearch']` behalten, wenn weitere Extensions dieses Anbieters
+    installiert sind.
 
     :literal:`cache:flush` ausführen, weil TYPO3 die Dateien
     :file:`ext_localconf.php` zwischenspeichert, und danach
@@ -421,10 +451,11 @@ können Seiten mit dem Status 500 enden:
 
 1.  Den Cronjob des TYPO3-Schedulers anhalten.
 2.  :file:`typo3conf/ext`, :file:`typo3conf/autoload` und die Einstellungen aus
-    den Schritten 3 und 4 kopieren. Den Ordner
+    den Schritten 3 und 4 kopieren. Enthält eine Datei mit diesen Einstellungen auch
+    andere Einstellungen des Live-Systems, sie nicht ersetzen, sondern die
+    Änderungen aus den Schritten 3 und 4 in ihr vornehmen. Den Ordner
     :file:`typo3conf/ext/nr_http_guard` auf dem Live-System behalten, bis der
-    nächste Schritt erledigt ist, auch wenn das Staging-System ihn nicht mehr
-    hat.
+    nächste Schritt erledigt ist, auch wenn das Staging-System ihn nicht mehr hat.
 3.  **Ganz zuletzt** :file:`typo3conf/PackageStates.php` kopieren. In dieser
     Datei steht die Liste der aktiven Extensions. Sind auf dem Live-System
     andere Extensions aktiv als auf dem Staging-System, die Datei des
@@ -434,8 +465,8 @@ können Seiten mit dem Status 500 enden:
     TYPO3 sortiert die Liste neu, sobald jemand eine Extension aktiviert oder
     deaktiviert. Die Stellen aus Schritt 5 deshalb auch prüfen, wenn jede Seite
     jetzt funktioniert.
-4.  PHP-FPM neu laden, dann :literal:`extension:setup` und
-    :literal:`cache:flush` ausführen.
+4.  PHP-FPM neu laden, dann :literal:`cache:flush` und
+    :literal:`extension:setup` ausführen.
 5.  Den Cronjob wieder starten und mit Schritt 7 fortfahren.
 
 Startet TYPO3, während :file:`PackageStates.php` eine Extension nennt, deren
@@ -505,17 +536,20 @@ auf dem Rückweg. :ref:`installation-update` zeigt, wie sich das Install Tool
         der Caches danach. Ohne eigenen Log-Writer enthält das Log unter
         :file:`typo3temp/var/log/` nur abgelehnte Anfragen. Gibt es kein solches
         Ereignis, eine abgelehnte Anfrage auslösen, wie :ref:`installation-check`
-        beschreibt. Im Modus :literal:`disabled` schreibt HTTP Guard keine
-        Ereignisse, der Vergleich entfällt.
+        beschreibt. Im Modus :literal:`disabled` beurteilt HTTP Guard keine Anfrage,
+        deshalb gibt es normalerweise kein Ereignis für den Vergleich. Dann in allen
+        Extensions nach den Listenern aus Schritt 5 suchen. Ein Ereignis mit dem
+        Ursachencode :literal:`configuration_invalid` weist auf einen Handler hinter
+        HTTP Guard hin.
     * - :literal:`http-guard:config-check` mit der neuen Version
       - Dasselbe Feld eines Ereignisses der neuen Version, ebenfalls neuer als die
         letzte Änderung und das Leeren der Caches danach. Ein solches Ereignis hat
         die Komponente :literal:`Lufox.HttpGuard`.
     * - :literal:`http-guard:doctor`
-      - Eine erlaubte und eine abgelehnte Anfrage wie in Schritt 7. Die erlaubte
-        muss ihr Ziel erreichen. Die abgelehnte hat im Modus :literal:`enforce` im
-        Entscheidungsprotokoll die :literal:`decision` :literal:`deny` und erreicht
-        ihr Ziel nicht.
+      - Eine erlaubte und eine abgelehnte Anfrage mit der RequestFactory, wie in
+        Schritt 7. Die erlaubte muss ihr Ziel erreichen. Die abgelehnte hat im Modus
+        :literal:`enforce` im Entscheidungsprotokoll die :literal:`decision`
+        :literal:`deny` und erreicht ihr Ziel nicht.
 
 .. _rename-lufox-back:
 
@@ -630,9 +664,11 @@ Extension. Verwendet eine andere Extension HTTP Guard schon in ihrer
 :file:`ext_localconf.php`, die Optionen in :file:`additional.php` eintragen: Eine
 Datei, die TYPO3 später lädt, wirkt nicht, auch nicht mit beiden Schlüsseln. Ist
 die Policy unter dem neuen Schlüssel schon vollständig, stattdessen den alten
-Schlüssel entfernen. Eine Änderung an
-:file:`additional.php` wirkt sofort, eine Änderung an einer
-:file:`ext_localconf.php` nach :literal:`cache:flush`.
+Schlüssel entfernen, aber erst, wenn jedes System, das diese Datei erhält, die neue
+Version hat: Die alte liest nur den alten Schlüssel. Bis dahin beide Schlüssel
+angleichen. Nach einer Änderung an :file:`additional.php` PHP-FPM neu
+laden, nach einer Änderung an einer :file:`ext_localconf.php`
+:literal:`cache:flush` ausführen.
 
 Muss TYPO3 wieder starten, bevor die Ursache gefunden ist, am Ende
 derselben :file:`additional.php` die ganze Policy durch eine leere ersetzen:

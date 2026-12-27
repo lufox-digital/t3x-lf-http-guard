@@ -77,10 +77,11 @@ zusätzliches Vendor-Verzeichnis. Die offizielle TYPO3-Installation stellt
 Guzzle, PSR-Komponenten und Symfony bereit.
 
 1. Eine unterstützte klassische TYPO3-Version installieren oder bereitstellen.
-   Die geprüften offiziellen Archive 13.4.36 und 14.3.8 enthalten Guzzle
-   8.2.0, Promises 3.0.2 und PSR-7 3.1.0. Die Laufzeitprüfung nimmt diese
-   Versionen an; der Composer-Bereich für Guzzle beginnt später, siehe
-   :ref:`installation-requirements`.
+   Die geprüften offiziellen Archive 13.4.42 und 14.3.14 enthalten Guzzle
+   8.6.0, Promises 3.2.0 und PSR-7 3.6.0 innerhalb der erlaubten Bereiche. Die
+   Archive 13.4.36 bis 13.4.40 und 14.3.8 bis 14.3.12 enthalten ein Guzzle vor
+   8.5.5. Die Laufzeitprüfung nimmt diese Versionen an; der Composer-Bereich für
+   Guzzle beginnt später, siehe :ref:`installation-requirements`.
 2. Die Extension aus dem TER installieren oder das dort heruntergeladene
    ZIP im Extension Manager importieren. Für eine manuelle Installation
    aus einem GitHub-Release das Quellarchiv entpacken und den **Inhalt**
@@ -196,6 +197,20 @@ dann ein verbotenes internes Ziel mit unveränderten TCP-/HTTP-Zählern am Ziel.
 Die Projektprüfung muss den tatsächlich verwendeten RequestFactory- oder
 gebundenen Client aufrufen. Ein erfolgreicher Diagnosebefehl beweist keinen
 beliebigen SDK-Pfad.
+
+Zwei statische Routen können diese Anfragen ohne eigenen PHP-Code senden. Beide in
+der Site-Konfiguration unter :guilabel:`Statische Routen` mit dem Typ
+:guilabel:`Seite, Datei oder URL` anlegen: eine mit einer öffentlichen URL und eine
+mit :literal:`http://127.0.0.1:9/`. Beim Aufruf der Adresse einer solchen Route ruft
+TYPO3 deren URL mit der RequestFactory ab. Die erste Adresse zeigt die Antwort des
+öffentlichen Ziels. Im Modus :literal:`enforce` endet die zweite mit dem Status 500,
+und das Entscheidungsprotokoll enthält danach ein Ereignis mit der
+:literal:`decision` :literal:`deny` und dem Ursachencode
+:literal:`address_forbidden`. Im Modus :literal:`observe` lautet die
+:literal:`decision` :literal:`would_deny`, und die Anfrage wird gesendet. Ein Status 500
+zeigt dann nur, dass unter dieser Adresse nichts antwortet. Im Modus
+:literal:`disabled` gibt es normalerweise kein Ereignis. Beide Routen danach wieder
+entfernen.
 
 .. _installation-update:
 
