@@ -383,9 +383,11 @@ running then. Choose a longer :literal:`timeout` for a pool with many
 different host names; :ref:`security` names the time that a lookup can take.
 
 The option :literal:`delay` holds a request back for a number of milliseconds.
-Guzzle's retry middleware sets it for every further attempt. The guard resolves
-and judges the request after the delay, so a permission that has expired
-meanwhile refuses it.
+Guzzle's retry middleware sets it for every further attempt. In
+:literal:`enforce` mode, the guard resolves and judges the request after the
+delay, so a permission that has expired meanwhile refuses it. In
+:literal:`observe` mode it does both before the delay, so its event does not
+announce such a refusal.
 
 Cancellation and incremental streaming require an adapter that uses
 the associated internal progress driver. The recorded nr-vault reference

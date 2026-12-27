@@ -39,11 +39,11 @@ geantwortet hatte.
 
 Der Guard akzeptiert vier Optionen, die er bisher ablehnte. Die Retry-Middleware
 von Guzzle setzt :literal:`delay` für jeden weiteren Versuch, daher gelang keine
-Wiederholung; eine verzögerte Anfrage wird aufgelöst und beurteilt, wenn sie
-gesendet wird. Drei weitere können den Weg einer Anfrage nicht ändern: die
-Einstellung :literal:`allowed_hosts` in einem Client, den eine Extension aus den
-vollständigen :literal:`HTTP`-Einstellungen baut, der :literal:`sink` des
-Aufrufers während einer Digest-Anmeldung mit Guzzle 8 und
+Wiederholung; im Modus :literal:`enforce` wird eine verzögerte Anfrage aufgelöst
+und beurteilt, wenn sie gesendet wird. Drei weitere können den Weg einer Anfrage
+nicht ändern: die Einstellung :literal:`allowed_hosts` in einem Client, den eine
+Extension aus den vollständigen :literal:`HTTP`-Einstellungen baut, der
+:literal:`sink` des Aufrufers während einer Digest-Anmeldung mit Guzzle 8 und
 :literal:`multiplex` mit dem Wert :literal:`none`. Siehe
 :ref:`api-refused-options`.
 
