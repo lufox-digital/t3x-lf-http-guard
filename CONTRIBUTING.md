@@ -147,14 +147,21 @@ describes how to renew the registers.
 ## Publication and production use
 
 Tag only the commit that a push to `main` ended with, and only after CI,
-Verification, Security and CodeQL have succeeded for that push. Packagist offers
-a tag as soon as it is pushed and waits for no workflow. `release.yml` and
-`ter-publish.yml` refuse every other commit; runs of pull requests, of the merge
-queue and of the schedule do not count. If a run failed for a reason outside the
-code, run its failed jobs again and then the release workflow.
+Verification, Security and CodeQL have succeeded for that push. The tag has to be
+annotated and signed. Packagist offers a tag as soon as it is pushed and waits
+for no workflow. `release.yml` refuses a tag without a valid signature.
+`release.yml` and `ter-publish.yml` refuse every other commit; runs of pull
+requests, of the merge queue and of the schedule do not count. If a run failed
+for a reason outside the code, run its failed jobs again and then the release
+workflow.
 
 Before a release, compare what `.bestpractices.json` says about settings and
 releases with GitHub, and renew the dates of these entries.
+
+The first release with the Lufox names, version 0.3.0, needed further steps on
+Packagist, in TER and on docs.typo3.org.
+[ADR-0022](Documentation/Adr/ADR-0022-LufoxNames.rst#adr-0022-consequences)
+lists them.
 
 Contributions do not authorize a new release or deployment. Published alpha
 artifacts and their verification are documented in

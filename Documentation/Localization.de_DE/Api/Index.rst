@@ -363,7 +363,8 @@ Optionale nr-vault-Migration
 
 Die Extension liest keine Vault-Secrets und übernimmt Vault nicht
 automatisch. Der historische Referenzpatch ist für seinen aufgezeichneten
-nr-vault-Quellstand vorgesehen und benötigt eine bewusste Projektintegration.
+nr-vault-Quellstand vorgesehen, verwendet die früheren Namespaces von HTTP Guard
+und benötigt eine bewusste Projektintegration.
 Resource- und OAuth-Token-Origin benötigen eigene gebundene Clients und
 gegebenenfalls eigene Profile. Eine private Token-Origin erbt weder eine
 öffentliche Resource-Freigabe noch umgekehrt.

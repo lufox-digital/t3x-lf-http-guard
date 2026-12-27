@@ -11,6 +11,15 @@ HTTP Guard
     :width: 200px
     :class: no-border
 
+.. important::
+
+    Eine Installation der früheren Extension :literal:`nr_http_guard`
+    (:literal:`netresearch/nr-http-guard`) erhält diese Version nicht von selbst.
+    Sie durch :literal:`lf_http_guard` (:literal:`lufox/lf-http-guard`) ersetzen
+    und die Policy, die Log-Einstellungen und eine Hostliste für HTTP Guard unter die
+    neuen Namen verschieben. :ref:`rename-lufox` beschreibt die Schritte und ihre
+    Reihenfolge.
+
 Nach Installation und Aktivierung schützt HTTP Guard den standardmäßigen
 HTTP-Client von TYPO3, :php:`RequestFactory`, vor Server-Side Request Forgery
 (SSRF). Bestehende Aufrufe über die registrierte Factory werden automatisch
@@ -23,7 +32,7 @@ Loopback, Cloud-Metadatenziele und besondere Netze vor dem Verbindungsaufbau.
 Auch DNS-Ergebnisse und Redirects werden geprüft. Erlaubte Verbindungen
 werden an die geprüften IP-Adressen gebunden.
 
-Die Version 0.2.1 ist eine Alpha-Version. Sie enthält den Sicherheitskern,
+Die Version 0.3.0 ist eine Alpha-Version. Sie enthält den Sicherheitskern,
 den TYPO3-Adapter, die Adressregeln und dieses Handbuch in **einer** Extension
 mit dem Schlüssel :literal:`lf_http_guard`. Für eine klassische Installation
 ist kein Composer-Aufruf und kein zusätzliches HTTP-Guard-Paket erforderlich.
@@ -33,13 +42,13 @@ ist kein Composer-Aufruf und kein zusätzliches HTTP-Guard-Paket erforderlich.
 Installieren und aktivieren
 ===========================
 
-Im Composer-Projekt die veröffentlichte 0.2-Reihe installieren und die
+Im Composer-Projekt die Extension installieren und die
 Caches neu aufbauen:
 
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
 
 Composer registriert die Extension automatisch. Lehnt es den ersten Befehl wegen

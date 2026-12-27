@@ -175,6 +175,55 @@ final class MiddlewareRegistryContractTest extends TestCase
         self::assertSame($before, $GLOBALS['TYPO3_CONF_VARS']);
     }
 
+    /** TYPO3 boots a second container when it sets up an extension: a part of the policy under the former key counts there as well. */
+    public function testALaterChangeUnderTheFormerKeyIsNoticed(): void
+    {
+        $this->fixture                                          = new AdapterRuntimeFixture(register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'];
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->bootCompleted();
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']['deniedCidrs'] = ['203.0.113.0/24'];
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('configuration_invalid');
+        $this->fixture->middleware->bootCompleted();
+    }
+
+    /** An extension can make the guard read the policy in its ext_localconf.php, before the one of another extension adds a part. */
+    public function testAPartThatTheFormerKeyGetsAfterTheFirstUseOfThePolicyIsNoticed(): void
+    {
+        $this->fixture                                          = new AdapterRuntimeFixture(register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = ['deniedCidrs' => ['203.0.113.0/24']];
+        $before                                                 = $GLOBALS['TYPO3_CONF_VARS'];
+        try {
+            $this->fixture->middleware->bootCompleted();
+            self::fail('The guard must not start without the rules of the project.');
+        } catch (PolicyException $exception) {
+            self::assertSame('configuration_invalid', $exception->reasonCode());
+        }
+        self::assertSame($before, $GLOBALS['TYPO3_CONF_VARS']);
+    }
+
+    public function testAPolicyThatLosesItsValueAfterItsFirstUseIsNoticed(): void
+    {
+        $this->fixture                                          = new AdapterRuntimeFixture(register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = null;
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('configuration_invalid');
+        $this->fixture->middleware->bootCompleted();
+    }
+
+    /** The remedy that the message names: additional.php sets the option before any extension can use the guard. */
+    public function testAPartThatThePolicyHadAtItsFirstUseMayComeLaterUnderTheFormerKey(): void
+    {
+        $part                                                   = ['deniedCidrs' => ['203.0.113.0/24']];
+        $this->fixture                                          = new AdapterRuntimeFixture($part, register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $part;
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->assertValid();
+        self::assertSame(['203.0.113.0/24'], $this->fixture->config->data['deniedCidrs']);
+    }
+
     #[DataProvider('guardSides')]
     public function testBothRegisteredMiddlewareCallbacksRevalidateBeforeAnOfflineLeaf(string $side): void
     {

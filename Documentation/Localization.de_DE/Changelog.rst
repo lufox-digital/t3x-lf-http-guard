@@ -4,10 +4,26 @@
 Changelog
 =========
 
-.. _changelog-unreleased:
+.. _changelog-030:
 
-Unveröffentlicht
-================
+Version 0.3.0 (2026-12-27)
+==========================
+
+Die Extension hat einen neuen Namen. Der Extension-Schlüssel
+:literal:`nr_http_guard` heißt jetzt :literal:`lf_http_guard`, das
+Composer-Paket :literal:`netresearch/nr-http-guard` heißt
+:literal:`lufox/lf-http-guard`, und die Namespaces beginnen mit :php:`Lufox`
+statt :php:`Netresearch`. Policy, Log-Einstellungen und eine Hostliste für HTTP
+Guard ziehen auf die neuen Namen um. Solange der frühere Schlüssel Optionen
+enthält, die unter dem neuen fehlen oder dort einen anderen Wert haben, stoppt
+TYPO3 mit einer Meldung, die sie nennt. TYPO3 stoppt auch, wenn der neue Schlüssel
+keinen Wert hat. Befehle, Optionen, Ursachencodes und Policyrevisionen bleiben
+gleich.
+
+Die Namen ändern auch die Reihenfolge, in der TYPO3 Extensions lädt und
+Event-Listener aufruft, was eigene Extensions betreffen kann. Diese Änderung ist
+für jede Installation nicht abwärtskompatibel: :ref:`rename-lufox` beschreibt den
+Umstieg, :ref:`adr-0022` die Gründe.
 
 In einer Installation ohne Composer gehört die Policy in
 :file:`typo3conf/system/additional.php`. Das Handbuch von 0.2.1 und jeder früheren
@@ -17,11 +33,15 @@ Steht dort eine Policy, ihre Zeilen in die andere Datei übernehmen. Der Befehl
 :literal:`http-guard:config-check` zeigt die Revision und die Zahl der Profile der
 Policy, die gilt. Siehe :ref:`configuration`.
 
-Das Handbuch nennt Befehle, mit denen Composer 0.2.1 auch dann installiert, wenn
-die Lock-Datei ein älteres Guzzle oder :literal:`symfony/console` enthält, siehe
-:ref:`installation-composer`. Es nennt auch den Eintrag, den ein Event-Listener
-braucht, der einen Handler ergänzt oder die Policy ändert, siehe
-:ref:`security-coverage`.
+Das Handbuch nennt Befehle, mit denen Composer die Extension auch dann
+installiert, wenn die Lock-Datei ein älteres Guzzle oder
+:literal:`symfony/console` enthält, siehe :ref:`installation-composer`. Es nennt
+auch den Eintrag, den ein Event-Listener braucht, der einen Handler ergänzt oder
+die Policy ändert, siehe :ref:`security-coverage`.
+
+Public Fetch sendet den Header :literal:`User-Agent` mit dem Wert
+:literal:`HTTP-Guard-PublicFetch/0.3`. Der Betreiber eines Servers kann eine
+Regel für den bisherigen Wert :literal:`HTTP-Guard-PublicFetch/0.2` haben.
 
 .. _changelog-021:
 
@@ -615,7 +635,7 @@ Der Publisher des ersten Tags wurde vor Artefakten und TER-Veröffentlichung
 blockiert. Version 0.1.1 behielt den Schutz bei und korrigierte diesen Workflow.
 
 Der `vollständige Changelog des Repositorys
-<https://github.com/lufox-digital/typo3_http_guard/blob/main/CHANGELOG.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/CHANGELOG.md>`_
 erhält die Originaleinträge. Prüfergebnisse gelten für ihren dokumentierten
 Quellstand und nicht automatisch für spätere Versionen. Der Alpha-Status
 belegt keine menschliche Sicherheitsprüfung, keinen Betreiberpilot, keine

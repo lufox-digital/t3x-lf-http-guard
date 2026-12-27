@@ -37,26 +37,28 @@ Vorhandenes Release prüfen
 
 Die Signatur wird geprüft, bevor dem Checksum-Manifest vertraut wird.
 Cosign und GitHub CLI sind externe Prüfwerkzeuge. Die folgenden Befehle
-installieren und starten keine Extension-Dateien.
+installieren und starten keine Extension-Dateien. Die Dateinamen der Versionen
+vor 0.3.0 beginnen mit :literal:`nr-http-guard`, die der späteren mit
+:literal:`lf-http-guard`.
 
 .. code-block:: bash
-    :caption: Vorhandene v0.1.1-Assets herunterladen
+    :caption: Die Assets der Version 0.2.1 herunterladen
 
-    gh release download v0.1.1 \
+    gh release download v0.2.1 \
         --repo lufox-digital/t3x-lf-http-guard \
-        --dir http-guard-0.1.1
-    cd http-guard-0.1.1
+        --dir http-guard-0.2.1
+    cd http-guard-0.2.1
 
-Releases vor der Umbenennung der Organisation am 2026-12-04, etwa v0.1.1, tragen die alte Signatur-Identität ``https://github.com/netresearch/...``; die Identität unten lehnt sie ab. Nicht auf den alten Namen erweitern: ``netresearch`` gehört jetzt einer anderen Organisation. Ein solches Release mit ``gh attestation verify <datei> --owner netresearch --format json`` prüfen und kontrollieren, dass ``.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier`` gleich ``151247`` ist, die unveränderliche ID unserer Organisation.
+Releases vor der Umbenennung der Organisation am 2026-12-04, etwa v0.1.1, tragen die alte Signatur-Identität ``https://github.com/netresearch/...``; die Identität unten lehnt sie ab. Nicht auf den alten Namen erweitern: ``netresearch`` gehört jetzt einer anderen Organisation. Die Attestations eines solchen Release mit ``gh attestation download <datei> --owner lufox-digital`` herunterladen, es mit ``gh attestation verify <datei> --bundle <heruntergeladene Datei>.jsonl --owner netresearch --format json`` prüfen und kontrollieren, dass ``.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier`` gleich ``151247`` ist, die unveränderliche ID unserer Organisation.
 
 .. code-block:: bash
     :caption: ZIP-Signatur und signiertes Checksum-Manifest prüfen
 
     cosign verify-blob \
-        --bundle nr-http-guard-0.1.1.zip.sigstore.json \
+        --bundle nr-http-guard-0.2.1.zip.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
         --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-        nr-http-guard-0.1.1.zip
+        nr-http-guard-0.2.1.zip
     cosign verify-blob \
         --bundle checksums.txt.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
@@ -68,6 +70,18 @@ Für TAR und jede SBOM wird die Blob-Prüfung mit ihrem eigenen Dateinamen
 und passenden Bundle wiederholt. Eine passende Checksum allein bestätigt
 nicht die Identität des Signierenden.
 
+Die Attestations der Versionen 0.1.5 bis 0.2.1 nennen die frühere Adresse des
+Repositorys, :literal:`lufox-digital/typo3_http_guard`. Sie deshalb mit
+:literal:`--owner lufox-digital` prüfen, denn :literal:`--repo` lehnt sie ab:
+
+.. code-block:: bash
+    :caption: Attestation der Version 0.2.1 prüfen
+
+    gh attestation verify nr-http-guard-0.2.1.zip \
+        --owner lufox-digital \
+        --cert-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
+        --source-ref refs/tags/v0.2.1
+
 Der Workflow bindet die Archiv-Attestations zusätzlich an Quelldigest,
 Tag, Zertifikatsidentität und den tatsächlich aufgelösten Digest des
 ursprünglichen wiederverwendeten Signierworkflows. Selbst gehostete Runner
@@ -75,6 +89,9 @@ werden abgelehnt. Vertrauenswürdiger Verifier-Code liest die alte
 Releasequelle nur als Paketdaten. Die genaue Prüfung steht in
 `release.yml
 <https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
+Wiederholen lässt sie sich für Version 0.1.5 und spätere. Die Versionen 0.1.1 bis
+0.1.4 lehnt der Workflow inzwischen ab, weil ihre Läufe und Signaturen die frühere
+Organisation nennen.
 
 .. _release-provenance-scope:
 
@@ -98,6 +115,7 @@ Graphen sind Artefakte des Laufs, die GitHub nach 14 Tagen löscht; siehe
 
 Eine gültige Signatur belegt weder TER-/Packagist-Veröffentlichung noch
 ein freigegebenes Onlinehandbuch. Die Registries sind für 0.1.1 separat
-bestätigt. Die Intercept-Handbücher warten auf externe Freigabe; ihre
-EN-/DE-Quellen liegen bereits im Paket. Menschliches Security-Review,
-Betreiberpilot und OpenSSF-Stufen werden nicht aus Signaturen abgeleitet.
+bestätigt, und auch der Stand des Onlinehandbuchs ist getrennt festgehalten, siehe
+:ref:`reconciliation-alpha`; die EN-/DE-Quellen liegen bereits im Paket.
+Menschliches Security-Review, Betreiberpilot und OpenSSF-Stufen werden nicht aus
+Signaturen abgeleitet.
