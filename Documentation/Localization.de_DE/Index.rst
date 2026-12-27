@@ -32,7 +32,7 @@ Loopback, Cloud-Metadatenziele und besondere Netze vor dem Verbindungsaufbau.
 Auch DNS-Ergebnisse und Redirects werden geprüft. Erlaubte Verbindungen
 werden an die geprüften IP-Adressen gebunden.
 
-Die Version 0.3.0 ist eine Alpha-Version. Sie enthält den Sicherheitskern,
+Die Version 0.3.1 ist eine Alpha-Version. Sie enthält den Sicherheitskern,
 den TYPO3-Adapter, die Adressregeln und dieses Handbuch in **einer** Extension
 mit dem Schlüssel :literal:`lf_http_guard`. Für eine klassische Installation
 ist kein Composer-Aufruf und kein zusätzliches HTTP-Guard-Paket erforderlich.
@@ -48,7 +48,7 @@ Caches neu aufbauen:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 cache:flush
 
 Composer registriert die Extension automatisch. Lehnt es den ersten Befehl wegen

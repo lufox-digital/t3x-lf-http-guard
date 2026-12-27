@@ -30,7 +30,7 @@ cloud metadata and special-purpose destinations before a connection starts.
 DNS results and redirects are checked too. Allowed connections are bound
 to verified IP addresses.
 
-Version 0.3.0 is an alpha release. It includes the security core, the TYPO3
+Version 0.3.1 is an alpha release. It includes the security core, the TYPO3
 adapter, the address rules and this manual in **one** extension with the key
 :literal:`lf_http_guard`. A classic installation requires neither a Composer
 command nor an additional HTTP Guard package.
@@ -45,7 +45,7 @@ For a Composer project, install the extension and rebuild caches:
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 cache:flush
 
 Composer registers the extension automatically. If it refuses the first command

@@ -345,7 +345,7 @@ Agentenreview sind keine alternative Durchsetzung am echten Transport.
 Alpha-Freigabe
 ==============
 
-Version 0.3.0 ist eine Alpha-Version zur Erprobung. Die Releases der Reihen 0.1
+Version 0.3.1 ist eine Alpha-Version zur Erprobung. Die Releases der Reihen 0.1
 und 0.2 tragen den früheren Namen :literal:`nr_http_guard` und erhalten ab 0.3.0
 keine Sicherheitskorrekturen; siehe :ref:`rename-lufox`. Für die vom Nutzer
 freigegebene Alpha-Entwicklung gelten unabhängige Agentenreviews, behobene
