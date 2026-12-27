@@ -220,7 +220,7 @@ Schaltzentrale](Documentation/Localization.de_DE/ControlCenter/Index.rst).
 Der [Entwicklerleitfaden](Documentation/Localization.de_DE/DeveloperGuide/Index.rst)
 und seine [Rezepte](Documentation/Localization.de_DE/DeveloperGuide/HowTo.rst)
 erklären diese Beispiele ausführlich. Sie wurden zuletzt am 27. Dezember 2026
-mit dem Code des Commits `160649c` ausgeführt, mit TYPO3 13.4 und Guzzle 7 und
+mit dem Code des Commits `40c1974` ausgeführt, mit TYPO3 13.4 und Guzzle 7 und
 mit TYPO3 14.3 und Guzzle 8.
 
 ### Öffentliche Ziele: Bestehender Code funktioniert weiter

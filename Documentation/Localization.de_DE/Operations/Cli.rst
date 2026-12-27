@@ -16,8 +16,8 @@ zu einem Ziel oder ändert die Policy. Nur :literal:`policy-check` und
 :literal:`connection-check` senden DNS-Abfragen. Die Felder
 :literal:`"httpSent":false` und :literal:`"connectionOpened":false` sagen das
 über den Befehl aus, nicht über spätere Anfragen einer Anwendung. Die
-Beispielausgaben auf dieser Seite sind echte Ausgaben, zuletzt am 26. Dezember
-2026 mit dem Code des Commits :literal:`a2c7cf3` verglichen; Versionsnummern
+Beispielausgaben auf dieser Seite sind echte Ausgaben, zuletzt am 27. Dezember
+2026 mit dem Code des Commits :literal:`40c1974` verglichen; Versionsnummern
 und Revisionen unterscheiden sich je Installation.
 
 Ein sechster Befehl, :literal:`http-guard:statistics-prune`, gehört zur
