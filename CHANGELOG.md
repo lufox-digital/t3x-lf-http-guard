@@ -4,6 +4,10 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ## [Unreleased]
 
+### Changed
+
+- The README, the administrator guide and the developer guide now also say that a factory from `new RequestFactory()` sends without the guard after code has replaced the whole array `HTTP.handler`. They named only a client from TYPO3's `GuzzleClientFactory`. The security chapter of the manual adds two cases in which the HTTP client of the container stays unguarded: a project has put a class in place of `GuzzleClientFactory` that keeps the handlers of the guard, and code takes the client before the guard is registered, or TYPO3 creates it only after code has replaced the array.
+
 ## [0.4.0] - 2026-12-27
 
 This release adds a backend module that shows what HTTP Guard decided, limits every Public Fetch in size and time, explains an invalid policy, and lets more features of TYPO3 work behind the guard. The module records nothing by default. The extension remains an alpha for evaluation.

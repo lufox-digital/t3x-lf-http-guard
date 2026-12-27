@@ -144,8 +144,10 @@ einem eigenen Schlüssel in :file:`ext_localconf.php` oder in
 später, zum Beispiel in :file:`ext_tables.php`, nie ein neues Array zuweisen:
 Das entfernt den Guard. Ein Client, den Code danach mit der
 :php:`GuzzleClientFactory` von TYPO3 erzeugt, sendet ungeprüft und ohne
-Ereignis. Im Modus :literal:`enforce` lehnen alle anderen Clients von TYPO3 ihre
-Anfragen mit :literal:`configuration_invalid` ab. In den Modi :literal:`observe`
+Ereignis, ebenso eine Factory aus :php:`new RequestFactory()`. Im Modus
+:literal:`enforce` lehnen die anderen Clients von TYPO3 ihre Anfragen mit
+:literal:`configuration_invalid` ab, bis auf die Ausnahmen in
+:ref:`security-coverage`. In den Modi :literal:`observe`
 und :literal:`disabled` senden auch die :php:`RequestFactory` und der
 HTTP-Client des Containers ungeprüft; der Modus :literal:`observe` meldet jede
 dieser Anfragen als :literal:`would_deny` mit :literal:`configuration_invalid`.

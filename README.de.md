@@ -362,9 +362,10 @@ enthalten.
 - **Nur der HTTP-Pfad von TYPO3.** Der Guard deckt den registrierten
   `RequestFactory`-Pfad, den HTTP-Client im Container von TYPO3, von der Factory
   erzeugte Clients, gebundene Clients und Public Fetch ab. Während TYPO3 startet,
-  lehnt der Modus `enforce` die Anfragen der ersten beiden ab, und die anderen
-  Modi senden sie. Mit `new \GuzzleHttp\Client()` erzeugte Clients, andere
-  Clients, die Code während des Starts erzeugt, direkte cURL- oder Socket-Aufrufe
+  lehnt der Modus `enforce` die Anfragen der ersten beiden ab, bis auf die
+  Ausnahmen im Kapitel zur Sicherheit, und die anderen Modi senden sie. Mit
+  `new \GuzzleHttp\Client()` erzeugte Clients, andere Clients, die Code während
+  des Starts erzeugt, direkte cURL- oder Socket-Aufrufe
   und SDKs von Drittanbietern mit eigenem HTTP-Stack erfasst er nicht; ein
   [Rezept](Documentation/Localization.de_DE/DeveloperGuide/HowTo.rst#developer-howto-migrate)
   beschreibt die Umstellung eines eigenen Guzzle-Clients. Übergibt eine Anfrage
@@ -372,9 +373,11 @@ enthalten.
   Handler-Stack und ist ebenfalls nicht geschützt.
 - **Eine ersetzte Handler-Liste.** Hat Code nach dem Start von TYPO3 das ganze
   Array `HTTP.handler` ersetzt, lehnen die `RequestFactory` und der HTTP-Client
-  des Containers ihre Anfragen im Modus `enforce` ab. Ein Client, den Code danach
-  mit der `GuzzleClientFactory` von TYPO3 erzeugt, sendet ohne den Guard. In
-  Versionen bis 0.1.5 sendet auch die `RequestFactory` ohne ihn.
+  des Containers ihre Anfragen im Modus `enforce` ab, bis auf die Ausnahmen im
+  Kapitel zur Sicherheit. Ein Client, den Code danach mit der
+  `GuzzleClientFactory` von TYPO3 erzeugt, sendet ohne den Guard, ebenso eine
+  Factory aus `new RequestFactory()`. In Versionen bis 0.1.5 sendet jede
+  `RequestFactory` ohne ihn.
 - **Andere Protokolle nur über Verbindungsprofile.** FTP-, SSH- und
   Socket-Verbindungen, die Code selbst öffnet, werden nicht geprüft, und für
   SMTP, LDAP, Datenbanken oder Redis gibt es keinen Client.

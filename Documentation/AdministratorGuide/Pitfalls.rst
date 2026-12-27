@@ -141,12 +141,14 @@ under their own key in :file:`ext_localconf.php` or in
 :file:`config/system/additional.php`. Never assign a new array to
 :literal:`HTTP.handler` later, for example in :file:`ext_tables.php`: that
 removes the guard. A client that code creates afterwards with TYPO3's
-:php:`GuzzleClientFactory` sends unchecked and without an event. In
-:literal:`enforce` mode all other clients of TYPO3 refuse their requests with
-:literal:`configuration_invalid`. In the modes :literal:`observe` and
-:literal:`disabled`, :php:`RequestFactory` and the HTTP client of the container
-send unchecked as well; mode :literal:`observe` reports each of these requests
-as :literal:`would_deny` with :literal:`configuration_invalid`. Bound clients,
+:php:`GuzzleClientFactory` sends unchecked and without an event, and so does a
+factory from :php:`new RequestFactory()`. In :literal:`enforce` mode the other
+clients of TYPO3 refuse their requests with :literal:`configuration_invalid`,
+apart from the exceptions in :ref:`security-coverage`. In the modes
+:literal:`observe` and :literal:`disabled`, :php:`RequestFactory` and the HTTP
+client of the container send unchecked as well; mode :literal:`observe` reports
+each of these requests as :literal:`would_deny` with
+:literal:`configuration_invalid`. Bound clients,
 Public Fetch and clients that code created before with
 :php:`GuzzleClientFactory` refuse their requests there too. In versions up to
 0.1.5, :php:`RequestFactory` sends unchecked in :literal:`enforce` mode too.

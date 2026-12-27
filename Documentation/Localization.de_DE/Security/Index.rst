@@ -103,7 +103,8 @@ Netzwerkmaßnahme:
 * Anfragen, die gesendet werden, bevor der Guard am Ende des Starts von TYPO3
   registriert ist. Im Modus :literal:`enforce` lehnen die :php:`RequestFactory`
   und der HTTP-Client des Containers sie mit :literal:`configuration_invalid`
-  ab. Im Modus :literal:`observe` werden sie gesendet und als
+  ab, bis auf die Ausnahmen, die weiter unten in dieser Liste stehen. Im Modus
+  :literal:`observe` werden sie gesendet und als
   :literal:`would_deny` gemeldet, im Modus :literal:`disabled` ohne Ereignis
   gesendet. Der Guard registriert seine Handler in einem Listener für
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, und TYPO3 ordnet die
@@ -160,6 +161,12 @@ Netzwerkmaßnahme:
   Clients die Handler aus, die TYPO3 konfiguriert, prüft in keinem Modus etwas
   die Anfragen der :php:`RequestFactory` und des Clients im Container;
   :literal:`http-guard:doctor` meldet dann :literal:`configuration_invalid`.
+  Behalten ihre Clients diese Handler, bleiben beim Client im Container zwei
+  Lücken: Holt Code ihn, bevor der Guard registriert ist, zum Beispiel in einer
+  :file:`ext_localconf.php`, sendet er ohne den Guard, bis der Prozess endet, und
+  :literal:`http-guard:doctor` bemerkt es nicht. Er sendet auch dann ohne den
+  Guard, wenn TYPO3 ihn erst erzeugt, nachdem eine Extension das ganze Array
+  :literal:`HTTP.handler` ersetzt hat.
 * Verbindungen für E-Mail, Datenbanken, LDAP oder Redis sowie FTP-, SSH- und
   Socketcode, der keinen Client eines
   :ref:`Verbindungsprofils <connections>` verwendet. In einem HTTP-Client wird
