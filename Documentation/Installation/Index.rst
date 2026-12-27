@@ -231,10 +231,12 @@ steps in this order:
 2.  Flush all caches with the command :literal:`cache:flush`.
 3.  If OPcache does not check the files
     (:literal:`opcache.validate_timestamps=0`), reload PHP-FPM once more. It can
-    still hold the former service container.
+    still hold the former service container. Otherwise it notices the new one after
+    the time in :literal:`opcache.revalidate_freq`, 2 seconds by default. Until
+    then, a page can still end with an error.
 4.  Open a page and run :literal:`http-guard:doctor`. If the page answers with an
     error or the command reports :literal:`configuration_invalid`, repeat the
-    steps.
+    steps. The command does not notice a forgotten step 2.
 
 Without access to PHP-FPM or without a command line, replace the steps:
 

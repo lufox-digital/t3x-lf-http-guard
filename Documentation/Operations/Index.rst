@@ -39,8 +39,8 @@ and :literal:`legacy-report` send neither target HTTP nor DNS requests.
         :ref:`HTTP settings of TYPO3 <operations-http-settings>`.
         :literal:`protected` applies only in supported enforce mode, and only if
         no proxy and no setting makes every request fail. The clients of TYPO3's
-        client factory must also contain the handlers of the guard, and TYPO3
-        must have built its service container from the present files; see
+        client factory must also contain the handlers of the guard. The command
+        does not notice when nobody has flushed the caches after an update; see
         :ref:`installation-update`.
     * - :literal:`legacy-report`
       - Inventory of existing HTTP contexts, host lists and options.
@@ -247,19 +247,26 @@ install tool neither shows nor changes the policy. It opens, but its functions
 that load the extensions, such as flushing the caches, end with the same error.
 
 If the policy cannot be corrected at once, replace the whole policy with an
-empty one at the end of :file:`config/system/additional.php`. The defaults then
-apply, and requests to public targets remain possible and protected:
+empty one at the end of :file:`config/system/additional.php`, without Composer
+:file:`typo3conf/system/additional.php`. The defaults then apply, and requests to
+public targets remain possible and protected:
 
 .. code-block:: php
     :caption: Emergency policy without any option
 
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = [];
+    unset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']);
 
-The policy :php:`['mode' => 'disabled']` also lets TYPO3 start, but it protects
-nothing. Neither of the two contains a profile, so every client that is bound to
-one fails with :literal:`grant_invalid`. Neither helps if the message names a
-handler or a class of another extension, because these stop TYPO3 in every
-mode.
+The second line matters only while the project still has the key of the 0.1 and
+0.2 releases, because TYPO3 does not start while that key holds options that the
+new one lacks; see :ref:`rename-lufox-refusal`.
+
+The policy :php:`['mode' => 'disabled']` in the first line also lets TYPO3
+start, but it protects nothing. Neither of the two contains a profile, so every
+client that is bound to one fails with :literal:`grant_invalid`. Neither helps
+against an option that an :file:`ext_localconf.php` sets, because TYPO3 loads
+that file later, or if the message names a handler or a class of another
+extension, because these stop TYPO3 in every mode.
 
 .. _operations-rollout:
 
@@ -336,11 +343,12 @@ are rate limited per reporter and time window; counters continue to record
 every decision with bounded labels. These counters end with the PHP
 process: :php:`DecisionReporter::metrics()` returns them to code of the
 same process, and an evaluation over a longer time needs the log. Logger
-failures do not change authorization. When a log writer cannot be created, for
-example because its log file belongs to another user, the guard logs none of its
-decisions, and no message names the cause: check after the setup that a refused
-request leaves an entry. A middleware between the two guard layers that waits
-synchronously for the request can cause two events for one refusal.
+failures do not change authorization. When a log writer cannot be created, the
+guard logs none of its decisions. If its log file belongs to another user, the
+TYPO3 log holds a PHP warning with the name of the file; for other writers, no
+message names the cause. Check after the setup that a refused request leaves an
+entry. A middleware between the two guard layers that waits synchronously for
+the request can cause two events for one refusal.
 
 In :literal:`observe` mode, :literal:`would_deny` indicates a detected
 policy violation. This includes a redirect response that

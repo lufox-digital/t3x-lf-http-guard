@@ -244,10 +244,13 @@ Reihenfolge einzuhalten:
 2.  Alle Caches mit dem Befehl :literal:`cache:flush` leeren.
 3.  Prüft OPcache die Dateien nicht (:literal:`opcache.validate_timestamps=0`),
     PHP-FPM noch einmal neu laden. Es kann noch den bisherigen Service-Container
-    enthalten.
+    enthalten. Sonst bemerkt OPcache den neuen nach der Zeit in
+    :literal:`opcache.revalidate_freq`, standardmäßig 2 Sekunden. Bis dahin kann
+    eine Seite noch mit einem Fehler enden.
 4.  Eine Seite öffnen und :literal:`http-guard:doctor` ausführen. Antwortet die
     Seite mit einem Fehler oder meldet der Befehl
-    :literal:`configuration_invalid`, die Schritte wiederholen.
+    :literal:`configuration_invalid`, die Schritte wiederholen. Einen vergessenen
+    Schritt 2 bemerkt der Befehl nicht.
 
 Ohne Zugriff auf PHP-FPM oder ohne Kommandozeile lassen sich die Schritte
 ersetzen:
