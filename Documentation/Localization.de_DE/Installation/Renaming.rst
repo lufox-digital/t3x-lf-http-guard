@@ -269,7 +269,10 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     auch die aus den Schritten 3 und 4. Beim Kopieren einzelner Dateien zuerst die
     :file:`additional.php` ändern und PHP-FPM neu laden, erst dann die anderen
     kopieren: OPcache kann die bisherige Datei behalten, und die Befehle zeigen das
-    nicht. Danach die Prüfung dort wiederholen: Die :literal:`policyRevision` muss
+    nicht. Bis die anderen kopiert sind, wendet ein Listener seinen Teil ein zweites
+    Mal an. Das schadet nicht, wenn er feste Werte setzt oder ergänzt. Entfernt er
+    Einträge oder rechnet er mit dem vorgefundenen Wert, die Website und den Scheduler
+    während des Kopierens anhalten. Danach die Prüfung dort wiederholen: Die :literal:`policyRevision` muss
     den Wert aus Punkt 3 haben.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die

@@ -255,7 +255,10 @@ read :ref:`rename-lufox-buttons` as well.
     make the changes in that file, before step 6 also those of steps 3 and 4. If you
     copy single files, change :file:`additional.php` first and reload PHP-FPM before
     you copy the others: OPcache can keep the former file, and the commands do not
-    show this. Then repeat the check there: :literal:`policyRevision` must have the
+    show this. Until the others are copied, a listener applies its part a second time.
+    That does no harm if it sets or adds fixed values. If it removes entries or
+    calculates with the value that it finds, stop the website and the scheduler while
+    you copy. Then repeat the check there: :literal:`policyRevision` must have the
     value from item 3.
 
     Rename the namespaces in PHP code, :file:`Services.yaml` and tests that use
