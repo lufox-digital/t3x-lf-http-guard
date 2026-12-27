@@ -460,9 +460,11 @@ Pool mit vielen verschiedenen Hostnamen einen längeren :literal:`timeout`; wie
 lange eine Namensauflösung dauern kann, steht unter :ref:`security`.
 
 Die Option :literal:`delay` hält eine Anfrage um eine Anzahl Millisekunden
-zurück. Die Retry-Middleware von Guzzle setzt sie für jeden weiteren Versuch. Der
-Guard löst den Namen erst nach dieser Zeit auf und beurteilt die Anfrage dann.
-Ist eine Freigabe inzwischen abgelaufen, lehnt er die Anfrage ab.
+zurück. Die Retry-Middleware von Guzzle setzt sie für jeden weiteren Versuch. Im
+Modus :literal:`enforce` löst der Guard den Namen erst nach dieser Zeit auf und
+beurteilt die Anfrage dann. Ist eine Freigabe inzwischen abgelaufen, lehnt er
+die Anfrage ab. Im Modus :literal:`observe` geschieht beides schon vor dieser
+Zeit; das Ereignis kündigt eine solche Ablehnung deshalb nicht an.
 
 Abbruch und inkrementelles Streaming benötigen einen Adapter, der den
 zugehörigen internen Fortschrittstreiber verwendet. Der aufgezeichnete

@@ -344,10 +344,11 @@ every decision with bounded labels. These counters end with the PHP
 process: :php:`DecisionReporter::metrics()` returns them to code of the
 same process, and an evaluation over a longer time needs the log. Logger
 failures do not change authorization. When a log writer cannot be created, the
-guard logs none of its decisions. If its log file belongs to another user, the
-TYPO3 log holds a PHP warning with the name of the file. In other cases, for
-example if the folder of the file cannot be created, no message names the cause.
-Check after the setup that a refused request leaves an entry. A middleware
+guard logs none of its decisions. If TYPO3 cannot open the log file, for example
+because the file or its folder belongs to another user, the TYPO3 log normally
+holds a PHP warning with the name of the file. In other cases, for example if the
+folder does not exist and cannot be created, no message names the cause. Check
+after the setup that a refused request leaves an entry. A middleware
 between the two guard layers that waits synchronously for the request can cause
 two events for one refusal.
 
