@@ -150,9 +150,12 @@ the HTTP client of the container send unchecked as well; mode :literal:`observe`
 reports these requests as :literal:`would_deny` with
 :literal:`configuration_invalid`, but not those of the exceptions. Bound clients,
 Public Fetch and clients that code created with :php:`GuzzleClientFactory` while
-the guard was registered refuse their requests there too. In versions up to
-0.1.5, :php:`RequestFactory` sends unchecked in :literal:`enforce` mode too, and
-so does the HTTP client of the container if TYPO3 creates it only afterwards.
+the guard was registered refuse their requests there too. So does the HTTP client
+of the container if it was created before the replacement by a class of the
+project that takes the place of :php:`GuzzleClientFactory` and keeps the handlers
+of the guard. In versions up to 0.1.5, :php:`RequestFactory` sends unchecked in
+:literal:`enforce` mode too, and so does the HTTP client of the container if
+TYPO3 creates it only afterwards.
 
 **A handler that is added too late stops the requests.** An extension that adds
 its handler to :literal:`HTTP.handler` only after TYPO3 has booted, for example

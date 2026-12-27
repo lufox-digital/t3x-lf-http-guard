@@ -120,8 +120,9 @@ genauer ansehen:
     :file:`ext_localconf.php` entsteht oder nachdem Code das ganze Array
     :literal:`HTTP.handler` ersetzt hat, behält die Handler dieses Moments und
     bleibt ungeschützt.
-*   :php:`new RequestFactory()`: Eine solche Factory sendet in zwei Fällen ohne
-    den Guard: solange TYPO3 startet, und nachdem Code dieses Array ersetzt hat.
+*   :php:`new RequestFactory()`: Eine solche Factory sendet ohne den Guard,
+    solange TYPO3 startet, nachdem Code dieses Array ersetzt hat, und immer mit
+    einer Client-Factory, die die Handler des Guards weglässt.
 *   Eine Klasse, die im Container die Stelle der :php:`GuzzleClientFactory`
     einnimmt: Sie kann die :php:`RequestFactory` und den HTTP-Client des
     Containers ungeschützt lassen.

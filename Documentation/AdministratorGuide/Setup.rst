@@ -116,8 +116,9 @@ of gaps. Look more closely at three kinds of hits:
     :file:`ext_localconf.php`, or after code has replaced the whole array
     :literal:`HTTP.handler`, keeps the handlers of that moment and stays
     unguarded.
-*   :php:`new RequestFactory()`: such a factory sends without the guard in two
-    cases: before TYPO3 has booted, and after code has replaced that array.
+*   :php:`new RequestFactory()`: such a factory sends without the guard before
+    TYPO3 has booted, after code has replaced that array, and always with a
+    client factory that leaves out the handlers of the guard.
 *   A class that takes the place of :php:`GuzzleClientFactory` in the container:
     it can leave :php:`RequestFactory` and the HTTP client of the container
     unguarded.

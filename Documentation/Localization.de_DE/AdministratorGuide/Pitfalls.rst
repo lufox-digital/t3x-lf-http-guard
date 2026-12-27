@@ -154,7 +154,10 @@ Ereignis, ebenso eine Factory aus :php:`new RequestFactory()`. Im Modus
 :literal:`configuration_invalid`, die der Ausnahmen aber nicht. Gebundene
 Clients, Public Fetch und Clients, die Code mit der :php:`GuzzleClientFactory`
 erzeugt hat, während der Guard registriert war, lehnen ihre Anfragen auch dort
-ab. In Versionen bis 0.1.5 sendet die :php:`RequestFactory` auch im Modus
+ab. Dasselbe gilt für den HTTP-Client des Containers, wenn ihn vor dem Ersetzen
+eine Klasse des Projekts erzeugt hat, die die Stelle der
+:php:`GuzzleClientFactory` einnimmt und die Handler des Guards behält. In
+Versionen bis 0.1.5 sendet die :php:`RequestFactory` auch im Modus
 :literal:`enforce` ungeprüft, ebenso der HTTP-Client des Containers, wenn TYPO3
 ihn erst danach erzeugt.
 
