@@ -127,7 +127,7 @@ points to it, whatever name :file:`composer.json` contains. The two packages
 must therefore not both point to this repository: otherwise
 :literal:`netresearch/nr-http-guard` would offer the new code under the former
 name. The new package lists the 0.1 and 0.2 releases with the former code, so
-the manual names the constraint :literal:`^0.3`.
+the manual names a constraint that excludes them.
 
 The first release therefore needs these steps, which no workflow does:
 

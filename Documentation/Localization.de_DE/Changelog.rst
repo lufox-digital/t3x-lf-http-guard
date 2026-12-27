@@ -119,33 +119,6 @@ Server erlaubt. Er scheitert jetzt mit einer Exception von Guzzle, die diese
 Ursache nennt, wie mit einem neueren Guzzle, und wird weiterhin einmal gesendet.
 In den Modi observe und disabled wiederholt Guzzle ihn wie bisher.
 
-Namen hinter Traffic-Managern und Content-Netzwerken werden jetzt aufgelöst,
-etwa :literal:`login.microsoftonline.com`, :literal:`graph.microsoft.com` und
-:literal:`www.paypal.com`. Der Resolver fragte A-, AAAA- und CNAME-Records jedes
-Namens einer Alias-Kette ab und verlangte, dass die Antworten übereinstimmen.
-Diese Dienste können in jeder Antwort einen anderen Server nennen, deshalb
-wurden ihre Namen mit :literal:`resolution_unverified` abgelehnt, oft oder jedes
-Mal. Der Resolver fragt A und AAAA jetzt je einmal ab, beurteilt jede Antwort
-für sich und fragt nur bei einem Alias nach, zu dem die Antwort keine Adresse
-enthält. Wie bisher wird jede Adresse geprüft, eine verbotene Adresse oder eine
-Frage ohne gültige Antwort führt zur Ablehnung der Anfrage, und nur geprüfte
-Adressen werden für die Verbindung verwendet. Die längste mögliche Auflösung
-sinkt von 81 auf 54 Sekunden. Eine eigene Implementierung von
-:php:`DnsQueryInterface` muss die Aliasse in ihren Antworten auf A und AAAA
-nennen, wie es ein Nameserver tut.
-
-Eine DNS-Frage wird erneut gesendet, wenn ihr Datagramm oder die Antwort
-verloren geht: nach einem Viertel und nach drei Vierteln der Sekunde, die jeder
-Nameserver hat, über denselben Socket. Ein einzelner Verlust kostete diese
-Sekunde und bei nur einem Nameserver die Anfrage. Ein Signal, das der Prozess
-behandelt, etwa SIGTERM in einem Queue-Worker mit
-:php:`pcntl_async_signals(true)`, beendet das Warten auf eine DNS-Antwort nicht
-mehr. Namen in DNS-Records dürfen einen Unterstrich enthalten, etwa bei einem
-Alias auf :literal:`_edge.provider.example`, und ein DNAME-Record wird neben dem
-Alias akzeptiert, der aus ihm folgt. Das Signal und solche Antworten führten zur
-Ablehnung der Anfrage mit :literal:`resolution_unverified`. Der Host einer URL
-darf weiterhin keinen Unterstrich enthalten. Siehe :ref:`security-dns`.
-
 Die Diagnosebefehle starten bei einer ungültigen Policy auch dann, wenn eine
 andere Extension während des Starts von TYPO3 die :literal:`RequestFactory`,
 :literal:`EndpointClientFactoryInterface`,
@@ -263,8 +236,58 @@ auf. Das geschieht zum Beispiel, wenn eine andere Extension den Service
 :literal:`GuzzleClientFactory` von TYPO3 dekoriert und am Ende einen Handler
 anfügt. Bisher enthielt die Meldung nur den Ursachencode.
 
-Eine lange Liste in :literal:`deniedCidrs` verlangsamt nicht mehr jede Anfrage.
-TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
+.. _changelog-031:
+
+Version 0.3.1 (2026-12-27)
+==========================
+
+Die Seite zum Umstieg von :literal:`nr_http_guard` ist korrigiert. Mit den Schritten aus
+0.3.0 kann ein Live-System, das eine andere Policy oder andere aktive Extensions hat als
+das Staging-System, eine Regel seiner Policy verlieren, und nichts meldet das. Ist ein
+solches System schon umgestellt, die :literal:`policyRevision`, die
+:literal:`http-guard:config-check` jetzt ausgibt, mit dem Wert aus der Zeit vor der ersten
+Änderung für den Umstieg vergleichen. Er steht in eigenen Notizen oder in einem alten
+Ereignis des Entscheidungsprotokolls. Ein späterer Wert der alten Version, etwa der in
+Schritt 5 notierte, genügt nicht: Dort kann die Regel schon fehlen. Weichen die Werte
+voneinander ab, obwohl die Policy nicht absichtlich geändert wurde, nennen die Schritte
+3, 5 und 7 der Seite mögliche Ursachen. Die Seite sagt jetzt auch, was die Befehle und
+das Entscheidungsprotokoll in jedem Modus zeigen und wann sich der alte Schlüssel
+entfernen lässt. Siehe :ref:`rename-lufox`.
+
+Nach einem Update zuerst PHP-FPM neu laden, dann :literal:`cache:flush` ausführen. Alle
+Schritte, auch ohne Zugriff auf PHP-FPM oder ohne Kommandozeile:
+:ref:`installation-update`.
+
+Namen hinter Traffic-Managern und Content-Netzwerken werden jetzt aufgelöst,
+etwa :literal:`login.microsoftonline.com`, :literal:`graph.microsoft.com` und
+:literal:`www.paypal.com`. Der Resolver fragte A-, AAAA- und CNAME-Records jedes
+Namens einer Alias-Kette ab und verlangte, dass die Antworten übereinstimmen.
+Diese Dienste können in jeder Antwort einen anderen Server nennen, deshalb
+wurden ihre Namen mit :literal:`resolution_unverified` abgelehnt, oft oder jedes
+Mal. Der Resolver fragt A und AAAA jetzt je einmal ab, beurteilt jede Antwort
+für sich und fragt nur bei einem Alias nach, zu dem die Antwort keine Adresse
+enthält. Wie bisher wird jede Adresse geprüft, eine verbotene Adresse oder eine
+Frage ohne gültige Antwort führt zur Ablehnung der Anfrage, und nur geprüfte
+Adressen werden für die Verbindung verwendet. Die längste mögliche Auflösung
+sinkt von 81 auf 54 Sekunden. Eine eigene Implementierung von
+:php:`DnsQueryInterface` muss die Aliasse in ihren Antworten auf A und AAAA
+nennen, wie es ein Nameserver tut.
+
+Eine DNS-Frage wird erneut gesendet, wenn ihr Datagramm oder die Antwort
+verloren geht: nach einem Viertel und nach drei Vierteln der Sekunde, die jeder
+Nameserver hat, über denselben Socket. Ein einzelner Verlust kostete diese
+Sekunde und bei nur einem Nameserver die Anfrage. Ein Signal, das der Prozess
+behandelt, etwa SIGTERM in einem Queue-Worker mit
+:php:`pcntl_async_signals(true)`, beendet das Warten auf eine DNS-Antwort nicht
+mehr. Bisher kostete es bei nur einem Nameserver ebenfalls die Anfrage. Namen in
+DNS-Records dürfen einen Unterstrich enthalten, etwa bei einem Alias auf
+:literal:`_edge.provider.example`, und ein DNAME-Record wird neben dem Alias
+akzeptiert, der aus ihm folgt. Anfragen mit solchen Antworten wurden mit
+:literal:`resolution_unverified` abgelehnt. Der Host einer URL darf weiterhin
+keinen Unterstrich enthalten. Siehe :ref:`security-dns`.
+
+Eine lange Liste in :literal:`deniedCidrs` kostet bei jeder Anfrage viel weniger
+Zeit. TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
 mit jedem anderen: 1.000 Netze kosteten etwa 100 ms, 5.000 Netze 2,4 Sekunden.
 Jetzt sind es etwa 4 und 24 ms. Die Policy und ihre Revision bleiben gleich.
 
