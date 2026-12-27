@@ -16,19 +16,34 @@ is required to enable this default protection.
 With Composer
 =============
 
-Install the published 0.1 series from
+Install the published 0.2 series from
 `Packagist <https://packagist.org/packages/netresearch/nr-http-guard>`_:
 
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require netresearch/nr-http-guard:^0.1
+    composer require netresearch/nr-http-guard:^0.2.1
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
+If Guzzle or :literal:`symfony/console` in the lock file is too old, for example
+Guzzle 8.5.4, Composer refuses the first command. Then let it update both as well:
+
+.. code-block:: bash
+    :caption: With an older Guzzle in the lock file
+
+    composer require --no-update netresearch/nr-http-guard:^0.2.1
+    composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console
+
+Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
+It also releases the TYPO3 Core, and Composer 2.9 or later then fails if the
+installed TYPO3 version has a known security advisory. With Composer 2.9.0 and
+2.9.1, both ways above fail in such a project as well, so update Composer itself
+first.
+
 Composer registers the extension automatically. After rebuilding caches,
-ordinary RequestFactory calls use the protected default. Version 0.1.5
+ordinary RequestFactory calls use the protected default. Version 0.2.1
 is an alpha for evaluation. Review the project's resolved dependencies
 against :ref:`installation-requirements` before deployment. The extension
 does not require an additional :literal:`netresearch/http-guard` package.
@@ -53,7 +68,10 @@ Guzzle, PSR components and Symfony.
 
 1. Prepare a supported classic TYPO3 installation. The official Core
    archives tested at 13.4.42 and 14.3.14 contain Guzzle 8.6.0, Promises
-   3.2.0 and PSR-7 3.6.0, within the supported ranges.
+   3.2.0 and PSR-7 3.6.0, within the supported ranges. The archives of 13.4.36
+   to 13.4.40 and 14.3.8 to 14.3.12 contain a Guzzle before 8.5.5. The runtime
+   accepts these versions; the Composer range for Guzzle starts later, see
+   :ref:`installation-requirements`.
 2. Install from TER or import its extension ZIP using the Extension
    Manager's upload function. For a manual installation from a GitHub
    release, extract the source archive and copy the **contents** of its
@@ -107,11 +125,18 @@ and rejects incompatible APIs before a native send.
     * - :literal:`^7.15.2`
       - :literal:`^2.5.1`
       - :literal:`^2.13.0`
-    * - :literal:`^8.2`
+    * - :literal:`^8.5.5`
       - :literal:`^3.0.2`
       - :literal:`^3.1`
 
-The minima provide the required transport APIs. Composer must resolve a
+Guzzle 8.0.0 to 8.5.4 can send to another host than an application has read
+from the URI of another PSR-7 library
+(`GHSA-2g6w-c7gx-fxj8 <https://github.com/advisories/GHSA-2g6w-c7gx-fxj8>`_),
+so Composer installs 8.5.5 or later. The guard judges the server that Guzzle
+contacts, but it does not repeat a check of the application. Without Composer,
+TYPO3 supplies Guzzle, and the runtime accepts it from 8.2.0 on.
+
+The other minima provide the required transport APIs. Composer must resolve a
 compatible complete graph within the supported majors. Each transfer
 lease allocates at most one native handle; hidden SDK retries cannot
 bypass the per-attempt policy boundary.
@@ -145,8 +170,8 @@ Verify the installation
 =======================
 
 :literal:`config-check` validates the schema and reports the policy
-revision. :literal:`doctor` checks the mode, registry, Core and SDK
-versions, cURL capabilities and proxy variables. Neither command sends
+revision. :literal:`doctor` checks the mode, registry, service container, Core
+and SDK versions, cURL capabilities and proxy variables. Neither command sends
 HTTP to a target. Exit code 0 from :literal:`doctor` confirms the
 supported protected mode. Exit code 2 identifies an explicitly
 unprotected mode; exit code 3 indicates invalid configuration or an
@@ -162,12 +187,107 @@ client in use. Successful diagnostics do not qualify an arbitrary SDK path.
 Updates and removal
 ===================
 
-Update the project dependency lock within the supported ranges. A compatible
-dependency patch or minor does not require updating the extension. Review
-extension and address-rule updates separately when those components change.
+The constraint decides which versions of the extension Composer installs. With
+:literal:`^0.1`, which the manual named up to version 0.1.5,
+:literal:`composer update` stays on that version and does not name a later one;
+:literal:`composer outdated netresearch/nr-http-guard` does. Read the
+:ref:`changelog` first and then change the constraint:
+
+.. code-block:: bash
+    :caption: Change from 0.1.x or 0.2.0 to 0.2.1
+
+    composer require netresearch/nr-http-guard:^0.2.1
+
+Version 0.2.1 needs Guzzle 8.5.5 or later on the 8.x line. When the lock file
+holds Guzzle 8.2.0 to 8.5.4, :literal:`composer update netresearch/nr-http-guard`
+stays on 0.2.0 and does not say so. The command above ends with an error instead.
+Then use the two commands in :ref:`installation-composer` that also update
+Guzzle.
+
+Update the other packages in the project dependency lock within the supported
+ranges. A compatible dependency patch or minor does not require updating the
+extension. Review extension and address-rule updates separately when those
+components change.
 Rebuild caches and restart long-lived workers after each policy or
 package change. Existing clients retain their immutable configuration
 snapshot until they are replaced.
+
+When the files of the extension change in a running installation, take these
+steps in this order:
+
+1.  Reload PHP-FPM. OPcache can still hold the former PHP files. TYPO3 would
+    build its new service container from them and keep it until the next flush.
+2.  Flush all caches with the command :literal:`cache:flush`.
+3.  If OPcache does not check the files
+    (:literal:`opcache.validate_timestamps=0`), reload PHP-FPM once more. It can
+    still hold the former service container.
+4.  Run :literal:`http-guard:doctor`. If the service container still comes from
+    the files of 0.2.0 or earlier, the command reports
+    :literal:`protected: false` and :literal:`configuration_invalid`. Then
+    repeat the steps.
+
+Without access to PHP-FPM or without a command line, replace the steps:
+
+*   In place of a reload, choose :guilabel:`Flush all caches` in the cache menu
+    at the top of the backend. This empties OPcache, but the service container
+    only in the development context.
+*   In place of :literal:`cache:flush`, choose
+    :guilabel:`Flush TYPO3 and PHP Cache` in the Maintenance module twice
+    (:guilabel:`System > Maintenance` on TYPO3 14.3,
+    :guilabel:`Admin Tools > Maintenance` on TYPO3 13.4). The button empties
+    OPcache last, so the first time TYPO3 can still build the service container
+    from the former files.
+*   If the backend answers with an error, use the Install Tool. It opens in this
+    state as well. Create the file :file:`typo3conf/ENABLE_INSTALL_TOOL` (in a
+    Composer project :file:`var/transient/ENABLE_INSTALL_TOOL`), open
+    :literal:`/?__typo3_install` on TYPO3 14.3 or :literal:`/typo3/install.php`
+    on TYPO3 13.4, log in with the password of the Install Tool and choose
+    :guilabel:`Maintenance > Flush cache` twice.
+*   If this ends with an error too, OPcache still holds former PHP files, and
+    TYPO3 cannot build its container from them. Wait as long as
+    :literal:`opcache.revalidate_freq` says, 2 seconds by default, and try
+    again. With :literal:`opcache.validate_timestamps=0`, only a reload of PHP
+    helps then.
+
+If you replace the folder :file:`typo3conf/ext/nr_http_guard` by hand, stop the
+cron job of the TYPO3 scheduler first. If you have just flushed the caches, open
+a page before you remove the old folder. Run no command and do not use the
+Install Tool until the new folder is complete. Otherwise TYPO3 can remove the
+extension from :file:`typo3conf/PackageStates.php` for good, and the site then
+runs without the guard. Step 4 shows this, because the command
+:literal:`http-guard:doctor` does not exist then. The Extension Manager lists
+the extension as inactive in this state.
+
+Without Composer, TYPO3 keeps its former service container until the flush, also
+after an update in the Extension Manager. After an update from 0.1.5 the site
+keeps running with it, but the guard then judges the HTTP client in the
+container only as 0.1.5 did.
+
+The Extension Manager can update HTTP Guard together with another extension that
+needs the new version. If that extension sends a request with the HTTP client in
+the container during its own setup, an update from 0.1.5 ends with the error
+:literal:`Call to undefined method` for :php:`guardLayers()`. The request is not
+sent and the site keeps running, but the setup of the other extension is
+incomplete. Flush all caches, then deactivate the other extension in the
+Extension Manager and activate it again, together with the extensions that
+depend on it. The command :literal:`extension:setup` does not repeat all steps
+of an activation. To avoid the error, update HTTP Guard on its own first, flush
+the caches and then install the other extension.
+
+The way back to an earlier version needs the same steps. Until the flush every
+page and every command that needs the HTTP client in the container, a bound
+client or Public Fetch can end with an error. If an extension needs one of them
+at each start of TYPO3, that is the complete site. The command
+:literal:`cache:flush` works in this state as well.
+
+If the policy has :ref:`connection profiles <connections>`, remove the key
+:literal:`connections` before you return to a version before 0.2.0, with and
+without Composer. Such a version rejects the key: every page and almost every
+command then ends with :literal:`configuration_invalid`, :literal:`cache:flush`
+included. Before you remove the key, change or disable each service that uses
+:php:`ConnectionClientFactoryInterface`, such as the example in
+:ref:`connections-usage`. Without its profile a service gets no client, and a
+version before 0.2.0 does not have this interface.
 
 Before removing the extension, adjust bound clients and service aliases
 in the project. Deactivation removes the additional protection from the

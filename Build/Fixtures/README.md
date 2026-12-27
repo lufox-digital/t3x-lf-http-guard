@@ -63,6 +63,27 @@ a fallback for `-f`; an explicit option takes precedence. Relative fixture paths
 resolve from this checkout's root, including when the wrapper is called elsewhere.
 Missing loaders, invalid mode/phase arguments and failed Core bootstraps fail.
 
+`-s update` tests what an installation without Composer goes through when the
+extension files are exchanged. It installs the last tagged release in fresh classic
+sites, fills the caches, exchanges the files without a flush, flushes, and goes
+back to the release:
+
+```bash
+bash Build/Scripts/runTests.sh -s update
+bash Build/Scripts/runTests.sh -s update -- v0.1.5
+```
+
+At each step the website and the backend login have to answer 200, and
+`site:list` and `http-guard:doctor` have to end with exit code 0. One step differs
+if the release is 0.2.0 or earlier: until the flush, `http-guard:doctor` has to end
+with exit code 3, because the service container of such a release judges the HTTP
+client only as that release did. The route fails as well when TYPO3 did not keep
+the service container of the release until the flush, because the step without a
+flush then proves nothing. It needs host PHP with
+PDO SQLite, Python 3.12 or later and the network for the Core archives, but no wire
+target. The sites stay under `.Build/runtime/update.*`. An update through the
+Extension Manager, which runs in a process with the old classes, is not covered.
+
 For `-p`/`-t` selection, the shared container mounts only this checkout, at the
 same absolute path. The fixture and its resolved autoloader must therefore be
 inside this project mount; external paths and escaping vendor symlinks are
@@ -152,7 +173,7 @@ python3 Build/Fixtures/prepare.py --runtime /absolute/native/typo3-fixtures
 python3 Build/Fixtures/run-matrix.py --runtime /absolute/native/typo3-fixtures --evidence /absolute/new/evidence
 ```
 
-Active preparation preserves Composer's security blocking and has no advisory-exception option. On 24 December 2026 all four exact Core/SDK fixture graphs resolved without a vulnerability advisory. Core 13 still requires the upstream abandoned `doctrine/annotations` package; vulnerability audit uses `--abandoned=report` to retain that maintenance warning while failing on any vulnerability advisory. Core 14 also passes the default strict audit. See [the current dependency report](../../Documentation/Development/Dependencies.rst).
+TYPO3 13.4.42 and 14.3.14 contain SVG sanitizer 1.1.1. Active preparation preserves Composer's security blocking and has no advisory-exception option. On 24 December 2026 all four exact Core/SDK fixture graphs resolved without a vulnerability advisory. Core 13 still requires the upstream abandoned `doctrine/annotations` package; vulnerability audit uses `--abandoned=report` to retain that maintenance warning while failing on any vulnerability advisory. Core 14 also passes the default strict audit. See [the current dependency report](../../Documentation/Development/Dependencies.rst).
 
 Composer refuses a pinned version as soon as an advisory names it; `prepare.py` then stops and prints the advisory. Raise the versions, do not switch the block off. These places must agree: the four manifests, `classic-tarballs.json` (SHA-256 of the downloaded archive, compared with its release notes), `RELEASES` in `prepare-classic.py` and this file. `Build/Scripts/check-composer-qualification.py` compares the Core versions of the first three. Renovate does not update this directory. The weekly Security run resolves the four manifests with `prepare.py --dry-run` and fails when Composer refuses one of them.
 
@@ -164,6 +185,6 @@ The legacy standalone Core wire helper reuses the named containers `http-guard-e
 
 Unit tests can use a prepared runtime's vendor autoloader and PHPUnit executable through `HTTP_GUARD_TEST_AUTOLOAD` and `HTTP_GUARD_PHPUNIT`. These environment variables are test harness seams and cannot select policy or runtime transport inside TYPO3.
 
-Classic mode uses official Core 13.4.42 and 14.3.14 tarballs, both bundling Guzzle 8.6.0 / Promises 3.2.0 / PSR7 3.6.0, and one ZIP-extracted extension. `prepare-classic.py` validates the SHA256-pinned Core downloads and the extension builder's file manifest and creates fresh disposable sites without a Composer command. It needs Python 3.12 or later and PHP with PDO SQLite for the real extension-manager/schema setup. The runner expects an additional two-cell/84-process matrix; the current verification report records its execution. The [original combined packaging proof](https://github.com/netresearch/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/evidence/packaging/README.md) retains the previous patch versions and SDK tuple as historical evidence.
+Classic mode uses official Core 13.4.42 and 14.3.14 tarballs, both bundling Guzzle 8.6.0 / Promises 3.2.0 / PSR7 3.6.0, and one ZIP-extracted extension. `prepare-classic.py` validates the SHA256-pinned Core downloads and the extension builder's file manifest and creates fresh disposable sites without a Composer command. It needs Python 3.12 or later and PHP with PDO SQLite for the real extension-manager/schema setup. The runner expects an additional two-cell/84-process matrix; the verification report records its execution with 13.4.36 and 14.3.8. The [original combined packaging proof](https://github.com/lufox-digital/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/evidence/packaging/README.md) retains the previous patch versions and SDK tuple as historical evidence.
 
 For extension static analysis with actual Core 14, use `Build/phpstan-typo3.neon` and `Build/phpstan-bootstrap14.php`; `HTTP_GUARD_TEST_AUTOLOAD` may select the prepared Core 14 vendor loader. The incompatible inactive Core 13 declaration is excluded and has a clearly marked static-analysis shell. The shell is not included in the extension ZIP and is never used by genuine Core bootstrap/runtime tests. The embedded kernel is analysed separately with `Build/phpstan-http-guard.neon`.

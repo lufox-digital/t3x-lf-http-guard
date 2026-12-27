@@ -29,9 +29,10 @@ use Throwable;
  * run inside it. The duringTick hook stands for such queue work. Caller callbacks (on_headers,
  * progress, on_trailers, on_stats) stand for callbacks the native layer invokes. As there, a
  * failure of such a callback settles the transfer: a failure of on_headers or on_trailers, and on
- * Guzzle 8 one of progress, rejects it wrapped in the exception Guzzle uses, a failure of on_stats
- * rejects it as it is, and on Guzzle 7 a failure of progress leaves the tick. libcurl reports
- * progress once more while it removes a connected transfer; emitProgressOnCancel stands for that.
+ * Guzzle 8 one of progress, rejects it wrapped in the exception Guzzle uses, and a failure of
+ * on_stats rejects it as it is. On Guzzle 7 a failure of progress rejects it as it is from 7.17.5
+ * on; before, it leaves the tick, which progressLeavesTick stands for. libcurl reports progress
+ * once more while it removes a connected transfer; emitProgressOnCancel stands for that.
  */
 final class OfflineCurlMultiHandler
 {
@@ -39,6 +40,7 @@ final class OfflineCurlMultiHandler
     public static array $instances             = [];
     public static ?Closure $duringInvoke       = null;
     public static ?Closure $duringTick         = null;
+    public static ?Closure $duringCleanup      = null;
     public static ?Throwable $constructorError = null;
     public static ?Throwable $tickError        = null;
     public static bool $autoResolve            = true;
@@ -50,6 +52,7 @@ final class OfflineCurlMultiHandler
     public static bool $emitStats              = true;
     public static bool $drainAfterCompletion   = false;
     public static bool $emitProgressOnCancel   = false;
+    public static bool $progressLeavesTick     = false;
 
     public array $leaf                 = [];
     public ?RequestInterface $request  = null;
@@ -163,7 +166,12 @@ final class OfflineCurlMultiHandler
         } catch (Throwable $error) {
             $major = RuntimeSupport::major();
             if ($name === 'progress' && $major !== 8) {
-                throw $error;
+                if (self::$progressLeavesTick) {
+                    throw $error;
+                }
+                $this->callbackFailure = $error;
+
+                return;
             }
             $message               = 'An error was encountered during the ' . $name . ' event';
             $this->callbackFailure = match (true) {
@@ -179,6 +187,9 @@ final class OfflineCurlMultiHandler
         ++$this->closes;
         $this->closeInsideTick[]     = $this->insideTick;
         $this->cleanupInsideCancel[] = $this->insideCancel;
+        if (self::$duringCleanup instanceof Closure) {
+            (self::$duringCleanup)();
+        }
     }
 
     public function __destruct()
@@ -186,6 +197,9 @@ final class OfflineCurlMultiHandler
         ++$this->destructors;
         $this->destructorInsideTick[] = $this->insideTick;
         $this->cleanupInsideCancel[]  = $this->insideCancel;
+        if (self::$duringCleanup instanceof Closure) {
+            (self::$duringCleanup)();
+        }
     }
     public array $destructorInsideTick = [];
     public array $cleanupInsideCancel  = [];

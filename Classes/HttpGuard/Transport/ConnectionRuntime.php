@@ -36,6 +36,21 @@ final class ConnectionRuntime
      */
     private const MBEDTLS_UNCHECKED_LITERAL = [0x080500, 0x080700];
 
+    /**
+     * First libcurl release that ends an upload over TLS 1.3 in order. An older one closes the data
+     * connection right after the last byte. The session tickets, which a TLS 1.3 server sends after
+     * the handshake, then meet a closed connection, and the reset that answers them discards what
+     * is still on its way. TLS 1.2 delivers its ticket within the handshake.
+     */
+    private const COMPLETES_TLS_1_3_UPLOADS = 0x080900;
+
+    /**
+     * First libcurl release that resumes a session over TLS 1.3. By default, servers such as vsftpd
+     * and ProFTPD accept a data connection only when it resumes the session of the control
+     * connection. They refuse every download and listing of an older release over TLS 1.3.
+     */
+    private const RESUMES_TLS_1_3_SESSIONS = 0x073F00;
+
     /** Two milliseconds: PHP truncates a connect timeout to whole milliseconds, see spent(). */
     private const TIMER_SLACK_NS = 2000000;
 
@@ -75,6 +90,7 @@ final class ConnectionRuntime
         'CURLFTPMETHOD_MULTICWD',
         'CURL_NETRC_IGNORED',
         'CURL_SSLVERSION_TLSv1_2',
+        'CURL_SSLVERSION_MAX_TLSv1_2',
         'CURL_VERSION_SSL',
     ];
 
@@ -158,9 +174,30 @@ final class ConnectionRuntime
     }
 
     /**
+     * Whether an operation over TLS must not negotiate TLS 1.3 with this libcurl. A deletion has no
+     * data connection and may. wolfSSL is left out: libcurl offers no highest version for it and
+     * would end every operation before the login.
+     */
+    public static function failsOverTls13(string $operation): bool
+    {
+        $curl = curl_version();
+        if (!is_array($curl)) {
+            return false;
+        }
+        $fails = match ($operation) {
+            'upload'           => $curl['version_number'] < self::COMPLETES_TLS_1_3_UPLOADS,
+            'download', 'list' => $curl['version_number'] < self::RESUMES_TLS_1_3_SESSIONS,
+            default            => false,
+        };
+        $backend = $curl['ssl_version'] ?? null;
+
+        return $fails && (!is_string($backend) || stripos($backend, 'wolfssl') === false);
+    }
+
+    /**
      * A pin that names an IPv6 address needs a libcurl with IPv6 support. A release before 7.78.0
      * without it skips the entry and resolves the host name itself; the address check after the
-     * transfer would notice that only when the credentials are sent.
+     * transfer would notice that only when the credentials or the request are sent.
      *
      * @param list<string> $addresses Approved address literals
      */
@@ -182,14 +219,18 @@ final class ConnectionRuntime
         }
     }
 
-    /** The monotonic nanosecond time at which a budget of $milliseconds that starts at $now is spent. */
-    public static function deadline(int $now, int $milliseconds): int
+    /**
+     * The monotonic nanosecond time at which a budget of $milliseconds that starts at $now is spent.
+     *
+     * The nanosecond times of this class are what hrtime() returns: a float on 32-bit PHP, otherwise an integer.
+     */
+    public static function deadline(int|float $now, int $milliseconds): int|float
     {
         return $now + $milliseconds * 1000000;
     }
 
     /** Seconds from the monotonic nanosecond time $now until $deadline, or null once it is reached. */
-    public static function secondsLeft(int $deadline, int $now): ?float
+    public static function secondsLeft(int|float $deadline, int|float $now): ?float
     {
         return $now < $deadline ? ($deadline - $now) / 1000000000 : null;
     }
@@ -200,7 +241,7 @@ final class ConnectionRuntime
      * PHP waits for a connection in whole milliseconds and cuts off the rest of a timeout, so an attempt that used
      * up its time can end up to a millisecond before its deadline; the slack counts such an attempt as timed out.
      */
-    public static function spent(int $deadline, int $now): bool
+    public static function spent(int|float $deadline, int|float $now): bool
     {
         return $now + self::TIMER_SLACK_NS >= $deadline;
     }

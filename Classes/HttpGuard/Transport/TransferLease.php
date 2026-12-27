@@ -47,6 +47,9 @@ final class TransferLease
     private bool $policyFailureReported    = false;
     private ?SingleUseCurlFactory $factory = null;
 
+    /** @var array<string,true> what a log writer recorded when it sent this request, empty for a request of other code */
+    private readonly array $writing;
+
     /** @param array<string,mixed> $options */
     public function __construct(
         private readonly TransferDriver $driver,
@@ -56,6 +59,7 @@ final class TransferLease
         array $options,
     ) {
         $this->options = self::nativeOptions($options);
+        $this->writing = $this->engine->writing();
         $this->outer   = new Promise(
             fn () => $this->driver->waitFor($this),
             $this->abandon(...),
@@ -121,7 +125,7 @@ final class TransferLease
             if (!$this->inner instanceof PromiseInterface) {
                 $this->prepare();
             }
-            if ($this->stopCancelled() || $this->releasePending) {
+            if ($this->stopCancelled()) {
                 return;
             }
             if (!$this->startedNetwork) {
@@ -196,17 +200,13 @@ final class TransferLease
         if (!$request instanceof RequestInterface) {
             throw new PolicyException('transport_unsupported');
         }
-        if ($this->stopCancelled()) {
-            $this->release();
-
-            return;
-        }
         $plan       = $this->planRequest($request);
         $this->plan = $plan;
         $this->engine->assertCurrent($plan, $this->context);
         if ($this->stopCancelled()) {
             return;
         }
+        self::assertReachable($plan->addresses);
         $this->request = $plan->target->canonicalRequest;
         $factory       = new SingleUseCurlFactory(new CurlFactory(0));
         $this->factory = $factory;
@@ -220,7 +220,7 @@ final class TransferLease
         $this->handler = $handler;
         $this->driver->nativeConstructed();
         $leaf                           = $this->options;
-        $raw                            = $leaf['curl'] ?? [];
+        $raw                            = $leaf['curl'];
         $raw[CURLOPT_FRESH_CONNECT]     = true;
         $raw[CURLOPT_FORBID_REUSE]      = true;
         $raw[CURLOPT_DNS_CACHE_TIMEOUT] = 0;
@@ -229,22 +229,27 @@ final class TransferLease
         }
         $leaf['curl']  = $raw;
         $leaf['proxy'] = '';
+        // The plan holds only addresses of the chosen family. libcurl must not choose once more: it drops a
+        // pin without an address of its family and asks the system resolver.
+        unset($leaf['force_ip_resolve']);
         foreach (['on_headers', 'on_stats', 'on_trailers', 'progress'] as $name) {
             if (is_callable($leaf[$name] ?? null)) {
                 $leaf[$name] = $this->ownCallback($leaf[$name]);
             }
         }
-        $userHeaders        = $leaf['on_headers'] ?? null;
+        $userHeaders        = $leaf['on_headers'];
         $leaf['on_headers'] = static function (...$arguments) use ($userHeaders): void {
             if ($userHeaders !== null) {
                 $userHeaders(...$arguments);
             }
         };
-        $userStats        = $leaf['on_stats'] ?? null;
+        $userStats        = $leaf['on_stats'];
         $allowed          = $plan->addresses;
         $leaf['on_stats'] = static function (TransferStats $stats) use ($userStats, $allowed, $factory): void {
             $primary = $stats->getHandlerStat('primary_ip');
-            if ($stats->hasResponse() && (!is_string($primary) || !self::sameAddressIn($primary, $allowed))) {
+            // Without a response the address is checked when libcurl names one. After a failed TLS handshake it may not.
+            $connected = $stats->hasResponse() || !in_array($primary, [null, ''], true);
+            if ($connected && (!is_string($primary) || !self::sameAddressIn($primary, $allowed))) {
                 throw $factory->refuse();
             }
             if ($userStats !== null) {
@@ -297,9 +302,6 @@ final class TransferLease
 
     private function releaseNow(): void
     {
-        if ($this->done) {
-            return;
-        }
         $this->done = true;
         if ($this->handler instanceof CurlMultiHandler) {
             $method = RuntimeSupport::major() === 8 ? 'close' : '__destruct';
@@ -310,7 +312,7 @@ final class TransferLease
         $this->inner   = null;
         $this->plan    = null;
         $this->request = null;
-        $this->options = [];
+        $this->options = self::nativeOptions([]);
         $this->driver->release($this);
     }
 
@@ -325,6 +327,22 @@ final class TransferLease
         return static function () use ($callback): void {
             $callback();
         };
+    }
+
+    /**
+     * A libcurl without IPv6 support uses only the IPv4 addresses of a pin. When there is none, a release before
+     * 7.78.0 drops the pin and asks the system resolver, so the request could go to an address nobody checked.
+     *
+     * @param list<string> $approved
+     */
+    private static function assertReachable(array $approved): void
+    {
+        foreach ($approved as $address) {
+            if (!str_contains($address, ':')) {
+                return;
+            }
+        }
+        ConnectionRuntime::assertPinSupported($approved);
     }
 
     private static function pin(ConnectionPlan $plan): string
@@ -381,7 +399,7 @@ final class TransferLease
     private function planRequest(RequestInterface $request): ConnectionPlan
     {
         try {
-            return $this->engine->plan($request, $this->context);
+            return $this->engine->plan($request, $this->context, OptionSanitizer::addressFamily($this->options), $this->writing);
         } catch (PolicyException $error) {
             $this->policyFailureReported = true;
             throw $error;
@@ -403,12 +421,12 @@ final class TransferLease
         }
         $this->policyFailureReported = true;
         try {
-            $this->engine->reportDiagnostic($this->context, 'deny', $error->reasonCode());
+            $this->engine->reportDiagnostic($this->context, 'deny', $error->reasonCode(), writing: $this->writing);
         } catch (Throwable) {
             // The refusal already settled the attempt; see above.
         }
     }
-    /** @var NativeOptions|array{} */
+    /** @var NativeOptions */
     private array $options;
 
     /**
