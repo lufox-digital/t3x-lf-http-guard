@@ -40,7 +40,8 @@ class ChangelogsTest(unittest.TestCase):
         self.assertEqual(version, self.releases['CHANGELOG.md'][0][0])
 
     def test_an_unreleased_change_is_in_all_three_files(self):
-        self.assertEqual(1, len({tuple(bool(text.strip()) for text in sections) for sections in self.unreleased.values()}),
+        # After a release, CHANGELOG.md keeps the heading without an entry.
+        self.assertEqual(1, len({any(text.strip() for text in sections) for sections in self.unreleased.values()}),
                          'Add the entry to all three files: ' + ', '.join(CHANGELOGS))
 
 
