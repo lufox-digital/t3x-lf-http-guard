@@ -14,7 +14,7 @@ import workflow_files  # noqa: E402
 class ConcurrencyTest(unittest.TestCase):
     # GitHub cancels the running run of a group and also drops a waiting one.
     # Only a group of its own keeps a run on main safe from the next push.
-    KEY = "${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}"
+    KEY = "${{ github.event_name == 'push' && github.sha || github.ref }}"
 
     @staticmethod
     def concurrency(name):

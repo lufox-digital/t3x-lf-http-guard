@@ -164,8 +164,12 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :file:`typo3conf/AdditionalConfiguration.php` stehen, denn diese Datei nennt das
     Handbuch von 0.2.1. TYPO3 beachtet sie nicht, wenn
     :file:`typo3conf/system/additional.php` vorhanden ist, und nichts meldet das.
-    Ihre Zeilen zuerst dorthin verschieben, auf dem Staging-System und dann auf dem
-    Live-System, und danach Schritt 1 wiederholen.
+    Ihre Zeilen vor den weiteren Schritten dorthin verschieben, denn sie wirken dann
+    zum ersten Mal. Das zuerst auf dem Staging-System tun und den Befehl aus
+    Schritt 1 noch einmal ausführen. Weicht :literal:`mode` oder
+    :literal:`policyRevision` von vorher ab, ändern die Zeilen die Policy: Die nicht
+    gewünschten löschen. Erst danach dieselbe Änderung auf dem Live-System vornehmen.
+    Den neuen Wert beider Systeme notieren. Er ersetzt den Wert aus Schritt 1.
 
     In einem Projekt ohne eigene Policy haben die Zeilen, die sie kopieren, keine
     Wirkung. Bis Schritt 8 eine Policy nur oberhalb dieser Zeilen ändern, unter dem alten
@@ -265,7 +269,10 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     auch die aus den Schritten 3 und 4. Beim Kopieren einzelner Dateien zuerst die
     :file:`additional.php` ändern und PHP-FPM neu laden, erst dann die anderen
     kopieren: OPcache kann die bisherige Datei behalten, und die Befehle zeigen das
-    nicht. Danach die Prüfung dort wiederholen: Die :literal:`policyRevision` muss
+    nicht. Bis die anderen kopiert sind, wendet ein Listener seinen Teil ein zweites
+    Mal an. Das schadet nicht, wenn er feste Werte setzt oder ergänzt. Entfernt er
+    Einträge oder rechnet er mit dem vorgefundenen Wert, die Website und den Scheduler
+    während des Kopierens anhalten. Danach die Prüfung dort wiederholen: Die :literal:`policyRevision` muss
     den Wert aus Punkt 3 haben.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
@@ -394,17 +401,19 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     darf in keinem Modus :literal:`configuration_invalid` melden. Der Exitcode 2 in
     den Modi :literal:`observe` und :literal:`disabled` kommt nicht vom Umstieg, der
     Ursachencode :literal:`proxy_unsupported` wegen eines Proxys auch nicht: Die alte
-    Version meldet beides ebenfalls. Nennt :literal:`message` eine HTTP-Einstellung
-    von TYPO3, diese Einstellung korrigieren. Mit ihr scheiterten Anfragen auch
-    vorher, die alte Version meldete das aber nicht; siehe
-    :ref:`operations-http-settings`. Startet TYPO3 nicht oder schlägt
-    :literal:`doctor` auf andere Weise fehl, und keine Meldung nennt eine Option der
-    Policy, die Einträge für den Event-Listener und die vier Stellen aus Schritt 5
-    prüfen, auch in Extensions anderer Anbieter.
+    Version meldet beides ebenfalls. Gibt es keinen Proxy und nennt
+    :literal:`message` eine HTTP-Einstellung von TYPO3, diese Einstellung
+    korrigieren. Mit ihr scheiterten Anfragen auch vorher, die alte Version nannte
+    sie aber nicht; siehe :ref:`operations-http-settings`. Startet TYPO3 nicht oder
+    schlägt :literal:`doctor` auf andere Weise fehl, und keine Meldung nennt eine
+    Option der Policy, die Einträge für den Event-Listener und die vier Stellen aus
+    Schritt 5 prüfen, auch in Extensions anderer Anbieter.
 
     Danach zwei echte Anfragen senden, eine erlaubte und eine verbotene, und die
-    abgelehnte im Entscheidungsprotokoll suchen. :ref:`installation-check` beschreibt
-    einen Weg ohne PHP-Code. Die Suche aus Schritt 2 wiederholen: Im eigenen Code und
+    verbotene im Entscheidungsprotokoll suchen. :ref:`installation-check` beschreibt
+    einen Weg ohne PHP-Code und das erwartete Ergebnis je Modus. Im Modus
+    :literal:`disabled` beurteilt HTTP Guard keine Anfrage. Dort nur prüfen, ob die
+    erlaubte ihr Ziel erreicht. Die Suche aus Schritt 2 wiederholen: Im eigenen Code und
     in den eigenen Einstellungen dürfen nur die Einstellungen aus den Schritten 3 und
     4, die Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen
     anderer Extensions dieses Anbieters noch einen alten Namen haben.
@@ -651,7 +660,9 @@ Extension. Benutzt eine andere Extension schon in ihrer
 :file:`ext_localconf.php` einen Service von HTTP Guard, die Optionen in
 :file:`additional.php` eintragen: TYPO3 startet nicht, wenn eine Datei, die es
 später lädt, die Policy ändert. Ist die Policy unter dem neuen Schlüssel schon
-vollständig, stattdessen den alten Schlüssel entfernen. Nach einer Änderung an
+vollständig, stattdessen den alten Schlüssel entfernen, aber erst, wenn jedes
+System, das diese Datei erhält, die neue Version hat: Die alte liest nur den
+alten Schlüssel. Bis dahin beide Schlüssel angleichen. Nach einer Änderung an
 :file:`additional.php` PHP-FPM neu laden, nach einer Änderung an einer
 :file:`ext_localconf.php` :literal:`cache:flush` ausführen.
 
