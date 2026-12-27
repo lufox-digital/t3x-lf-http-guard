@@ -136,6 +136,36 @@ final class DiagnosticsServiceTest extends TestCase
         self::assertSame(['past-review'], $doctor->payload['warnings']['overdueEndpointReviews']);
     }
 
+    public function testThePolicyUnderTheFormerKeyIsExplained(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'] = ['nr_http_guard' => ['mode' => 'observe', 'deniedCidrs' => ['203.0.113.0/24'], 'redirects' => ['max' => 1], 'tls' => ['requireVerification' => true]], 'lf_http_guard' => ['schemaVersion' => 1]];
+        foreach (['configCheck', 'doctor'] as $command) {
+            $result = $this->service()->{$command}();
+            self::assertSame(3, $result->exitCode);
+            self::assertSame('configuration_invalid', $result->payload['reasonCode']);
+            self::assertStringEndsWith(' Remove the former key if the policy under the new key is already complete.', $result->payload['message']);
+            self::assertSame(
+                array_map(
+                    static fn (string $option): string => $option . ' must be the same under EXTCONF.lf_http_guard, or no longer under EXTCONF.nr_http_guard',
+                    ['mode', 'deniedCidrs', 'redirects.max', 'tls.requireVerification'],
+                ),
+                $result->payload['problems'],
+            );
+        }
+    }
+
+    public function testAnotherMistakeInThePolicyGetsNoExplanationAboutTheFormerKey(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'] = ['lf_http_guard' => ['mode' => 'open']];
+        foreach (['configCheck', 'doctor'] as $command) {
+            $result = $this->service()->{$command}();
+            self::assertSame('configuration_invalid', $result->payload['reasonCode']);
+            self::assertStringStartsWith('The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. ', $result->payload['message']);
+            self::assertStringNotContainsString('former', $result->payload['message']);
+            self::assertSame(['mode must be enforce, observe or disabled'], $result->payload['problems']);
+        }
+    }
+
     public function testDoctorReportsMixedCaseNoProxyAsUnsupportedWithoutValues(): void
     {
         putenv('No_PrOxY=synthetic-secret-proxy-exclusion');

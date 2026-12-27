@@ -8,7 +8,10 @@ Die Policy liegt ausschließlich unter
 :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`.
 Sie wird als unveränderlicher Snapshot geladen. Änderungen an
 :literal:`HTTP.allowed_hosts` oder Vaults bisherigen Hostlisten erzeugen
-keine HTTP-Guard-Endpoint-Freigabe.
+keine HTTP-Guard-Endpoint-Freigabe. TYPO3 startet nicht, solange der frühere
+Schlüssel :literal:`nr_http_guard` Optionen enthält, die in diesem fehlen oder
+dort einen anderen Wert haben, und auch nicht, wenn dieser ohne Wert vorhanden
+ist; siehe :ref:`rename-lufox-refusal`.
 
 Die Beispiele gehören in die Projektkonfiguration, also in
 :file:`config/system/additional.php`, ohne Composer in

@@ -187,7 +187,8 @@ commands above and :ref:`http-guard:connection-check
     The policy of HTTP Guard is invalid: mode must be enforce, observe or
     disabled. The policy is in
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in
-    config/system/additional.php.
+    config/system/additional.php, without Composer in
+    typo3conf/system/additional.php.
 
 The message names up to three mistakes of a policy. All of these commands
 except :literal:`legacy-report` also output :literal:`problems`, a list of all
@@ -366,7 +367,8 @@ For a deliberate rollback, restore the previous policy, extension and
 dependency lock together. A version before 0.2.0 rejects a policy with
 :literal:`connections`. Then reload PHP-FPM and flush the caches in the order of
 :ref:`installation-update`, restart workers and repeat functional and audit
-checks. Alternatively, explicitly deploy
+checks. The way back to the former name of the extension has an order of its own;
+see :ref:`rename-lufox-back`. Alternatively, explicitly deploy
 :literal:`observe` or :literal:`disabled`. Both reduce the additional
 protection and must be identified operationally as unprotected.
 :literal:`doctor` reports the deliberately unprotected mode with exit

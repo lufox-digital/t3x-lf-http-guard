@@ -25,7 +25,7 @@ Install Python build requirements in an isolated environment as described in [CO
 | Curated static analysis | `composer ci:test:php:phpstan` |
 | Offline extension and kernel Unit tests | `composer ci:test:php:unit` |
 | Native controlled transport tests | `composer ci:test:php:functional` |
-| Deterministic extension archive | `python3 Build/Scripts/build-extension.py` |
+| Deterministic extension archive | `make package`, writes `.Build/lf_http_guard.zip` |
 
 ```bash
 composer check:harness

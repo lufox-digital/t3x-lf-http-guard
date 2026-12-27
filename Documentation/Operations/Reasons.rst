@@ -66,13 +66,17 @@ investigation; it does not permit an automatic replacement transport.
       - Schema error, inconsistent registry or middleware position, a request
         factory that code created with a client factory class of its own, or a
         request of the RequestFactory or of the container's HTTP client before
-        the guard is registered. Only from :literal:`doctor`: the client factory
-        in the container creates clients without the handlers of the guard, or
-        none at all, or the service container still comes from the files of
-        0.2.0 or earlier.
+        the guard is registered. Also a policy without a value, or one that
+        lacks an option of the former key :literal:`nr_http_guard` or sets it
+        differently. Only from :literal:`doctor`: the client factory in the
+        container creates clients without the handlers of the guard, or none at
+        all, or the service container still comes from the files of an earlier
+        version.
       - Read the message, which names the cause, see
-        :ref:`operations-invalid-configuration`. If only
-        :literal:`typo3 setup` fails, check whether an
+        :ref:`operations-invalid-configuration`. After an update, first take the
+        steps in :ref:`installation-update`. For the former key,
+        :ref:`rename-lufox-refusal` says where the options are listed and what
+        to do. If only :literal:`typo3 setup` fails, check whether an
         :file:`ext_localconf.php` does not tolerate running twice, for
         example because it assigns the whole array :literal:`HTTP.handler`
         instead of adding a key, or changes the policy on the second run
@@ -87,8 +91,11 @@ investigation; it does not permit an automatic replacement transport.
         request in every mode, the HTTP client of the container only in enforce
         mode. The guard accepts a later handler between its own two, but clients
         that already exist do not use it. A request that code sends while TYPO3
-        boots has to be sent later; :ref:`security-coverage` names the entry
-        that a listener for the :php:`BootCompletedEvent` needs.
+        boots has to be sent later, and a listener for the
+        :php:`BootCompletedEvent` has to add its handler earlier:
+        :ref:`security-coverage` names the entries for both. After the switch
+        from the former names, such a listener can run at another time than
+        before; see step 5 of :ref:`rename-lufox-steps`.
 
 Internal DNS errors may be summarized as
 :literal:`resolution_unverified` at the resolver boundary. A reason

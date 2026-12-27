@@ -11,6 +11,7 @@ namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use GuzzleHttp\Psr7\Request;
 use Lufox\HttpGuard\PolicyException;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
 use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -116,6 +117,42 @@ final class DiagnosticBootStateTest extends TestCase
             new DiagnosticBootState(),
         );
         $this->expectException(PolicyException::class);
+        $listener(new BootCompletedEvent(false));
+    }
+
+    /** @param array<string,mixed> $extensions */
+    #[DataProvider('policiesLostWithTheFormerName')]
+    public function testAStopBecauseOfTheFormerNameSaysWhatToDo(array $extensions, string $explanation): void
+    {
+        $_SERVER['argv']            = ['typo3', 'cache:warmup'];
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => $extensions];
+        $listener                   = new RegisterGuardListener(
+            static function (): never {
+                (new ConfigurationLoader())->load();
+                self::fail('TYPO3 must not start without the rules of the project.');
+            },
+            new DiagnosticBootState(),
+        );
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('Outbound HTTP policy: configuration_invalid. ' . $explanation);
+        $listener(new BootCompletedEvent(false));
+    }
+
+    /** @return iterable<string,array{array<string,mixed>,string}> */
+    public static function policiesLostWithTheFormerName(): iterable
+    {
+        yield 'policy under the former key' => [['nr_http_guard' => ['mode' => 'observe']], 'HTTP Guard does not read a policy under its former name. '];
+        yield 'key without a value' => [['lf_http_guard' => null], 'The policy of HTTP Guard is invalid: policy has no value '];
+    }
+
+    /** The former key has nothing to do with a runtime that the guard does not support. */
+    public function testAnotherReasonKeepsItsOwnException(): void
+    {
+        $_SERVER['argv']            = ['typo3', 'cache:warmup'];
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => ['nr_http_guard' => ['mode' => 'observe']]];
+        $listener                   = new RegisterGuardListener(static fn (): never => throw new PolicyException('transport_unsupported'), new DiagnosticBootState());
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('transport_unsupported');
         $listener(new BootCompletedEvent(false));
     }
 

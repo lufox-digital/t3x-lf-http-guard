@@ -135,7 +135,7 @@ final class BlockedStartTest extends TestCase
         $listener  = $container->services->get(CacheFlushListener::class);
         self::assertInstanceOf(CacheFlushListener::class, $listener);
         $message = 'The caches are flushed. HTTP Guard keeps TYPO3 from starting until this is corrected: The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. '
-            . "The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php.";
+            . "The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php, without Composer in typo3conf/system/additional.php.";
         $event = new CacheFlushEvent(['pages']);
         // TYPO3 14 prints the errors of the event, TYPO3 13 does not.
         $this->expectOutputString((new Typo3Version())->getMajorVersion() === 13 ? $message . PHP_EOL : '');

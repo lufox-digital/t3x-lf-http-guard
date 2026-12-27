@@ -1,6 +1,6 @@
 {
   "name": "lufox/lf-http-guard",
-  "description": "HTTP Guard (continued as lufox/lf-http-guard) - Controlled outbound HTTP protection for qualified TYPO3 client combinations - by Lufox",
+  "description": "HTTP Guard - Controlled outbound HTTP protection for qualified TYPO3 client combinations - by Lufox",
   "type": "typo3-cms-extension",
   "license": "GPL-2.0-or-later",
   "require": {
@@ -14,6 +14,9 @@
     "psr/http-message": "^1.1 || ^2.0",
     "psr/log": "^3.0",
     "symfony/console": "^7.4 || ^8.0"
+  },
+  "conflict": {
+    "netresearch/nr-http-guard": "*"
   },
   "require-dev": {
     "netresearch/typo3-ci-workflows": "^1.12 || ^2.0",
@@ -36,7 +39,7 @@
   "extra": {
     "typo3/cms": {
       "extension-key": "lf_http_guard",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "Package": {
         "providesPackages": {}
       }
@@ -45,11 +48,11 @@
       "config": "Build/captainhook.json"
     }
   },
-  "homepage": "https://github.com/lufox-digital/typo3_http_guard",
+  "homepage": "https://github.com/lufox-digital/t3x-lf-http-guard",
   "support": {
-    "issues": "https://github.com/lufox-digital/typo3_http_guard/issues",
-    "source": "https://github.com/lufox-digital/typo3_http_guard",
-    "docs": "https://github.com/lufox-digital/typo3_http_guard/tree/main/Documentation"
+    "issues": "https://github.com/lufox-digital/t3x-lf-http-guard/issues",
+    "source": "https://github.com/lufox-digital/t3x-lf-http-guard",
+    "docs": "https://github.com/lufox-digital/t3x-lf-http-guard/tree/main/Documentation"
   },
   "authors": [
     {

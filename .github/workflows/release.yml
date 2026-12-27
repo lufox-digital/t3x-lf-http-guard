@@ -37,7 +37,7 @@ jobs:
       publication-run-id: ${{ steps.tag.outputs.publication-run-id }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: Require a signed tag and the applicable publisher binding
@@ -156,7 +156,7 @@ jobs:
       attestations: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: Install Cosign
@@ -180,6 +180,8 @@ jobs:
           # old release is read as package data, including no scripts or hooks.
           python3 Build/Scripts/build-extension.py --source-revision "$SOURCE_SHA" --output "$CANONICAL_ZIP"
           jq -r '.files | to_entries[] | "\(.value)  \(.key)"' "$CANONICAL_ZIP.manifest.json" > expected-runtime.sha256
+          # The archives have the name of the package, and the releases 0.1.x and 0.2.x have the former one.
+          jq -er '.package | split("/")[1]' "$CANONICAL_ZIP.manifest.json" > archive-name.txt
       - name: Verify exact assets, signatures, checksums and two archive attestations
         working-directory: verifier
         env:
@@ -201,10 +203,11 @@ jobs:
             | select(length == 1) | .[0].sha
           ' release-run.json)
           [[ "$SIGNER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          ARCHIVE_NAME=$(<archive-name.txt)
           mkdir release-assets
           gh release download "$TAG" --repo "$REPO" --dir release-assets
           cd release-assets
-          PREFIX="lf-http-guard-${TAG#v}"
+          PREFIX="$ARCHIVE_NAME-${TAG#v}"
           PAYLOADS=("$PREFIX.zip" "$PREFIX.tar.gz" "$PREFIX.sbom.spdx.json" "$PREFIX.sbom.cdx.json" checksums.txt)
           for payload in "${PAYLOADS[@]}"; do
             printf '%s\n' "$payload" "$payload.sigstore.json"
@@ -232,8 +235,12 @@ jobs:
           LC_ALL=C sort ../listed-payloads.txt > ../sorted-payloads.txt
           diff -u ../expected-payloads.txt ../sorted-payloads.txt
           sha256sum --strict --check checksums.txt
+          # The attestations of 0.1.5 to 0.2.1 name the former address of the repository, which --repo refuses.
+          # A check above has already refused 0.1.1 to 0.1.4, which name the former organisation.
+          SOURCE=(--repo "$REPO")
+          if [[ "$ARCHIVE_NAME" == nr-http-guard ]]; then SOURCE=(--owner "${REPO%%/*}"); fi
           for archive in "$PREFIX.zip" "$PREFIX.tar.gz"; do
-            gh attestation verify "$archive" --repo "$REPO" \
+            gh attestation verify "$archive" "${SOURCE[@]}" \
               --signer-digest "$SIGNER_SHA" \
               --cert-identity "$SIGNER_ID" --source-digest "$SOURCE_SHA" \
               --source-ref "refs/tags/$TAG" --deny-self-hosted-runners \
@@ -241,7 +248,7 @@ jobs:
           done
           # Neither archive is extracted. Compare every regular file against the
           # canonical source manifest after removing only the known root prefix.
-          python3 - "$PREFIX" <<'PY'
+          python3 - "$PREFIX" "$ARCHIVE_NAME/" <<'PY'
           import hashlib
           import stat
           import sys
@@ -259,7 +266,7 @@ jobs:
               raise SystemExit('Empty canonical package manifest')
 
           def relative(name):
-              prefix = 'lf-http-guard/'
+              prefix = sys.argv[2]
               if not name.startswith(prefix):
                   raise SystemExit('Unexpected archive root')
               name = name[len(prefix):]

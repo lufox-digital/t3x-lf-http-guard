@@ -17,6 +17,8 @@ final class ConfigurationLoader
     /** An exception names this many problems. The command http-guard:config-check lists all of them. */
     private const NAMED_PROBLEMS = 3;
 
+    private const KEY = 'lf_http_guard';
+
     private ?GuardConfig $loaded = null;
 
     /** What load() has read, to notice a later change without checking the whole policy again */
@@ -27,8 +29,12 @@ final class ConfigurationLoader
         if ($this->loaded instanceof GuardConfig) {
             return $this->loaded;
         }
-        $this->deployed = $this->policy();
-        $policy         = $this->deployed ?? [];
+        $this->deployed = $this->deployed();
+        $policy         = $this->policy();
+        $lost           = (new FormerPolicy($this->former()))->missingIn($policy);
+        if ($lost !== []) {
+            throw new PolicyException('configuration_invalid', $this->warning($lost));
+        }
         if (is_array($policy)) {
             try {
                 return $this->loaded = GuardConfig::fromArray($policy);
@@ -48,7 +54,7 @@ final class ConfigurationLoader
     {
         $config = $this->load();
 
-        return $this->policy() === $this->deployed || (new self())->load()->revision === $config->revision;
+        return $this->deployed() === $this->deployed || (new self())->load()->revision === $config->revision;
     }
 
     /**
@@ -59,15 +65,24 @@ final class ConfigurationLoader
      */
     public function problems(): array
     {
-        $policy = $this->policy() ?? [];
+        $policy = $this->policy();
+        $lost   = array_map(
+            static fn (string $option): string => $option . ' must be the same under EXTCONF.' . self::KEY . ', or no longer under EXTCONF.' . FormerPolicy::KEY,
+            (new FormerPolicy($this->former()))->missingIn($policy),
+        );
+        if (is_array($policy)) {
+            return [...$lost, ...GuardConfig::problems($policy)];
+        }
 
-        return is_array($policy) ? GuardConfig::problems($policy) : ['policy must be an array'];
+        return [...$lost, $policy === null ? 'policy has no value and must be an array' : 'policy must be an array'];
     }
 
     /** Where the policy comes from: its place in the configuration of TYPO3, or "default" if there is none. */
     public function source(): string
     {
-        return $this->policy() === null ? 'default' : 'EXTCONF.lf_http_guard';
+        $extensions = $this->extensions();
+
+        return is_array($extensions) && !array_key_exists(self::KEY, $extensions) ? 'default' : 'EXTCONF.' . self::KEY;
     }
 
     /**
@@ -93,7 +108,7 @@ final class ConfigurationLoader
             $inner = 0;
             foreach ($settings as $key => $value) {
                 ++$inner;
-                if ([$section, $key] !== ['EXTCONF', 'lf_http_guard'] && $this->resemblesPolicy($key, $value)) {
+                if ([$section, $key] !== ['EXTCONF', self::KEY] && $this->resemblesPolicy($key, $value)) {
                     $key      = $this->place($key, $inner);
                     $places[] = $place . (str_starts_with($key, '#') ? $key : '.' . $key);
                 }
@@ -125,15 +140,52 @@ final class ConfigurationLoader
 
         return 'The policy of HTTP Guard is invalid: ' . implode('; ', array_slice($problems, 0, self::NAMED_PROBLEMS))
             . ($further > 0 ? sprintf('; further problems: %d, all of them are listed by the command http-guard:config-check', $further) : '')
-            . ". The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php.";
+            . ". The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['" . self::KEY . "'], usually in config/system/additional.php, without Composer in typo3conf/system/additional.php.";
     }
 
-    /** The deployed policy, or null if there is none. */
+    /** @param list<string> $lost options that only the former key holds */
+    private function warning(array $lost): string
+    {
+        return "HTTP Guard does not read a policy under its former name. \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['" . FormerPolicy::KEY . "'] holds options that ['" . self::KEY
+            . "'] lacks or sets differently: " . implode(', ', array_slice($lost, 0, self::NAMED_PROBLEMS)) . (count($lost) > self::NAMED_PROBLEMS ? ' and others' : '')
+            . '. Store them under the new key in the file that sets them: config/system/additional.php, without Composer typo3conf/system/additional.php, or the ext_localconf.php of an extension.'
+            . ' If another extension already uses a service of HTTP Guard in its ext_localconf.php, use additional.php: TYPO3 does not start when a file that it loads later changes the policy.'
+            . ' Remove the former key if the policy under the new key is already complete.';
+    }
+
+    /** The deployed policy: empty if there is none, and no array if its key exists without a value. */
     private function policy(): mixed
     {
-        $configuration = $GLOBALS['TYPO3_CONF_VARS'] ?? [];
-        $extensions    = is_array($configuration) ? $configuration['EXTCONF'] ?? [] : $configuration;
+        $extensions = $this->extensions();
+        if (!is_array($extensions)) {
+            return $extensions;
+        }
 
-        return is_array($extensions) ? $extensions['lf_http_guard'] ?? null : $extensions;
+        return array_key_exists(self::KEY, $extensions) ? $extensions[self::KEY] : [];
+    }
+
+    private function former(): mixed
+    {
+        $extensions = $this->extensions();
+
+        return is_array($extensions) ? $extensions[FormerPolicy::KEY] ?? null : null;
+    }
+
+    /**
+     * Everything that decides about the result of load(). The former key counts as well: an extension can need the policy
+     * before the ext_localconf.php of another one adds a part there.
+     *
+     * @return list<mixed>
+     */
+    private function deployed(): array
+    {
+        return [$this->policy(), $this->former()];
+    }
+
+    private function extensions(): mixed
+    {
+        $configuration = $GLOBALS['TYPO3_CONF_VARS'] ?? [];
+
+        return is_array($configuration) ? $configuration['EXTCONF'] ?? [] : $configuration;
     }
 }

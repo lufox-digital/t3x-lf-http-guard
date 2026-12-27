@@ -33,7 +33,7 @@ use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 final readonly class DiagnosticsService
 {
     /**
-     * @param Closure(): MiddlewareRegistry                    $registry
+     * @param Closure(): MiddlewareRegistry              $registry
      * @param Closure(): \Lufox\HttpGuard\PolicyEngine   $engine
      * @param Closure(): \Lufox\HttpGuard\PolicyRegistry $policyRegistry
      */

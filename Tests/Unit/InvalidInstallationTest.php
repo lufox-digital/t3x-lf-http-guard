@@ -51,7 +51,7 @@ final class InvalidInstallationTest extends TestCase
     public function testAnInvalidPolicyIsExplainedByEveryMeans(array $settings, array $problems): void
     {
         $message = 'The policy of HTTP Guard is invalid: ' . implode('; ', $problems)
-            . ". The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php.";
+            . ". The policy is in \$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php, without Composer in typo3conf/system/additional.php.";
         $this->assertExplained($settings, $message, $problems);
     }
 

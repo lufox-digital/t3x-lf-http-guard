@@ -703,8 +703,8 @@ final readonly class GuardConfig
                 $problems[] = $entry . ' must be /24 or narrower for IPv4 and /64 or narrower for IPv6';
                 continue;
             }
-            $isLoopback = $network->family === 4 ? Cidr::parse('127.0.0.0/8')->contains((string) inet_ntop($network->network)) : $network->contains('::1');
-            if ($endpoint && $isLoopback && (!$loopback || $network->prefix !== ($network->family === 4 ? 32 : 128))) {
+            $isLoopback = $endpoint && ($network->family === 4 ? Cidr::parse('127.0.0.0/8')->contains((string) inet_ntop($network->network)) : $network->contains('::1'));
+            if ($isLoopback && (!$loopback || $network->prefix !== ($network->family === 4 ? 32 : 128))) {
                 $problems[] = $entry . ' must not be a loopback network, except for a single address (/32 or /128) with allowLoopback set to true';
                 continue;
             }
@@ -717,21 +717,19 @@ final readonly class GuardConfig
                 Cidr $b,
             ): int => ($a->family <=> $b->family) !== 0 ? $a->family <=> $b->family : (($a->prefix <=> $b->prefix) !== 0 ? $a->prefix <=> $b->prefix : strcmp($a->cidr, $b->cidr)),
         );
-        $minimal = [];
+        // Larger networks come first, so a covered network is found by its bits under one of the few prefix lengths kept so far.
+        $minimal = $kept = [];
         foreach ($networks as $network) {
-            $covered = false;
-            foreach ($minimal as $kept) {
-                if ($kept->containsNetwork($network)) {
-                    $covered = true;
-                    break;
+            foreach (array_keys($kept[$network->family] ?? []) as $prefix) {
+                if (isset($kept[$network->family][$prefix][Cidr::networkBits($network->network, $prefix)])) {
+                    continue 2;
                 }
             }
-            if (!$covered) {
-                $minimal[] = $network;
-            }
+            $kept[$network->family][$network->prefix][$network->network] = true;
+            $minimal[]                                                   = $network->cidr;
         }
 
-        return array_map(static fn (Cidr $n): string => $n->cidr, $minimal);
+        return $minimal;
     }
 
     private static function network(mixed $value): ?Cidr

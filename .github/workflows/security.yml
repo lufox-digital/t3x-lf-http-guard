@@ -23,7 +23,7 @@ jobs:
       auto-approve-require-write: true
       security-controls-path: Documentation/Development/Assessment.rst
       auto-approve-message: >-
-        Automated approval for a repository maintainer PR. The separate CI, Verification and Security gates must pass before merge. This is not independent human security approval. See the [documented controls](https://github.com/lufox-digital/typo3_http_guard/blob/${{ github.event.pull_request.head.sha }}/Documentation/Development/Assessment.rst).
+        Automated approval for a repository maintainer PR. The separate CI, Verification and Security gates must pass before merge. This is not independent human security approval. See the [documented controls](https://github.com/lufox-digital/t3x-lf-http-guard/blob/${{ github.event.pull_request.head.sha }}/Documentation/Development/Assessment.rst).
   dependency-audit-and-sast:
     uses: lufox-digital/typo3-ci-workflows/.github/workflows/security.yml@main
     permissions:
@@ -53,7 +53,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: Check out source
@@ -125,7 +125,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: Check out source
@@ -150,7 +150,7 @@ jobs:
     permissions: {}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: Require security checks and applicable PR quality checks to succeed
