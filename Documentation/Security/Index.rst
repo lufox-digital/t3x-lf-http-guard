@@ -191,7 +191,7 @@ nor an agent review replaces the enforcement at the actual transport.
 Alpha status
 ============
 
-Version 0.3.0 is an alpha for evaluation. The 0.1 and 0.2 releases have the
+Version 0.3.1 is an alpha for evaluation. The 0.1 and 0.2 releases have the
 former name :literal:`nr_http_guard` and get no security fixes from 0.3.0 on; see
 :ref:`rename-lufox`. During the alpha phase, development and merging require
 independent agent review, resolved findings and green applicable checks. No
@@ -248,29 +248,21 @@ How a request is checked
 
 .. _security-versions:
 
-Differences in versions up to 0.3.0
+Differences in versions up to 0.3.1
 ===================================
 
-This manual describes the current state of the repository. The three lists below
+This manual describes the current state of the repository. The four lists below
 name the most important differences of the published versions; the
 :ref:`changelog` describes every change. Versions up to 0.2.1 have the former
 name :literal:`nr_http_guard`; :ref:`rename-lufox` describes the switch.
 
-.. _security-versions-030:
+.. _security-versions-031:
 
-Versions up to 0.3.0
+Versions up to 0.3.1
 --------------------
 
 These points apply to every published version:
 
-*   **Names behind traffic managers.** These versions ask for A, AAAA and CNAME
-    records and require the answers to agree. They therefore
-    refuse names whose provider can name another server in every answer, such as
-    :literal:`login.microsoftonline.com`, :literal:`graph.microsoft.com` or
-    :literal:`www.paypal.com`, with :literal:`resolution_unverified`, often or
-    every time. They send a DNS question only once, so that one lost packet can
-    cost the request, and they refuse aliases with an underscore. No setting
-    changes this.
 *   **Observe mode.** These versions do not announce everything that enforce
     mode refuses. A request that an extension sends before the guard is
     registered, for example in its :file:`ext_localconf.php`, causes no event.
@@ -308,9 +300,9 @@ These points apply to every published version:
     request is refused and counted.
 *   **Diagnosis.** With an invalid policy these versions report only
     :literal:`configuration_invalid`, without the faulty option, and
-    :literal:`cache:flush` fails. Version 0.3.0 names a cause in two cases:
-    options that the former key holds and the new one lacks or sets differently,
-    and a new key without a value. :literal:`config-check` and :literal:`doctor`
+    :literal:`cache:flush` fails. Versions 0.3.0 and 0.3.1 name a cause in two
+    cases: options that the former key holds and the new one lacks or sets
+    differently, and a new key without a value. :literal:`config-check` and :literal:`doctor`
     do not check :literal:`expiresAt` or the place of the policy, and they have
     no option :literal:`--fail-on-warning`. Of the HTTP settings of TYPO3,
     :literal:`doctor` checks only :literal:`HTTP.proxy`, and from version 0.2.0
@@ -320,11 +312,27 @@ These points apply to every published version:
     :literal:`configuration_invalid`. Run the command directly, for example
     from the cron table of the system. The policy judges its requests there as
     well.
+*   **Control center.** These versions contain neither the backend module nor
+    :literal:`http-guard:statistics-prune`, and they store no counters.
+
+.. _security-versions-030:
+
+Versions up to 0.3.0
+--------------------
+
+Version 0.3.1 repairs these points:
+
+*   **Names behind traffic managers.** These versions ask for A, AAAA and CNAME
+    records and require the answers to agree. They therefore
+    refuse names whose provider can name another server in every answer, such as
+    :literal:`login.microsoftonline.com`, :literal:`graph.microsoft.com` or
+    :literal:`www.paypal.com`, with :literal:`resolution_unverified`, often or
+    every time. They send a DNS question only once, so that one lost packet can
+    cost the request, and they refuse aliases with an underscore. No setting
+    changes this.
 *   **Long lists of networks.** With many entries in :literal:`deniedCidrs`,
     these versions need much more time for every request: about 0.1 seconds with
     1,000 networks and more than 2 seconds with 5,000. Combine adjacent networks.
-*   **Control center.** These versions contain neither the backend module nor
-    :literal:`http-guard:statistics-prune`, and they store no counters.
 
 .. _security-versions-020:
 

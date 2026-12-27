@@ -4,7 +4,7 @@
 
 ## Supported scope
 
-HTTP Guard 0.3.0 is an alpha for evaluation; there is no stable release yet.
+HTTP Guard 0.3.1 is an alpha for evaluation; there is no stable release yet.
 The 0.1 and 0.2 releases have the former name `nr_http_guard`
 (`netresearch/nr-http-guard`). From 0.3.0 on, releases, security fixes included,
 are published only as `lf_http_guard` on

@@ -154,7 +154,7 @@ Decisions and log levels
         guard was registered or because an extension has changed the list of
         handlers (:literal:`configuration_invalid`); see
         :ref:`security-coverage`. Versions up to 0.1.5 report none of the three;
-        versions 0.2.0 to 0.3.0 report the redirect, and the request without the
+        versions 0.2.0 to 0.3.1 report the redirect, and the request without the
         guard only after TYPO3 has booted.
     * - :literal:`unverifiable`
       - warning
@@ -254,11 +254,11 @@ When fields or events are missing
 *   Scheme, host and port name the server of the request; for a refused
     redirect, this is the server that sent it. They are missing when the guard
     refuses the URL itself, with :literal:`invalid_target` or
-    :literal:`scheme_forbidden`. In versions up to 0.3.0 they are also missing
+    :literal:`scheme_forbidden`. In versions up to 0.3.1 they are also missing
     whenever the guard middlewares or the transport refuse a request, for
     example with :literal:`redirect_forbidden` or :literal:`option_forbidden`.
 *   A :literal:`grant_invalid` event for an expired endpoint profile names the
-    profile in :literal:`profileId`; versions up to 0.3.0 write
+    profile in :literal:`profileId`; versions up to 0.3.1 write
     :literal:`null` there. Events of the clients for connection profiles
     always name the profile, its scheme and its port, also when the profile
     has expired.

@@ -131,7 +131,8 @@ das auf das Repository zeigt, gleich welcher Name in :file:`composer.json`
 steht. Deshalb dürfen nicht beide Pakete auf dieses Repository zeigen: Sonst
 böte :literal:`netresearch/nr-http-guard` den neuen Code unter dem früheren
 Namen an. Das neue Paket führt auch die Releases der Reihen 0.1 und 0.2 mit dem
-früheren Code, deshalb nennt das Handbuch die Versionsbedingung :literal:`^0.3`.
+früheren Code, deshalb nennt das Handbuch eine Versionsbedingung, die sie
+ausschließt.
 
 Das erste Release benötigt deshalb diese Schritte, die kein Workflow ausführt:
 

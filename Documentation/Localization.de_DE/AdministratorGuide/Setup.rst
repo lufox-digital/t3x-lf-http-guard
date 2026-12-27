@@ -213,7 +213,7 @@ Reihenfolge startet die Extension im Modus :literal:`enforce`:
 .. code-block:: bash
     :caption: Die Extension nach der Policy installieren
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -328,7 +328,7 @@ Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:
         :ref:`developer-troubleshooting-configuration-invalid`. Ist die Datei
         :file:`ext_localconf_<hash>.php` im Cache von TYPO3, nennt der Kommentar
         über der Zeile die Extension. Versionen bis 0.1.5 melden dieses Ereignis
-        nicht, die Versionen 0.2.0 bis 0.3.0 nur für Anfragen nach dem Start von
+        nicht, die Versionen 0.2.0 bis 0.3.1 nur für Anfragen nach dem Start von
         TYPO3.
     * - :literal:`would_deny redirect_forbidden`
       - Das Ziel hat mit einem Redirect geantwortet, den der
@@ -348,7 +348,7 @@ Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:
         fünf. Mit dem Standardwert 5 von :literal:`redirects.max` erzeugen nur
         Werte über fünf dieses Ereignis; die Option :literal:`true` und ein
         Array ohne :literal:`max` bleiben dann unsichtbar; siehe Schritt 5.
-        Bis Version 0.3.0 erzeugt außerdem jede RequestFactory-Anfrage, die den
+        Bis Version 0.3.1 erzeugt außerdem jede RequestFactory-Anfrage, die den
         TYPO3-Standard behält, das Ereignis, wenn der Wert von 1 bis 4 reicht,
         bis Version 0.1.5 auch bei 0.
 
@@ -365,7 +365,7 @@ Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:
     Staging-System testen. Siehe :ref:`security-redirects`.
 
 Bei einem abgelehnten Redirect zeigt der Befehl den Server, der ihn gesendet
-hat, nicht das Ziel des Redirects. In Versionen bis 0.3.0 enthalten Ereignisse
+hat, nicht das Ziel des Redirects. In Versionen bis 0.3.1 enthalten Ereignisse
 zu Anfrageoptionen, einem Proxy oder Redirects bei HTTP-Anfragen keinen Host;
 dort zeigen Datei und Zeile des Aufrufers, zu welcher Anfrage sie gehören. Nach
 jeder Änderung der Policy das System erneut benutzen: Der Befehl zeigt dann nur

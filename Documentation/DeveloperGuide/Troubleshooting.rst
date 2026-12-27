@@ -137,7 +137,7 @@ These are the possible causes:
     and passes a client factory class that the container does not use. In
     :literal:`enforce` mode such a factory refuses every request, because its
     clients can lack the handlers of the guard; see :ref:`api-core`.
-*   A scheduler task runs :literal:`language:update` with a version up to 0.3.0;
+*   A scheduler task runs :literal:`language:update` with a version up to 0.3.1;
     see :ref:`security-versions`.
 *   The command was :literal:`typo3 setup` in a new project. Versions up to
     0.1.5 stop it while the extension is installed. By then the command has

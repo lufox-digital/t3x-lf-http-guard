@@ -34,7 +34,7 @@ Install the extension from `Packagist
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -46,7 +46,7 @@ Guzzle 8.5.4, Composer refuses the first command. Then let it update both as wel
 .. code-block:: bash
     :caption: With an older Guzzle in the lock file
 
-    composer require --no-update lufox/lf-http-guard:^0.3
+    composer require --no-update lufox/lf-http-guard:^0.3.1
     composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
 
 Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
@@ -296,7 +296,7 @@ does not say so. Then name Guzzle as well:
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
-The constraint :literal:`^0.3` from :ref:`installation-composer` permits
+The constraint :literal:`^0.3.1` from :ref:`installation-composer` permits
 0.3.x releases only: with it, Composer does not install 0.4.0 or a
 later version and does not report one during the update.
 :literal:`composer outdated lufox/lf-http-guard` shows whether a

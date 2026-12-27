@@ -162,7 +162,7 @@ stehen unter :ref:`compatibility`.
 Ist HTTP Guard reif für den Produktivbetrieb?
 ---------------------------------------------
 
-Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Weder eine
+Version 0.3.1 ist eine Alpha-Version zur Evaluierung. Weder eine
 unabhängige menschliche Sicherheitsprüfung noch ein Pilotbetrieb mit den
 echten Endpunkten eines Betreibers ist abgeschlossen. Vor dem Einsatz im
 Produktivbetrieb die Extension auf einem Staging-System bewerten; siehe
@@ -199,7 +199,7 @@ Wie installiere ich HTTP Guard?
 -------------------------------
 
 In einem Composer-Projekt
-:literal:`composer require lufox/lf-http-guard:^0.3` ausführen, in einer
+:literal:`composer require lufox/lf-http-guard:^0.3.1` ausführen, in einer
 klassischen Installation :literal:`lf_http_guard` aus dem TYPO3 Extension
 Repository installieren. Danach
 :literal:`vendor/bin/typo3 extension:setup`, das die Tabelle der
@@ -335,7 +335,7 @@ sie gesendet hat und wohin sie gingen; siehe :ref:`control-center`. Es zeichnet
 nichts auf, bis ein Administrator das einschaltet, und es ändert weder die
 Policy noch eine Anfrage: Policys bleiben PHP-Konfiguration. Eine einzelne
 Anfrage zeigen die Entscheidungsereignisse im Log; siehe :ref:`admin-auditing`.
-Ein Widget für das TYPO3-Dashboard gibt es nicht. Versionen bis 0.3.0 enthalten
+Ein Widget für das TYPO3-Dashboard gibt es nicht. Versionen bis 0.3.1 enthalten
 das Modul nicht.
 
 .. _faq-guzzle:

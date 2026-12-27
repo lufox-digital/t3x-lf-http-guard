@@ -27,7 +27,7 @@ und Redirects werden geprüft. Erlaubte Verbindungen werden an die geprüften
 IP-Adressen gebunden. Das schließt die Lücke für DNS-Rebinding zwischen
 Prüfung und Verbindungsaufbau.
 
-Die Version 0.3.0 ist eine Alpha-Version zur Evaluierung; siehe
+Die Version 0.3.1 ist eine Alpha-Version zur Evaluierung; siehe
 :ref:`security-alpha`. Dieses Handbuch beschreibt den aktuellen Stand des
 Repositorys; :ref:`security-versions` nennt, worin die veröffentlichten
 Versionen abweichen.
@@ -58,7 +58,7 @@ Im Composer-Projekt die Extension installieren und die Caches neu aufbauen:
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
 

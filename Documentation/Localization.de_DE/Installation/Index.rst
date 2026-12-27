@@ -36,7 +36,7 @@ Die Extension von `Packagist
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -48,7 +48,7 @@ Guzzle 8.5.4, lehnt Composer den ersten Befehl ab. Dann beide mit aktualisieren:
 .. code-block:: bash
     :caption: Mit einem älteren Guzzle in der Lock-Datei
 
-    composer require --no-update lufox/lf-http-guard:^0.3
+    composer require --no-update lufox/lf-http-guard:^0.3.1
     composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
 
 Die Option :literal:`--with-all-dependencies`, die Composer vorschlägt, nicht
@@ -309,7 +309,7 @@ der installierten Version und weist nicht darauf hin. Dann auch Guzzle nennen:
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
-Die Versionsbedingung :literal:`^0.3` aus :ref:`installation-composer`
+Die Versionsbedingung :literal:`^0.3.1` aus :ref:`installation-composer`
 erlaubt nur Releases der Reihe 0.3.x: Composer installiert damit weder
 0.4.0 noch eine spätere Version und meldet eine solche beim Update nicht.
 :literal:`composer outdated lufox/lf-http-guard` zeigt, ob es eine

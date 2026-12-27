@@ -260,7 +260,7 @@ Redirects and TLS
         keep a project-specific :literal:`HTTP.allow_redirects` that permits
         redirects produce that event.
 
-    Up to version 0.3.0 each RequestFactory request that keeps TYPO3's default
+    Up to version 0.3.1 each RequestFactory request that keeps TYPO3's default
     produces this event as well when the value is from 1 to 4, up to version
     0.1.5 also when it is 0.
 

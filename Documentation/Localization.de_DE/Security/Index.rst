@@ -204,7 +204,7 @@ Durchsetzung am tatsächlichen Transport.
 Alpha-Status
 ============
 
-Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Die Releases der Reihen 0.1
+Version 0.3.1 ist eine Alpha-Version zur Evaluierung. Die Releases der Reihen 0.1
 und 0.2 tragen den früheren Namen :literal:`nr_http_guard` und erhalten ab 0.3.0
 keine Sicherheitskorrekturen; siehe :ref:`rename-lufox`. In der Alpha-Phase
 erfordern Entwicklung und Merges unabhängige Agentenreviews, behobene Befunde und
@@ -268,31 +268,22 @@ So wird eine Anfrage geprüft
 
 .. _security-versions:
 
-Unterschiede in Versionen bis 0.3.0
+Unterschiede in Versionen bis 0.3.1
 ===================================
 
-Dieses Handbuch beschreibt den aktuellen Stand des Repositorys. Die drei
+Dieses Handbuch beschreibt den aktuellen Stand des Repositorys. Die vier
 folgenden Listen nennen die wichtigsten Abweichungen der veröffentlichten
 Versionen; das :ref:`changelog` beschreibt jede Änderung. Versionen bis 0.2.1
 tragen den früheren Namen :literal:`nr_http_guard`; den Umstieg beschreibt
 :ref:`rename-lufox`.
 
-.. _security-versions-030:
+.. _security-versions-031:
 
-Versionen bis 0.3.0
+Versionen bis 0.3.1
 -------------------
 
 Diese Punkte gelten für jede veröffentlichte Version:
 
-*   **Namen hinter Traffic-Managern.** Diese Versionen fragen A-, AAAA- und
-    CNAME-Einträge ab und verlangen, dass die Antworten übereinstimmen. Sie
-    lehnen deshalb Namen, deren Anbieter in jeder Antwort einen anderen Server
-    nennen kann, mit :literal:`resolution_unverified` ab, oft oder jedes Mal,
-    zum Beispiel :literal:`login.microsoftonline.com`,
-    :literal:`graph.microsoft.com` oder :literal:`www.paypal.com`. Eine
-    DNS-Frage senden sie nur einmal, sodass ein verlorenes Paket die Anfrage
-    kosten kann, und einen Alias mit Unterstrich lehnen sie ab. Keine
-    Einstellung ändert das.
 *   **Beobachtungsmodus.** Diese Versionen kündigen nicht alles an, was der
     Durchsetzungsmodus ablehnt. Eine Anfrage, die eine Extension sendet, bevor
     der Guard registriert ist, zum Beispiel in ihrer :file:`ext_localconf.php`,
@@ -335,9 +326,9 @@ Diese Punkte gelten für jede veröffentlichte Version:
     Anfrage wird abgelehnt und gezählt.
 *   **Diagnose.** Bei einer ungültigen Policy melden diese Versionen nur
     :literal:`configuration_invalid`, ohne die fehlerhafte Option, und
-    :literal:`cache:flush` schlägt fehl. Version 0.3.0 nennt in zwei Fällen eine
-    Ursache: Optionen aus dem früheren Schlüssel, die im neuen fehlen oder dort
-    anders gesetzt sind, und ein neuer Schlüssel ohne Wert.
+    :literal:`cache:flush` schlägt fehl. Die Versionen 0.3.0 und 0.3.1 nennen in
+    zwei Fällen eine Ursache: Optionen aus dem früheren Schlüssel, die im neuen
+    fehlen oder dort anders gesetzt sind, und ein neuer Schlüssel ohne Wert.
     :literal:`config-check` und :literal:`doctor` prüfen weder
     :literal:`expiresAt` noch die Stelle, an der die Policy steht, und kennen
     die Option :literal:`--fail-on-warning` nicht. Von den HTTP-Einstellungen
@@ -348,12 +339,29 @@ Diese Punkte gelten für jede veröffentlichte Version:
     :literal:`configuration_invalid`. Den Befehl direkt ausführen, zum Beispiel
     über die Cron-Tabelle des Systems. Auch dort bewertet die Policy seine
     Anfragen.
+*   **Schaltzentrale.** Diese Versionen enthalten weder das Backend-Modul noch
+    :literal:`http-guard:statistics-prune` und speichern keine Zähler.
+
+.. _security-versions-030:
+
+Versionen bis 0.3.0
+-------------------
+
+Diese Punkte behebt Version 0.3.1:
+
+*   **Namen hinter Traffic-Managern.** Diese Versionen fragen A-, AAAA- und
+    CNAME-Einträge ab und verlangen, dass die Antworten übereinstimmen. Sie
+    lehnen deshalb Namen, deren Anbieter in jeder Antwort einen anderen Server
+    nennen kann, mit :literal:`resolution_unverified` ab, oft oder jedes Mal,
+    zum Beispiel :literal:`login.microsoftonline.com`,
+    :literal:`graph.microsoft.com` oder :literal:`www.paypal.com`. Eine
+    DNS-Frage senden sie nur einmal, sodass ein verlorenes Paket die Anfrage
+    kosten kann, und einen Alias mit Unterstrich lehnen sie ab. Keine
+    Einstellung ändert das.
 *   **Lange Netzlisten.** Mit vielen Einträgen in :literal:`deniedCidrs` brauchen
     diese Versionen für jede Anfrage deutlich mehr Zeit: etwa 0,1 Sekunden mit
     1.000 Netzen und mehr als 2 Sekunden mit 5.000. Benachbarte Netze
     zusammenfassen.
-*   **Schaltzentrale.** Diese Versionen enthalten weder das Backend-Modul noch
-    :literal:`http-guard:statistics-prune` und speichern keine Zähler.
 
 .. _security-versions-020:
 

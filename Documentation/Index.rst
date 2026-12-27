@@ -25,7 +25,7 @@ DNS results and redirects are checked too. Allowed connections are bound
 to verified IP addresses, which closes the DNS rebinding gap between check
 and connection.
 
-Version 0.3.0 is an alpha release for evaluation; see :ref:`security-alpha`.
+Version 0.3.1 is an alpha release for evaluation; see :ref:`security-alpha`.
 This manual describes the current state of the repository;
 :ref:`security-versions` lists where the published versions differ.
 
@@ -53,7 +53,7 @@ For a Composer project, install the extension and rebuild caches:
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.3
+    composer require lufox/lf-http-guard:^0.3.1
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
 

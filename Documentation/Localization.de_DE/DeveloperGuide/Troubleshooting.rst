@@ -146,7 +146,7 @@ vollständig gestartet ist. Das sind die möglichen Ursachen:
     Factory jede Anfrage ab, weil ihren Clients die Handler des Guards fehlen
     können; siehe :ref:`api-core`.
 *   Ein Scheduler-Task führt :literal:`language:update` mit einer Version bis
-    0.3.0 aus; siehe :ref:`security-versions`.
+    0.3.1 aus; siehe :ref:`security-versions`.
 *   Der Befehl war :literal:`typo3 setup` in einem neuen Projekt. Versionen
     bis 0.1.5 brechen ihn ab, solange die Extension installiert ist. Er hat dann
     schon :file:`config/system/settings.php` geschrieben und Tabellen angelegt:
