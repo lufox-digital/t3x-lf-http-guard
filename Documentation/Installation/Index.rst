@@ -185,6 +185,15 @@ internal target. The latter must leave the target's TCP and HTTP counters
 unchanged. Project tests must call the actual RequestFactory or bound
 client in use. Successful diagnostics do not qualify an arbitrary SDK path.
 
+Two static routes can send these requests without PHP code of your own. Create both
+in the site configuration, below :guilabel:`Static Routes`, with the type
+:guilabel:`Page, File or URL`: one with a public URL and one with
+:literal:`http://127.0.0.1:9/`. When you open the address of such a route, TYPO3
+requests its URL with the RequestFactory. The first address shows the answer of the
+public target. The second one ends with status 500, and the decision log then holds an
+event with the reason code :literal:`address_forbidden`. Remove both routes
+afterwards.
+
 .. _installation-update:
 
 Updates and removal
