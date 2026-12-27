@@ -202,9 +202,14 @@ der Site-Konfiguration unter :guilabel:`Statische Routen` mit dem Typ
 :guilabel:`Seite, Datei oder URL` anlegen: eine mit einer öffentlichen URL und eine
 mit :literal:`http://127.0.0.1:9/`. Beim Aufruf der Adresse einer solchen Route ruft
 TYPO3 deren URL mit der RequestFactory ab. Die erste Adresse zeigt die Antwort des
-öffentlichen Ziels. Die zweite endet mit dem Status 500, und das
-Entscheidungsprotokoll enthält danach ein Ereignis mit dem Ursachencode
-:literal:`address_forbidden`. Beide Routen danach wieder entfernen.
+öffentlichen Ziels. Im Modus :literal:`enforce` endet die zweite mit dem Status 500,
+und das Entscheidungsprotokoll enthält danach ein Ereignis mit der
+:literal:`decision` :literal:`deny` und dem Ursachencode
+:literal:`address_forbidden`. Im Modus :literal:`observe` lautet die
+:literal:`decision` :literal:`would_deny`, und die Anfrage wird gesendet. Ein Status 500
+zeigt dann nur, dass unter dieser Adresse nichts antwortet. Im Modus
+:literal:`disabled` gibt es normalerweise kein Ereignis. Beide Routen danach wieder
+entfernen.
 
 .. _installation-update:
 
