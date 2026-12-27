@@ -13,12 +13,13 @@ The page about the switch from :literal:`nr_http_guard` is corrected. With the s
 of 0.3.0, a live system that has another policy or other active extensions than the
 staging system can lose a rule of its policy, and nothing reports it. If you have
 already switched such a system, compare the :literal:`policyRevision` that
-:literal:`http-guard:config-check` shows now with the value from before you deployed
-anything for the switch, from your notes or an old event of the decision log. The last
-events of the old version are not enough, because the rule can already be missing there.
-If the values differ and you did not change the policy on purpose, steps 5 and 7 of the
-page name possible causes. The page also says what the commands and the decision
-log show in each mode, and when the old key can go. See :ref:`rename-lufox`.
+:literal:`http-guard:config-check` shows now with the value from before your first
+change for the switch, from your notes or an old event of the decision log. A later
+value of the old version, such as the one noted in step 5, is not enough: the rule can
+already be missing there. If the values differ and you did not change the policy on
+purpose, steps 3, 5 and 7 of the page name possible causes. The page also says what the
+commands and the decision log show in each mode, and when the old key can go. See
+:ref:`rename-lufox`.
 
 After an update, reload PHP-FPM first and then run :literal:`cache:flush`. See
 :ref:`installation-update` for every step, also without access to PHP-FPM or a command

@@ -15,12 +15,12 @@ das Staging-System, eine Regel seiner Policy verlieren, und nichts meldet das. I
 solches System schon umgestellt, die :literal:`policyRevision`, die
 :literal:`http-guard:config-check` jetzt ausgibt, mit dem Wert aus der Zeit vor der ersten
 Änderung für den Umstieg vergleichen. Er steht in eigenen Notizen oder in einem alten
-Ereignis des Entscheidungsprotokolls. Die letzten Ereignisse der alten Version genügen
-nicht: Dort kann die Regel schon fehlen. Weichen die Werte voneinander ab, obwohl die
-Policy nicht absichtlich geändert wurde, nennen die Schritte 5 und 7 der Seite mögliche
-Ursachen. Die Seite sagt jetzt auch, was die Befehle und das Entscheidungsprotokoll in
-jedem Modus zeigen und wann sich der alte Schlüssel entfernen lässt. Siehe
-:ref:`rename-lufox`.
+Ereignis des Entscheidungsprotokolls. Ein späterer Wert der alten Version, etwa der in
+Schritt 5 notierte, genügt nicht: Dort kann die Regel schon fehlen. Weichen die Werte
+voneinander ab, obwohl die Policy nicht absichtlich geändert wurde, nennen die Schritte
+3, 5 und 7 der Seite mögliche Ursachen. Die Seite sagt jetzt auch, was die Befehle und
+das Entscheidungsprotokoll in jedem Modus zeigen und wann sich der alte Schlüssel
+entfernen lässt. Siehe :ref:`rename-lufox`.
 
 Nach einem Update zuerst PHP-FPM neu laden, dann :literal:`cache:flush` ausführen. Alle
 Schritte, auch ohne Zugriff auf PHP-FPM oder ohne Kommandozeile:
