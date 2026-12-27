@@ -9,14 +9,16 @@ Changelog
 Unreleased
 ==========
 
-After code has replaced the whole array :literal:`HTTP.handler`, a factory from
-:php:`new RequestFactory()` sends without the guard. The README, the
-administrator guide and the developer guide named only a client from TYPO3's
-:php:`GuzzleClientFactory`, now they name both. :ref:`security-coverage` adds two
-cases in which the HTTP client of the container stays unguarded: a project has
-put a class in place of :php:`GuzzleClientFactory` that keeps the handlers of the
-guard, and code takes the client before the guard is registered, or TYPO3
-creates it only after code has replaced the array.
+The manual, the README and the security policy are more exact about requests that
+the guard does not see before it is registered, or after code has replaced the
+whole array :literal:`HTTP.handler`. The behavior has not changed. A factory from
+:php:`new RequestFactory()` then sends without the guard and without an event, in
+every mode. If a project has put a class of its own in place of
+:php:`GuzzleClientFactory`, the same applies to the HTTP client of the container
+in two cases, even if this class keeps the handlers of the guard: code takes the
+client before the guard is registered, or TYPO3 creates it only after code has
+replaced the array. The :ref:`security chapter <security-coverage>` has the
+complete list.
 
 .. _changelog-040:
 

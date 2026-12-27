@@ -112,14 +112,24 @@ Treffer für :php:`RequestFactory` und die :php:`GuzzleClientFactory` von TYPO3
 sind geschützte Pfade. Das gilt auch für einen Client, den der Container als
 :php:`GuzzleHttp\ClientInterface` oder :php:`Psr\Http\Client\ClientInterface`
 injiziert, sofern die Service-Konfiguration des Projekts diesen Interfaces
-keinen anderen Client zuweist. Eine Ausnahme ist ein Treffer für
-:php:`GuzzleClientFactory` in einer :file:`ext_localconf.php`: Ein dort
-erzeugter Client behält die Handler dieses Moments und bleibt ungeschützt; siehe
-:ref:`security-coverage`. :php:`GeneralUtility::getUrl()` ist nur geschützt,
-wenn die URL mit :literal:`http` oder :literal:`https` in Kleinbuchstaben
-beginnt. Jede andere URL, etwa :literal:`HTTP://` oder
-:literal:`compress.zlib://http://`, übergibt TYPO3 an
-:php:`file_get_contents()`; siehe :ref:`admin-pitfalls-coverage`.
+keinen anderen Client zuweist. Die vollständige Liste der Lücken steht im
+:ref:`Kapitel zur Sicherheit <security-coverage>`. Drei Arten von Treffern
+genauer ansehen:
+
+*   :php:`GuzzleClientFactory`: Ein Client, der in einer
+    :file:`ext_localconf.php` entsteht oder nachdem Code das ganze Array
+    :literal:`HTTP.handler` ersetzt hat, behält die Handler dieses Moments und
+    bleibt ungeschützt.
+*   :php:`new RequestFactory()`: Eine solche Factory sendet in zwei Fällen ohne
+    den Guard: solange TYPO3 startet, und nachdem Code dieses Array ersetzt hat.
+*   Eine Klasse, die im Container die Stelle der :php:`GuzzleClientFactory`
+    einnimmt: Sie kann die :php:`RequestFactory` und den HTTP-Client des
+    Containers ungeschützt lassen.
+
+:php:`GeneralUtility::getUrl()` ist nur geschützt, wenn die URL mit
+:literal:`http` oder :literal:`https` in Kleinbuchstaben beginnt. Jede andere
+URL, etwa :literal:`HTTP://` oder :literal:`compress.zlib://http://`, übergibt
+TYPO3 an :php:`file_get_contents()`; siehe :ref:`admin-pitfalls-coverage`.
 
 Ein mit :php:`new \GuzzleHttp\Client()` erzeugter Client, cURL-Funktionen,
 Sockets, FTP- und SSH-Funktionen und :php:`SoapClient` öffnen Verbindungen,
@@ -283,7 +293,10 @@ Zeichnet die Schaltzentrale auf, zeigt ihre Ansicht
 ganzen gewählten Zeitraum: Verstöße aus der Zeit vor einer Policyänderung
 bleiben darin stehen. Anfragen, die eine Extension vor dem Ende des Starts von
 TYPO3 sendet, zeigt sie nicht: Nur der Befehl listet sie auf, als
-:literal:`would_deny configuration_invalid`.
+:literal:`would_deny configuration_invalid`. Eine frühe Anfrage, die kein
+Ereignis hinterlässt, zum Beispiel aus :php:`new RequestFactory()`, zeigen weder
+der Befehl noch die Ansicht; siehe
+:ref:`Kapitel zur Sicherheit <security-coverage>`.
 
 Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:
 

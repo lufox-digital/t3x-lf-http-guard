@@ -238,9 +238,10 @@ handler list after TYPO3 has booted, a client that is created afterwards with
 :php:`GuzzleClientFactory` sends unchecked, and so does a factory from
 :php:`new RequestFactory()`. A :php:`RequestFactory` from dependency injection or
 :php:`GeneralUtility::makeInstance()` and the HTTP client of the container refuse
-their requests in :literal:`enforce` mode, apart from the exceptions in
-:ref:`security-coverage`; see also :ref:`admin-pitfalls-coverage`. Such a
-:php:`RequestFactory` therefore remains the recommended entry point.
+their requests in :literal:`enforce` mode, apart from the exceptions in the
+:ref:`security chapter <security-coverage>`; see also
+:ref:`admin-pitfalls-coverage`. Such a :php:`RequestFactory` therefore remains
+the recommended entry point.
 
 A client created with :php:`new \GuzzleHttp\Client()` and third-party
 SDKs with their own HTTP stack are outside the guard. The same applies to

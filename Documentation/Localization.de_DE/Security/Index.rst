@@ -90,10 +90,10 @@ wenn eine andere Extension nach dem Start von TYPO3 einen Handler davor oder
 dahinter hinzufügt. In den Modi :literal:`observe` und :literal:`disabled` gibt
 es eine Ausnahme: Der HTTP-Client des Containers sendet dann ohne den Guard, und
 wenn beide Middlewares fehlen, auch die :php:`RequestFactory`. Der Modus
-:literal:`observe` meldet jede dieser Anfragen als :literal:`would_deny`. Fehlen
-beide, können andere Clients in jedem Modus ungeschützt sein; die folgende Liste
-nennt sie. Wird die installierte Version von Guzzle oder cURL nicht unterstützt,
-werden Anfragen im Modus :literal:`enforce` abgelehnt.
+:literal:`observe` meldet diese Anfragen als :literal:`would_deny`. Fehlen beide,
+senden manche Clients in jedem Modus ohne den Guard und ohne Ereignis; die
+folgende Liste nennt sie. Wird die installierte Version von Guzzle oder cURL
+nicht unterstützt, werden Anfragen im Modus :literal:`enforce` abgelehnt.
 
 HTTP Guard ersetzt keine Netzwerk-Firewall: Die Extension kann nicht
 verhindern, dass PHP-Code eigene Verbindungen aufbaut. Folgende Pfade sind
@@ -103,10 +103,11 @@ Netzwerkmaßnahme:
 * Anfragen, die gesendet werden, bevor der Guard am Ende des Starts von TYPO3
   registriert ist. Im Modus :literal:`enforce` lehnen die :php:`RequestFactory`
   und der HTTP-Client des Containers sie mit :literal:`configuration_invalid`
-  ab, bis auf die Ausnahmen, die weiter unten in dieser Liste stehen. Im Modus
-  :literal:`observe` werden sie gesendet und als
+  ab. Im Modus :literal:`observe` werden diese Anfragen gesendet und als
   :literal:`would_deny` gemeldet, im Modus :literal:`disabled` ohne Ereignis
-  gesendet. Der Guard registriert seine Handler in einem Listener für
+  gesendet. Manche Clients, etwa eine Factory aus :php:`new RequestFactory()`,
+  senden in jedem Modus ohne den Guard und ohne Ereignis; sie stehen weiter unten
+  in dieser Liste. Der Guard registriert seine Handler in einem Listener für
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, und TYPO3 ordnet die
   Listener eines Ereignisses nach ihren Bezeichnern. Sendet ein Listener einer
   anderen Extension Anfragen, braucht er den Eintrag
@@ -445,8 +446,9 @@ Diese Punkte behebt Version 0.2.0:
 *   **Ersetzte Handler-Liste.** Ersetzt Projektcode nach dem Start von TYPO3 das
     Array :literal:`HTTP.handler`, sendet die :php:`RequestFactory` dieser
     Versionen ohne jede Policy, ohne Fehler und ohne Ereignis, auch im Modus
-    :literal:`enforce`. Eine Extension muss dem Array einen eigenen Schlüssel
-    hinzufügen.
+    :literal:`enforce`. Dasselbe gilt für den HTTP-Client des Containers, wenn
+    TYPO3 ihn erst danach erzeugt. Eine Extension muss dem Array einen eigenen
+    Schlüssel hinzufügen.
 *   **Anfragen, während TYPO3 die Extensions lädt.** Was mit einer Anfrage der
     :php:`RequestFactory` in einer :file:`ext_localconf.php` geschieht, hängt in
     diesen Versionen von der Ladereihenfolge ab, und zwar in jedem Modus: Lädt

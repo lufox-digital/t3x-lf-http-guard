@@ -144,14 +144,15 @@ removes the guard. A client that code creates afterwards with TYPO3's
 :php:`GuzzleClientFactory` sends unchecked and without an event, and so does a
 factory from :php:`new RequestFactory()`. In :literal:`enforce` mode the other
 clients of TYPO3 refuse their requests with :literal:`configuration_invalid`,
-apart from the exceptions in :ref:`security-coverage`. In the modes
-:literal:`observe` and :literal:`disabled`, :php:`RequestFactory` and the HTTP
-client of the container send unchecked as well; mode :literal:`observe` reports
-each of these requests as :literal:`would_deny` with
-:literal:`configuration_invalid`. Bound clients,
-Public Fetch and clients that code created before with
-:php:`GuzzleClientFactory` refuse their requests there too. In versions up to
-0.1.5, :php:`RequestFactory` sends unchecked in :literal:`enforce` mode too.
+apart from the exceptions in the :ref:`security chapter <security-coverage>`. In
+the modes :literal:`observe` and :literal:`disabled`, :php:`RequestFactory` and
+the HTTP client of the container send unchecked as well; mode :literal:`observe`
+reports these requests as :literal:`would_deny` with
+:literal:`configuration_invalid`, but not those of the exceptions. Bound clients,
+Public Fetch and clients that code created with :php:`GuzzleClientFactory` while
+the guard was registered refuse their requests there too. In versions up to
+0.1.5, :php:`RequestFactory` sends unchecked in :literal:`enforce` mode too, and
+so does the HTTP client of the container if TYPO3 creates it only afterwards.
 
 **A handler that is added too late stops the requests.** An extension that adds
 its handler to :literal:`HTTP.handler` only after TYPO3 has booted, for example

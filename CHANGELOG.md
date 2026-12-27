@@ -6,7 +6,7 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 ### Changed
 
-- The README, the administrator guide and the developer guide now also say that a factory from `new RequestFactory()` sends without the guard after code has replaced the whole array `HTTP.handler`. They named only a client from TYPO3's `GuzzleClientFactory`. The security chapter of the manual adds two cases in which the HTTP client of the container stays unguarded: a project has put a class in place of `GuzzleClientFactory` that keeps the handlers of the guard, and code takes the client before the guard is registered, or TYPO3 creates it only after code has replaced the array.
+- The manual, the README and the security policy are more exact about requests that the guard does not see before it is registered, or after code has replaced the whole array `HTTP.handler`. The behavior has not changed. A factory from `new RequestFactory()` then sends without the guard and without an event, in every mode. If a project has put a class of its own in place of `GuzzleClientFactory`, the same applies to the HTTP client of the container in two cases, even if this class keeps the handlers of the guard: code takes the client before the guard is registered, or TYPO3 creates it only after code has replaced the array.
 
 ## [0.4.0] - 2026-12-27
 

@@ -324,9 +324,10 @@ sendet ein Client, der danach mit der :php:`GuzzleClientFactory` entsteht,
 ungeprüft, ebenso eine Factory aus :php:`new RequestFactory()`. Eine
 :php:`RequestFactory` aus der Dependency Injection oder aus
 :php:`GeneralUtility::makeInstance()` und der HTTP-Client des Containers lehnen
-ihre Anfragen im Modus :literal:`enforce` dagegen ab, bis auf die Ausnahmen in
-:ref:`security-coverage`; siehe auch :ref:`admin-pitfalls-coverage`. Eine solche
-:php:`RequestFactory` bleibt deshalb der empfohlene Einstiegspunkt.
+ihre Anfragen im Modus :literal:`enforce` dagegen ab, bis auf die Ausnahmen im
+:ref:`Kapitel zur Sicherheit <security-coverage>`; siehe auch
+:ref:`admin-pitfalls-coverage`. Eine solche :php:`RequestFactory` bleibt deshalb
+der empfohlene Einstiegspunkt.
 
 Einen mit :php:`new \GuzzleHttp\Client()` erzeugten Client und SDKs von
 Drittanbietern mit eigenem HTTP-Stack schützt der Guard nicht. Dasselbe

@@ -377,7 +377,8 @@ enthalten.
   Kapitel zur Sicherheit. Ein Client, den Code danach mit der
   `GuzzleClientFactory` von TYPO3 erzeugt, sendet ohne den Guard, ebenso eine
   Factory aus `new RequestFactory()`. In Versionen bis 0.1.5 sendet jede
-  `RequestFactory` ohne ihn.
+  `RequestFactory` ohne ihn, ebenso der HTTP-Client des Containers, wenn TYPO3
+  ihn erst danach erzeugt.
 - **Andere Protokolle nur über Verbindungsprofile.** FTP-, SSH- und
   Socket-Verbindungen, die Code selbst öffnet, werden nicht geprüft, und für
   SMTP, LDAP, Datenbanken oder Redis gibt es keinen Client.

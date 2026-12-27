@@ -359,7 +359,8 @@ and the extension ZIP.
   the security chapter. A client that code creates afterwards with TYPO3's
   `GuzzleClientFactory` sends without the guard, and so does a factory from
   `new RequestFactory()`. In versions up to 0.1.5, every `RequestFactory` sends
-  without it.
+  without it, and so does the HTTP client of the container if TYPO3 creates it
+  only afterwards.
 - **Other protocols only through connection profiles.** FTP, SSH and socket
   connections that code opens itself are not checked, and there is no client for
   SMTP, LDAP, databases or Redis.

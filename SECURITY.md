@@ -20,9 +20,11 @@ succeed.
 
 The registered TYPO3 RequestFactory path, the HTTP client in the TYPO3 container
 and guard-created clients are protected. While TYPO3 boots, enforce mode refuses
-the requests of the first two. Direct cURL/socket calls, clients of other SDKs and
-other clients that code creates while TYPO3 boots require their own integration.
-See [security boundaries](Documentation/Security/Index.rst).
+the requests of the first two, apart from a few exceptions. Direct cURL/socket
+calls, clients of other SDKs and other clients that code creates while TYPO3 boots
+require their own integration. The
+[security boundaries](Documentation/Security/Index.rst) name the exceptions and
+gaps.
 The [administrator guide](Documentation/AdministratorGuide/Index.rst) describes
 rollout, secure configuration, auditing and incident response.
 

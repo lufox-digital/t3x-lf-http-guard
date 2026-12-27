@@ -146,15 +146,17 @@ Das entfernt den Guard. Ein Client, den Code danach mit der
 :php:`GuzzleClientFactory` von TYPO3 erzeugt, sendet ungeprüft und ohne
 Ereignis, ebenso eine Factory aus :php:`new RequestFactory()`. Im Modus
 :literal:`enforce` lehnen die anderen Clients von TYPO3 ihre Anfragen mit
-:literal:`configuration_invalid` ab, bis auf die Ausnahmen in
-:ref:`security-coverage`. In den Modi :literal:`observe`
-und :literal:`disabled` senden auch die :php:`RequestFactory` und der
-HTTP-Client des Containers ungeprüft; der Modus :literal:`observe` meldet jede
-dieser Anfragen als :literal:`would_deny` mit :literal:`configuration_invalid`.
-Gebundene Clients, Public Fetch und Clients, die Code schon vorher mit der
-:php:`GuzzleClientFactory` erzeugt hat, lehnen ihre Anfragen auch dort ab. In
-Versionen bis 0.1.5 sendet die :php:`RequestFactory` auch im Modus
-:literal:`enforce` ungeprüft.
+:literal:`configuration_invalid` ab, bis auf die Ausnahmen im
+:ref:`Kapitel zur Sicherheit <security-coverage>`. In den Modi
+:literal:`observe` und :literal:`disabled` senden auch die
+:php:`RequestFactory` und der HTTP-Client des Containers ungeprüft; der Modus
+:literal:`observe` meldet diese Anfragen als :literal:`would_deny` mit
+:literal:`configuration_invalid`, die der Ausnahmen aber nicht. Gebundene
+Clients, Public Fetch und Clients, die Code mit der :php:`GuzzleClientFactory`
+erzeugt hat, während der Guard registriert war, lehnen ihre Anfragen auch dort
+ab. In Versionen bis 0.1.5 sendet die :php:`RequestFactory` auch im Modus
+:literal:`enforce` ungeprüft, ebenso der HTTP-Client des Containers, wenn TYPO3
+ihn erst danach erzeugt.
 
 **Ein zu spät ergänzter Handler stoppt die Anfragen.** Eine Extension, die ihren
 Handler erst nach dem Start von TYPO3 zu :literal:`HTTP.handler` hinzufügt, zum

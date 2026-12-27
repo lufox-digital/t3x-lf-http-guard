@@ -109,9 +109,19 @@ Hits for :php:`RequestFactory` and TYPO3's :php:`GuzzleClientFactory` are
 guarded paths. So is a client that the container injects as
 :php:`GuzzleHttp\ClientInterface` or :php:`Psr\Http\Client\ClientInterface`,
 unless the service configuration of the project assigns another client to these
-interfaces. The exception is a hit for :php:`GuzzleClientFactory` in an
-:file:`ext_localconf.php`: a client that is created there keeps the handlers of
-that moment and stays unguarded; see :ref:`security-coverage`.
+interfaces. The :ref:`security chapter <security-coverage>` has the complete list
+of gaps. Look more closely at three kinds of hits:
+
+*   :php:`GuzzleClientFactory`: a client that is created in an
+    :file:`ext_localconf.php`, or after code has replaced the whole array
+    :literal:`HTTP.handler`, keeps the handlers of that moment and stays
+    unguarded.
+*   :php:`new RequestFactory()`: such a factory sends without the guard in two
+    cases: before TYPO3 has booted, and after code has replaced that array.
+*   A class that takes the place of :php:`GuzzleClientFactory` in the container:
+    it can leave :php:`RequestFactory` and the HTTP client of the container
+    unguarded.
+
 :php:`GeneralUtility::getUrl()` is guarded only if the URL begins with
 :literal:`http` or :literal:`https` in lower-case letters. TYPO3 passes every
 other URL, such as :literal:`HTTP://` or :literal:`compress.zlib://http://`, to
@@ -232,7 +242,9 @@ If the control center records, its view :guilabel:`Policy violations` also shows
 the decisions for each extension, but for the whole selected period: violations
 from before a change of the policy stay in the list. It does not show requests
 that an extension sends before TYPO3 has booted: only the command lists them, as
-:literal:`would_deny configuration_invalid`.
+:literal:`would_deny configuration_invalid`. Neither the command nor the view
+shows an early request that leaves no event, for example one from
+:php:`new RequestFactory()`; see the :ref:`security chapter <security-coverage>`.
 
 Every line needs a decision before the switch to enforce:
 
