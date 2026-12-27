@@ -55,7 +55,7 @@ Kriterienfehler ist kein bestandenes Ergebnis. Bereits vorhandene passende
 Nachweise werden nicht als neu implementierte Korrektur ausgegeben.
 Das Inventar und spätere Entscheidungen liegen im
 `Nachweisverzeichnis
-<https://github.com/lufox-digital/typo3_http_guard/tree/main/Build/Reports/Assessment/completion>`_.
+<https://github.com/lufox-digital/t3x-lf-http-guard/tree/main/Build/Reports/Assessment/completion>`_.
 Neue Nachweise ergänzen Quelle und Ergebnis; sie überschreiben keine
 alten Rohdaten oder Katalogdefinitionen.
 Die unveränderte Inventardatei im Nachweisverzeichnis hat den SHA-256-Hash
@@ -156,10 +156,10 @@ ersetzt den früheren Verarbeitungsfehler. :literal:`branches=0` belegt weder
 eine gemessene Zweigabdeckung noch das Fehlen von Zweigen im Code. Die lokale
 historische Baseline von 80,80 % ist eine andere Messung. Den aktuellen Stand
 zeigt das `öffentliche Codecov-Projekt
-<https://app.codecov.io/gh/lufox-digital/typo3_http_guard>`_.
+<https://app.codecov.io/gh/lufox-digital/t3x-lf-http-guard>`_.
 
 Das Ergebnis der `Scorecard-API
-<https://api.securityscorecards.dev/projects/github.com/lufox-digital/typo3_http_guard>`_
+<https://api.securityscorecards.dev/projects/github.com/lufox-digital/t3x-lf-http-guard>`_
 gilt nur für die dort genannte Quelle und das dort genannte Datum. Ein
 erfolgreicher Workflow ergibt keine bestimmte Punktzahl oder
 Best-Practices-/Baseline-Stufe. Die unterstützten Suchen nach der genauen
@@ -236,7 +236,7 @@ Zufallsstichproben. Der Nachweis trennt die Testdateien des
 Wurzelverzeichnisses von der ergänzten Instrumentierung für das Aufräumen.
 
 Der benannte `GitHub-Referenzlauf
-<https://github.com/lufox-digital/typo3_http_guard/actions/runs/38000922527>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/38000922527>`_
 misst **0,604912 ms p95 bei einer Grenze von 2 ms**: 500 Messungen nach 30
 Aufwärmungen, 64 IPv6-Adressen und 128 Profile auf Ubuntu 24.04/AMD EPYC
 7763/PHP 8.5.11/Core 14.3.8/Guzzle 8.2.0, ohne DNS-, Netzwerk- oder Logzeit.

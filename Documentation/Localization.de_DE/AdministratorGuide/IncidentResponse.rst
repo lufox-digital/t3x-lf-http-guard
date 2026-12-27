@@ -196,7 +196,7 @@ Sie kann auch erlaubte Ziele erreichen oder einen ungeschützten Pfad verwenden.
 7.  Den Vorfall nach den Regeln der Organisation melden. Deutet das Verhalten
     auf eine Schwachstelle in HTTP Guard selbst hin, gehört die Meldung in die
     `vertrauliche Schwachstellenmeldung von GitHub
-    <https://github.com/lufox-digital/typo3_http_guard/security/advisories/new>`_
+    <https://github.com/lufox-digital/t3x-lf-http-guard/security/advisories/new>`_
     und nicht in ein öffentliches Issue. Das Verfahren beschreibt die Datei
     :file:`SECURITY.de.md` des Repositorys; was eine Meldung enthalten soll,
     steht unter :ref:`developer-troubleshooting-report`.

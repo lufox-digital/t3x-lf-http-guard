@@ -43,7 +43,7 @@ ein Build-Test vergleicht sie.
 
 Es gilt der [Verhaltenskodex von Lufox](https://github.com/lufox-digital/.github/blob/main/CODE_OF_CONDUCT.md).
 Für Fehler und Funktionswünsche
-[GitHub-Issues](https://github.com/lufox-digital/typo3_http_guard/issues)
+[GitHub-Issues](https://github.com/lufox-digital/t3x-lf-http-guard/issues)
 verwenden. Schwachstellen vertraulich über [SECURITY.de.md](SECURITY.de.md)
 melden. Die Zuständigkeiten regelt [CODEOWNERS](.github/CODEOWNERS); der derzeit
 verifizierte Maintainer ist [@CybotTM](https://github.com/CybotTM).
@@ -58,7 +58,7 @@ Composer, Git, Bash und Python 3 mit Unterstützung für virtuelle Umgebungen
 verwenden:
 
 ```bash
-git clone https://github.com/lufox-digital/typo3_http_guard.git
+git clone https://github.com/lufox-digital/t3x-lf-http-guard.git
 cd typo3_http_guard
 composer install
 ```

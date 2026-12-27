@@ -190,7 +190,7 @@ permitted targets or use an unguarded path.
 7.  Report the incident according to the organization's rules. If the behavior
     points to a vulnerability in HTTP Guard itself, report it privately
     through `GitHub private vulnerability reporting
-    <https://github.com/lufox-digital/typo3_http_guard/security/advisories/new>`_,
+    <https://github.com/lufox-digital/t3x-lf-http-guard/security/advisories/new>`_,
     not in a public issue. The repository's :file:`SECURITY.md` describes the
     procedure; :ref:`developer-troubleshooting-report` lists what a report
     should contain.

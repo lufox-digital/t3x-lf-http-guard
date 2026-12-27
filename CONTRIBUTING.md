@@ -36,7 +36,7 @@ the build, the tests and the website get no entry. The three files list the same
 releases with the same dates; a build test compares them.
 
 The [Lufox code of conduct](https://github.com/lufox-digital/.github/blob/main/CODE_OF_CONDUCT.md)
-applies. Use [GitHub issues](https://github.com/lufox-digital/typo3_http_guard/issues)
+applies. Use [GitHub issues](https://github.com/lufox-digital/t3x-lf-http-guard/issues)
 for bugs and feature requests. Report vulnerabilities privately through
 [SECURITY.md](SECURITY.md). Ownership routing is defined in
 [CODEOWNERS](.github/CODEOWNERS); the current verified maintainer is
@@ -49,7 +49,7 @@ Use PHP and dependencies within [the supported ranges](Documentation/Installatio
 Composer, Git, Bash and Python 3 with virtual-environment support:
 
 ```bash
-git clone https://github.com/lufox-digital/typo3_http_guard.git
+git clone https://github.com/lufox-digital/t3x-lf-http-guard.git
 cd typo3_http_guard
 composer install
 ```

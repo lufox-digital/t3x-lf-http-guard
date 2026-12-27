@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use ArrayObject;
 use Closure;
@@ -23,18 +23,18 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use LogicException;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\PolicyRegistry;
-use Netresearch\HttpGuard\SystemClock;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticBootState;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticsService;
-use Netresearch\NrHttpGuard\EventListener\RegisterGuardListener;
-use Netresearch\NrHttpGuard\Http\ContainerClientFactory;
-use Netresearch\NrHttpGuard\Http\RegistrationMessage;
-use Netresearch\NrHttpGuard\Service\LibraryServiceFactory;
-use Netresearch\NrHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
-use Netresearch\NrHttpGuard\Tests\Fixtures\ClientLogWriter;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PolicyRegistry;
+use Lufox\HttpGuard\SystemClock;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticsService;
+use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
+use Lufox\LfHttpGuard\Http\ContainerClientFactory;
+use Lufox\LfHttpGuard\Http\RegistrationMessage;
+use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\LfHttpGuard\Tests\Fixtures\ClientLogWriter;
 use PhpToken;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -388,7 +388,7 @@ final class ContainerClientTest extends TestCase
         self::assertSame(0, $this->sent);
         self::assertSame(['configuration_invalid'], ClientLogWriter::$reasons);
         // The policy stands for the rest of the process now, so its reporter counts the refusal.
-        self::assertSame([1], array_column($container->get('nr_http_guard.decision_log')->metrics(), 'count'));
+        self::assertSame([1], array_column($container->get('lf_http_guard.decision_log')->metrics(), 'count'));
     }
 
     /**
@@ -404,7 +404,7 @@ final class ContainerClientTest extends TestCase
             $container  = $this->container($mode);
             $client     = $container->get(ClientInterface::class);
             $this->boot($container);
-            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $settings;
+            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = $settings;
             $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']          = ['network' => $this->network()];
             $client->getConfig('handler')->setHandler($this->network()(static fn (): null => null));
             $senders = [
@@ -421,7 +421,7 @@ final class ContainerClientTest extends TestCase
                 self::assertSame($mode === 'enforce' ? 'configuration_invalid' : null, $reason, $mode . ', ' . $sender);
             }
             self::assertSame($mode === 'enforce' ? 0 : 2, $this->sent, $mode);
-            $metrics = $container->get('nr_http_guard.decision_log')->metrics();
+            $metrics = $container->get('lf_http_guard.decision_log')->metrics();
             self::assertSame([[$mode, $decision, 'configuration_invalid', 2]], array_map(static fn (array $metric): array => [$metric['labels']['mode'], $metric['labels']['decision'], $metric['labels']['reasonCode'], $metric['count']], $metrics));
             $this->fixture?->restore();
         }
@@ -456,7 +456,7 @@ final class ContainerClientTest extends TestCase
             self::assertNull($this->refusal($client, self::ALLOWED));
             self::assertSame(3, $this->sent);
             self::assertSame($reasons, ClientLogWriter::$reasons);
-            $decisions = array_column($container->get('nr_http_guard.decision_log')->metrics(), 'labels');
+            $decisions = array_column($container->get('lf_http_guard.decision_log')->metrics(), 'labels');
             self::assertSame($mode === 'observe' ? ['would_deny'] : [], array_column($decisions, 'decision'));
             $this->fixture?->restore();
         }
@@ -571,7 +571,7 @@ final class ContainerClientTest extends TestCase
     {
         $container = $this->container('enforce');
         $container->set(ConnectionPool::class, $this->createStub(ConnectionPool::class));
-        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['nr_http_guard']['statisticsEnabled'] = '1';
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['lf_http_guard']['statisticsEnabled'] = '1';
         self::assertTrue($container->get(DiagnosticsService::class)->doctor()->payload['statistics']['enabled']);
     }
 
@@ -587,12 +587,12 @@ final class ContainerClientTest extends TestCase
 
     public static function clientFactoryWithoutTheFirstLayer(): GuzzleClientFactory
     {
-        return self::clientFactoryWithout('nr/http-guard-boundary');
+        return self::clientFactoryWithout('lf/http-guard-boundary');
     }
 
     public static function clientFactoryWithoutTheLastLayer(): GuzzleClientFactory
     {
-        return self::clientFactoryWithout('nr/http-guard-terminal');
+        return self::clientFactoryWithout('lf/http-guard-terminal');
     }
 
     private static function clientFactoryWithout(string $handler): GuzzleClientFactory
@@ -808,7 +808,7 @@ final class ContainerClientTest extends TestCase
         $client  = $client->getProperties()['inner'] ?? $client;
         $factory = $client->getFactory();
         $factory = is_array($factory) ? $factory[0] : null;
-        self::assertSame($created, $factory instanceof Reference && (string) $factory === 'nr_http_guard.guarded_clients');
+        self::assertSame($created, $factory instanceof Reference && (string) $factory === 'lf_http_guard.guarded_clients');
     }
 
     public static function definitions(): iterable
@@ -853,7 +853,7 @@ final class ContainerClientTest extends TestCase
         self::assertInstanceOf(Client::class, $client);
         ++self::$configured;
         if (self::$added instanceof Closure) {
-            $client->getConfig('handler')->before('nr/http-guard-terminal', self::$added, 'project');
+            $client->getConfig('handler')->before('lf/http-guard-terminal', self::$added, 'project');
         }
     }
 
@@ -904,7 +904,7 @@ final class ContainerClientTest extends TestCase
         (new YamlFileLoader($services, $files))->load('Services.yaml');
         $services->getDefinition(RegisterGuardListener::class)->setPublic(true);
         $services->getDefinition(PolicyRegistry::class)->setPublic(true);
-        $services->getDefinition('nr_http_guard.decision_log')->setPublic(true);
+        $services->getDefinition('lf_http_guard.decision_log')->setPublic(true);
         $services->getDefinition(DiagnosticsService::class)->setPublic(true);
         if ($project instanceof Closure) {
             $project($services);
@@ -917,7 +917,7 @@ final class ContainerClientTest extends TestCase
     /** @param array<string, mixed> $policy */
     private function configurePolicy(array $policy): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $policy;
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = $policy;
     }
 
     private function boot(ContainerInterface $container): void

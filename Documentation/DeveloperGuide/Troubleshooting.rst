@@ -103,7 +103,7 @@ with the cause; the TYPO3 log contains it. The five diagnostic commands still
 run and print it, except when code sends a request before TYPO3 has booted.
 These are the possible causes:
 
-*   The policy in :literal:`EXTCONF.nr_http_guard` is invalid: an unknown
+*   The policy in :literal:`EXTCONF.lf_http_guard` is invalid: an unknown
     key, a wrong type or a value outside its range. The message names the
     option; :ref:`configuration-recovery` describes how to restore the website.
 *   Another extension replaces
@@ -112,7 +112,7 @@ These are the possible causes:
     not overwrite a foreign mapping and does not run beside it.
 *   :php:`$GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']` contains an entry that
     is not callable, or an entry under one of the keys
-    :literal:`nr/http-guard-boundary` and :literal:`nr/http-guard-terminal`. An
+    :literal:`lf/http-guard-boundary` and :literal:`lf/http-guard-terminal`. An
     entry that code adds after TYPO3 has booted, for example in
     :file:`ext_tables.php`, before the first or after the last guard entry makes
     every guarded request fail with this code; in the modes :literal:`observe`
@@ -197,9 +197,9 @@ error for a profile that has expired in its policy. Restart PHP-FPM and
 all long-running workers after every policy change.
 
 In :literal:`enforce` mode the same code is reported when a request
-passes one of the request options :literal:`nr_http_guard_context`,
-:literal:`nr_http_guard_envelope`, :literal:`nr_http_guard_invocation`
-or :literal:`nr_http_guard_grant`. These names are reserved for the
+passes one of the request options :literal:`lf_http_guard_context`,
+:literal:`lf_http_guard_envelope`, :literal:`lf_http_guard_invocation`
+or :literal:`lf_http_guard_grant`. These names are reserved for the
 extension.
 
 .. _developer-troubleshooting-redirect-forbidden:
@@ -277,7 +277,7 @@ No decision events appear in the log
 *   Denials are written as warnings to TYPO3's log, by default
     :file:`var/log/typo3_<hash>.log` (in a classic installation
     :file:`typo3temp/var/log/typo3_<hash>.log`), with the component
-    :literal:`Netresearch.HttpGuard`.
+    :literal:`Lufox.HttpGuard`.
 *   A denial that is raised before the guard middleware, for example
     :literal:`grant_invalid` from :php:`forEndpoint()` with an unknown
     ID, produces no event; see :ref:`operations-events-missing`.

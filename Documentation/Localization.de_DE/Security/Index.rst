@@ -109,10 +109,10 @@ Netzwerkmaßnahme:
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, und TYPO3 ordnet die
   Listener eines Ereignisses nach ihren Bezeichnern. Sendet ein Listener einer
   anderen Extension Anfragen, braucht er den Eintrag
-  :literal:`after: 'nr-http-guard/register'`. Sobald ein Listener einen solchen
+  :literal:`after: 'lf-http-guard/register'`. Sobald ein Listener einen solchen
   Eintrag hat, ruft TYPO3 alle Listener ohne Eintrag erst nach dem Guard auf.
   Deshalb braucht jeder Listener, der einen Handler ergänzt oder die Policy
-  ändert, den Eintrag :literal:`before: 'nr-http-guard/register'`. Läuft er zu
+  ändert, den Eintrag :literal:`before: 'lf-http-guard/register'`. Läuft er zu
   spät, lässt der Handler Anfragen scheitern, und die Änderung der Policy bleibt
   ohne Wirkung und ohne Meldung.
 * Anfragen, die TYPO3 aus seinem Failsafe-Container sendet, mit dem das Install
@@ -144,7 +144,7 @@ Netzwerkmaßnahme:
   gilt für einen Client, den ein Projekt mit einer eigenen Factory oder mit
   einer Expression in den Container legt.
 * Ein Client, aus dessen Stack Code den letzten Handler des Guards mit
-  :php:`remove('nr/http-guard-terminal')` entfernt hat. Er sendet in jedem Modus
+  :php:`remove('lf/http-guard-terminal')` entfernt hat. Er sendet in jedem Modus
   ohne den Guard. Beim Client des Containers betrifft das jeden Service des
   Prozesses.
 * Eine :php:`RequestFactory` der Klasse des Core. Code erhält sie von
@@ -181,7 +181,7 @@ Clients mit :php:`push()` einen Handler hinzufügt, etwa um jede Anfrage zu
 signieren oder zu protokollieren, setzt ihn dorthin. In den Modi
 :literal:`observe` und :literal:`disabled` läuft ein solcher Handler und kann
 die Anfrage ändern, nachdem der Guard sie beurteilt hat. Stattdessen ist er mit
-:php:`before('nr/http-guard-terminal', ...)` oder :php:`unshift()`
+:php:`before('lf/http-guard-terminal', ...)` oder :php:`unshift()`
 hinzuzufügen.
 
 Der Guard entscheidet, zu welchen Zielen eine Anfrage eine Verbindung aufbauen

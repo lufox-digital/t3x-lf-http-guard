@@ -101,10 +101,10 @@ integration of their own or a network control:
   :php:`TYPO3\CMS\Core\Core\Event\BootCompletedEvent`, and TYPO3 orders the
   listeners of an event by their identifiers. Give a listener of another
   extension that sends requests the entry
-  :literal:`after: 'nr-http-guard/register'`. As soon as one listener has such an
+  :literal:`after: 'lf-http-guard/register'`. As soon as one listener has such an
   entry, TYPO3 calls all listeners without one after the guard. Therefore give
   every listener that adds a handler or changes the policy the entry
-  :literal:`before: 'nr-http-guard/register'`. When it runs too late, the handler
+  :literal:`before: 'lf-http-guard/register'`. When it runs too late, the handler
   makes requests fail, and the change of the policy has no effect and is not
   reported.
 * Requests that TYPO3 sends from its failsafe container, with which the install
@@ -134,7 +134,7 @@ integration of their own or a network control:
   handlers of that moment. The same applies to a client that a project puts into
   the container with a factory of its own or with an expression.
 * A client from whose stack code has removed the last handler of the guard with
-  :php:`remove('nr/http-guard-terminal')`. It sends without the guard in every
+  :php:`remove('lf/http-guard-terminal')`. It sends without the guard in every
   mode. For the client of the container, this affects every service of the
   process.
 * A :php:`RequestFactory` of the Core's own class. Code gets it from
@@ -169,7 +169,7 @@ with :php:`setHandler()`. Code that adds a handler to the
 stack of a client with :php:`push()`, for example to sign or to log each
 request, puts it there. In :literal:`observe` and :literal:`disabled` mode such
 a handler runs, and it can change the request after the guard has judged it. Add
-it with :php:`before('nr/http-guard-terminal', ...)` or :php:`unshift()`
+it with :php:`before('lf/http-guard-terminal', ...)` or :php:`unshift()`
 instead.
 
 The guard decides where a request may connect. Only

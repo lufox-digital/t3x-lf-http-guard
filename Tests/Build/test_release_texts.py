@@ -53,10 +53,10 @@ class ReleaseTextsTest(unittest.TestCase):
             with self.subTest(page=str(page.relative_to(ROOT))):
                 self.assertIsNotNone(section)
                 self.assertEqual([
-                    'composer require netresearch/nr-http-guard:^0.2.1',
-                    'composer require --no-update netresearch/nr-http-guard:^0.2.1',
-                    'composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console',
-                    'composer update netresearch/nr-http-guard',
+                    'composer require lufox/lf-http-guard:^0.2.1',
+                    'composer require --no-update lufox/lf-http-guard:^0.2.1',
+                    'composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console',
+                    'composer update lufox/lf-http-guard',
                 ], re.findall(r'`(composer [^`]+)`', section.group()))
 
     def test_the_section_about_updates_names_the_option_that_blocks_the_way_back(self):

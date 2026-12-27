@@ -9,8 +9,8 @@ Diese Übersetzung dient dem Verständnis. Bei Abweichungen gilt die
 
 HTTP Guard 0.2.1 ist eine Alpha-Version zur Evaluierung. Die veröffentlichte
 0.2-Reihe ist über
-[TER](https://extensions.typo3.org/extension/nr_http_guard) und
-[Packagist](https://packagist.org/packages/netresearch/nr-http-guard) verfügbar.
+[TER](https://extensions.typo3.org/extension/lf_http_guard) und
+[Packagist](https://packagist.org/packages/lufox/lf-http-guard) verfügbar.
 Ein stabiles Release gibt es noch nicht. Die unterstützten Versionen von PHP,
 TYPO3 und Guzzle nennt die
 [Kompatibilitätsmatrix](Documentation/Localization.de_DE/Installation/Compatibility.rst).
@@ -39,7 +39,7 @@ für die Bewertung eines Produktivbetriebs empfohlen.
 ## Schwachstelle melden
 
 Schwachstellen über die
-[vertrauliche Schwachstellenmeldung von GitHub](https://github.com/lufox-digital/typo3_http_guard/security/advisories/new)
+[vertrauliche Schwachstellenmeldung von GitHub](https://github.com/lufox-digital/t3x-lf-http-guard/security/advisories/new)
 melden. Keine Exploit-Details, privaten Endpunkte, Zugangsdaten oder Kundendaten
 in ein öffentliches Issue schreiben. Den exakten Quell-Commit, die Versionen von
 PHP, TYPO3 und Guzzle, den Policymodus, eine minimale bereinigte Konfiguration
@@ -108,7 +108,7 @@ veröffentlichen und einen Build der TYPO3-Dokumentation anfordern. Eine
 erfolgreiche Signaturprüfung belegt weder die Veröffentlichung in einer Registry
 noch die des Handbuchs. Die signierten Archive von v0.1.1, die Payload-Signaturen,
 die Prüfsummen und die Archivherkunft wurden durch den
-[Lauf 37964411091](https://github.com/lufox-digital/typo3_http_guard/actions/runs/37964411091)
+[Lauf 37964411091](https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/37964411091)
 unabhängig geprüft. Dieser reine Verifikationslauf hat die Release-Assets weder
 erneut veröffentlicht noch ersetzt.
 
@@ -117,8 +117,8 @@ Extension noch ein PHP-Paket. Getrennte Sicherheitsjobs für die Produktion
 erzeugen SBOMs der aufgelösten Dependencies, die GitHub nach 14 Tagen löscht.
 Der Herkunftsnachweis der Archive gilt nicht für die Release-SBOMs. Weder eine
 Zertifizierung nach SLSA Level 3 noch eine OpenSSF-Badge-Stufe wird beansprucht. Das
-[englische Handbuch](https://docs.typo3.org/p/netresearch/nr-http-guard/main/en-us/)
+[englische Handbuch](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/)
 und das
-[deutsche Handbuch](https://docs.typo3.org/p/netresearch/nr-http-guard/main/de-de/)
+[deutsche Handbuch](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/)
 sind auf docs.typo3.org veröffentlicht; beide Quellen sind auch in der Extension
 enthalten.

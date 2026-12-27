@@ -10,7 +10,7 @@ Veröffentlichtes und geprüftes Alpha-Release
 ============================================
 
 `v0.1.1
-<https://github.com/lufox-digital/typo3_http_guard/releases/tag/v0.1.1>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/releases/tag/v0.1.1>`_
 gehört zum signierten Tag und Quellcommit
 :literal:`3997089a259b6b919eed4e6c3bf7f6715b948ad1`. Die zehn Assets bestehen
 aus zwei Quellarchiven, zwei SBOMs, :file:`checksums.txt` und den fünf
@@ -19,7 +19,7 @@ passenden Sigstore-Bundles. TER und Packagist führen Version 0.1.1.
 Der ursprüngliche Veröffentlichungslauf erzeugte Release und Registry-Pakete,
 scheiterte aber am Ende an einem fehlerhaften Verifikationsbefehl. Der
 korrigierte `Verifikationslauf 37964411091
-<https://github.com/lufox-digital/typo3_http_guard/actions/runs/37964411091>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/37964411091>`_
 prüfte die unveränderten Release-Dateien des ursprünglichen Laufs erfolgreich.
 Die Veröffentlichungsjobs des Verifikationslaufs wurden übersprungen; kein
 vorhandenes Asset wurde ersetzt. Das bedeutet nicht, dass der ursprüngliche
@@ -46,7 +46,7 @@ Extension-Dateien.
     :caption: Assets von v0.1.5 herunterladen
 
     gh release download v0.1.5 \
-        --repo lufox-digital/typo3_http_guard \
+        --repo lufox-digital/t3x-lf-http-guard \
         --dir http-guard-0.1.5
     cd http-guard-0.1.5
 
@@ -82,11 +82,11 @@ ID der Organisation prüfen:
 
     file=nr-http-guard-0.1.4.zip
     gh release download v0.1.4 \
-        --repo lufox-digital/typo3_http_guard \
+        --repo lufox-digital/t3x-lf-http-guard \
         --pattern "$file"
     digest=$(sha256sum "$file" | cut -d' ' -f1)
     gh attestation download "$file" \
-        --repo lufox-digital/typo3_http_guard
+        --repo lufox-digital/t3x-lf-http-guard
     gh attestation verify "$file" \
         --bundle "sha256:$digest.jsonl" \
         --owner netresearch \
@@ -106,7 +106,7 @@ Attestationen von selbst gehosteten Runnern lehnt der Workflow ab. Das
 erwartete Archivmanifest erzeugt vertrauenswürdiger Prüfcode, der die alte
 Releasequelle nur als Daten behandelt. Die genaue Prüfung steht in
 `release.yml
-<https://github.com/lufox-digital/typo3_http_guard/blob/main/.github/workflows/release.yml>`_.
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
 
 .. _release-provenance-scope:
 

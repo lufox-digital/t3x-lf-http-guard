@@ -344,7 +344,7 @@ Checklist for extension updates
 1.  Read the changelog; see :ref:`changelog`. A release can change the
     address rules, the defaults or the supported versions.
 2.  Update on staging: in a Composer project with
-    :literal:`composer update netresearch/nr-http-guard`, in a classic
+    :literal:`composer update lufox/lf-http-guard`, in a classic
     installation in the Extension Manager, from the TER or by uploading
     the new archive with the option :guilabel:`Overwrite`. Then reload
     PHP-FPM, flush all caches and run :literal:`http-guard:config-check`,

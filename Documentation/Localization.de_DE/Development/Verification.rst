@@ -171,7 +171,7 @@ Kontrollen. Die Nachweise der klassischen Installation stehen separat in
 die früheren klassischen Ergebnisse gelten weiterhin nur für ihren damaligen
 Quellstand. Die aktuellen Berichte mit Angabe der Quellstände liegen im
 `Nachweisverzeichnis
-<https://github.com/lufox-digital/typo3_http_guard/tree/main/Build/Reports/Assessment/review-loop/semantic-runtime>`_.
+<https://github.com/lufox-digital/t3x-lf-http-guard/tree/main/Build/Reports/Assessment/review-loop/semantic-runtime>`_.
 
 Bei der früheren Übergabe des Factory-Moduls liefen mit den echten
 Guzzle-Versionen 7.15.3, 7.15.5 und 8.2.0 jeweils fünf Factory-Tests mit 23
