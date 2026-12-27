@@ -117,6 +117,11 @@ Server erlaubt. Er scheitert jetzt mit einer Exception von Guzzle, die diese
 Ursache nennt, wie mit einem neueren Guzzle, und wird weiterhin einmal gesendet.
 In den Modi observe und disabled wiederholt Guzzle ihn wie bisher.
 
+Eine lange Liste in :literal:`deniedCidrs` verlangsamt nicht mehr jede Anfrage.
+TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
+mit jedem anderen: 1.000 Netze kosteten etwa 100 ms, 5.000 Netze 2,4 Sekunden.
+Jetzt sind es etwa 4 und 24 ms. Die Policy und ihre Revision bleiben gleich.
+
 .. _changelog-030:
 
 Version 0.3.0 (2026-12-27)

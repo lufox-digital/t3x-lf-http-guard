@@ -107,6 +107,11 @@ fails with an exception of Guzzle that names this cause, as it does with a newer
 Guzzle, and is still sent once. In observe and disabled mode, Guzzle repeats it
 as before.
 
+A long list of :literal:`deniedCidrs` no longer slows down every request. TYPO3
+reads the policy in every request, and the guard compared each network with every
+other one: 1,000 networks took about 100 ms, and 5,000 networks 2.4 seconds. They
+now take about 4 and 24 ms. The policy and its revision stay the same.
+
 .. _changelog-030:
 
 Version 0.3.0 (2026-12-27)
