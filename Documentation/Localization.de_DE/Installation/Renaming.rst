@@ -101,12 +101,17 @@ werden die Befehle meist mit :file:`typo3/sysext/core/bin/typo3` aufgerufen.
 Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
 :ref:`rename-lufox-buttons` lesen.
 
-1.  Die :literal:`policyRevision` notieren, die die alte Version meldet:
+1.  Die :literal:`policyRevision` notieren, die die alte Version auf dem
+    Staging-System und auf dem Live-System meldet:
 
     .. code-block:: bash
         :caption: Vor dem Umstieg
 
         vendor/bin/typo3 http-guard:config-check
+
+    Unterscheiden sich die beiden Werte oder ist eine Extension nur auf dem
+    Live-System aktiv, eine Kopie des Live-Systems als Staging-System verwenden.
+    Sonst zeigen sich manche Folgen des Umstiegs erst auf dem Live-System.
 
 2.  Das Projekt nach den alten Namen durchsuchen:
 
@@ -245,31 +250,22 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         :file:`additional.php` unterhalb der Policy und oberhalb der Zeilen aus
         Schritt 3 eintragen. Ergänzt einer einen Handler, braucht auch er den Eintrag
         von oben. Bietet sein Anbieter keine solche Version an, die Korrekturen
-        rückgängig machen und bei 0.2.1 bleiben. Nach jeder dieser Änderungen die
-        drei Befehle noch einmal ausführen und jeden eingetragenen Teil mit
-        :ref:`http-guard:policy-check <operations-diagnostics>` prüfen: Eine URL in
-        einem Netz, das er verbietet, muss den Ursachencode
-        :literal:`address_forbidden` ergeben, die URL eines Endpoint-Profils mit
-        :literal:`--endpoint` und seiner ID die :literal:`decision`
-        :literal:`allow`. Die :literal:`policyRevision` allein zeigt nicht, ob ein
-        Teil wirkt, denn ein anderer kann sie zugleich ändern.
+        rückgängig machen und bei 0.2.1 bleiben. Diese Änderungen einzeln vornehmen
+        und nach jeder die drei Befehle ausführen: Ein eingetragener Teil wirkt nur,
+        wenn die :literal:`policyRevision` vom vorigen Lauf abweicht.
     3.  Die :literal:`policyRevision` des letzten Laufs notieren und in den
         Schritten 7 und 8 mit ihr vergleichen. Bei der Rückkehr zu Code ohne die
         Korrekturen gilt wieder der anfangs notierte Wert.
 
-    Den Befehl aus Schritt 1 auch auf dem Live-System ausführen, bevor dort etwas
-    ausgeliefert wird, und den Wert notieren. Weicht er von dem des Staging-Systems
-    ab oder sind dort andere Extensions aktiv, auch in den Extensions des
-    Live-Systems nach solchen Listenern suchen. Dann dort die Korrekturen und die
-    Änderungen aus Punkt 2 zusammen ausliefern, sonst noch nichts: Mit den
-    Korrekturen allein kann das Live-System Anfragen senden, die seine Policy
-    verbietet, oder gar keine mehr. Beim Kopieren einzelner Dateien die
-    :file:`additional.php` einige Sekunden vor den anderen kopieren, denn OPcache
-    bemerkt geänderte Dateien nicht sofort. Hat das Live-System eine eigene
-    :file:`additional.php`, gehören die verlorenen Teile der Policy in diese Datei
-    und vor Schritt 6 auch die Änderungen aus den Schritten 3 und 4. Die Prüfung dort
-    wiederholen und in den Schritten 7 und 8 mit dem Wert des Live-Systems
-    vergleichen.
+    Auf dem Live-System die Korrekturen und die Änderungen aus Punkt 2 zusammen
+    ausliefern, sonst noch nichts: Mit den Korrekturen allein kann es Anfragen
+    senden, die seine Policy verbietet, oder gar keine mehr. Hat es eine eigene
+    :file:`additional.php`, die Änderungen in dieser Datei vornehmen, vor Schritt 6
+    auch die aus den Schritten 3 und 4. Beim Kopieren einzelner Dateien zuerst die
+    :file:`additional.php` ändern und PHP-FPM neu laden, erst dann die anderen
+    kopieren: OPcache kann die bisherige Datei behalten, und die Befehle zeigen das
+    nicht. Danach die Prüfung dort wiederholen: Die :literal:`policyRevision` muss
+    den Wert aus Punkt 3 haben.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
@@ -386,13 +382,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         vendor/bin/typo3 http-guard:config-check
         vendor/bin/typo3 http-guard:doctor
 
-    :literal:`policyRevision` muss den Wert haben, der auf demselben System notiert
-    wurde, in Schritt 1 oder nach den Korrekturen in Schritt 5. Bei einem anderen
-    Wert ändert noch eine Datei die Policy nur unter dem alten Schlüssel, zum
-    Beispiel indem sie ein Profil entfernt, oder ein Listener aus Schritt 5 oder
-    eine :file:`ext_localconf.php` ändert sie zu spät, oder die Optionen innerhalb
-    eines Endpoint-Profils stehen in einer anderen Reihenfolge, was die Regeln
-    nicht ändert.
+    :literal:`policyRevision` muss den Wert aus Schritt 1 haben oder den, der nach
+    den Korrekturen in Schritt 5 notiert wurde. Bei einem anderen Wert ändert noch
+    eine Datei die Policy nur unter dem alten Schlüssel, zum Beispiel indem sie ein
+    Profil entfernt, oder ein Listener aus Schritt 5 oder eine
+    :file:`ext_localconf.php` ändert sie zu spät, oder die Optionen innerhalb eines
+    Endpoint-Profils stehen in einer anderen Reihenfolge, was die Regeln nicht
+    ändert.
 
     :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden und
     darf in keinem Modus :literal:`configuration_invalid` melden. Der Exitcode 2 in
@@ -410,13 +406,14 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     4, die Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen
     anderer Extensions dieses Anbieters noch einen alten Namen haben.
 
-8.  :literal:`nr_http_guard` in der Policy selbst in :literal:`lf_http_guard`
-    umbenennen und die Zeilen aus Schritt 3 löschen, denn sie kopieren die
-    Policy nur. Die Teile unter dem alten Schlüssel aus anderen Dateien und die
-    alten Einstellungen aus Schritt 4 entfernen und die Einträge aus Schritt 5 auf
-    :literal:`lf-http-guard/register` kürzen. Einen Log-Writer unter
-    :php:`['LOG']['Netresearch']` behalten, wenn weitere Extensions dieses
-    Anbieters installiert sind.
+8.  Warten, bis jedes System, das diese Dateien erhält, die neue Version hat, denn
+    die alte liest den neuen Schlüssel nicht. Dann :literal:`nr_http_guard` in der
+    Policy selbst in :literal:`lf_http_guard` umbenennen und die Zeilen aus Schritt 3
+    löschen, die sie nur kopieren. Die Teile unter dem alten Schlüssel aus anderen
+    Dateien und die alten Einstellungen aus Schritt 4 entfernen und die Einträge aus
+    Schritt 5 auf :literal:`lf-http-guard/register` kürzen. Einen Log-Writer unter
+    :php:`['LOG']['Netresearch']` behalten, wenn weitere Extensions dieses Anbieters
+    installiert sind.
 
     :literal:`cache:flush` ausführen, weil TYPO3 die Dateien
     :file:`ext_localconf.php` zwischenspeichert, und danach
@@ -444,13 +441,11 @@ können Seiten mit dem Status 500 enden:
 
 1.  Den Cronjob des TYPO3-Schedulers anhalten.
 2.  :file:`typo3conf/ext`, :file:`typo3conf/autoload` und die Einstellungen aus
-    den Schritten 3 und 4 kopieren. Hat das Live-System eine eigene Policy oder
-    andere eigene Einstellungen, die Dateien mit ihnen nicht kopieren, denn das
-    würde sie ersetzen. Stattdessen die Änderungen aus den Schritten 3 und 4 in den
-    Dateien des Live-Systems vornehmen. Den Ordner
+    den Schritten 3 und 4 kopieren. Enthält eine Datei mit diesen Einstellungen auch
+    andere Einstellungen des Live-Systems, sie nicht ersetzen, sondern die
+    Änderungen aus den Schritten 3 und 4 in ihr vornehmen. Den Ordner
     :file:`typo3conf/ext/nr_http_guard` auf dem Live-System behalten, bis der
-    nächste Schritt erledigt ist, auch wenn das Staging-System ihn nicht mehr
-    hat.
+    nächste Schritt erledigt ist, auch wenn das Staging-System ihn nicht mehr hat.
 3.  **Ganz zuletzt** :file:`typo3conf/PackageStates.php` kopieren. In dieser
     Datei steht die Liste der aktiven Extensions. Sind auf dem Live-System
     andere Extensions aktiv als auf dem Staging-System, die Datei des
@@ -540,10 +535,6 @@ auf dem Rückweg. :ref:`installation-update` zeigt, wie sich das Install Tool
       - Dasselbe Feld eines Ereignisses der neuen Version, ebenfalls neuer als die
         letzte Änderung und das Leeren der Caches danach. Ein solches Ereignis hat
         die Komponente :literal:`Lufox.HttpGuard`.
-    * - :literal:`http-guard:policy-check` für ein verbotenes Netz
-      - Eine Anfrage an eine URL in diesem Netz, wie in Schritt 7. Ihr Ereignis im
-        Entscheidungsprotokoll muss den Ursachencode :literal:`address_forbidden`
-        haben.
     * - :literal:`http-guard:doctor`
       - Eine erlaubte und eine abgelehnte Anfrage mit der RequestFactory, wie in
         Schritt 7. Die erlaubte muss ihr Ziel erreichen. Die abgelehnte hat im Modus
@@ -663,9 +654,9 @@ Extension. Verwendet eine andere Extension HTTP Guard schon in ihrer
 :file:`ext_localconf.php`, die Optionen in :file:`additional.php` eintragen: Eine
 Datei, die TYPO3 später lädt, wirkt nicht, auch nicht mit beiden Schlüsseln. Ist
 die Policy unter dem neuen Schlüssel schon vollständig, stattdessen den alten
-Schlüssel entfernen. Eine Änderung an
-:file:`additional.php` wirkt sofort, eine Änderung an einer
-:file:`ext_localconf.php` nach :literal:`cache:flush`.
+Schlüssel entfernen. Nach einer Änderung an :file:`additional.php` PHP-FPM neu
+laden, nach einer Änderung an einer :file:`ext_localconf.php`
+:literal:`cache:flush` ausführen.
 
 Muss TYPO3 wieder starten, bevor die Ursache gefunden ist, am Ende
 derselben :file:`additional.php` die ganze Policy durch eine leere ersetzen:
