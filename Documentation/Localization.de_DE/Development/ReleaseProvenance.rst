@@ -89,6 +89,9 @@ werden abgelehnt. Vertrauenswürdiger Verifier-Code liest die alte
 Releasequelle nur als Paketdaten. Die genaue Prüfung steht in
 `release.yml
 <https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
+Wiederholen lässt sie sich für Version 0.1.5 und spätere. Die Versionen 0.1.1 bis
+0.1.4 lehnt der Workflow inzwischen ab, weil ihre Läufe und Signaturen die frühere
+Organisation nennen.
 
 .. _release-provenance-scope:
 
@@ -108,6 +111,7 @@ siehe :ref:`dependency-report-current`.
 
 Eine gültige Signatur belegt weder TER-/Packagist-Veröffentlichung noch
 ein freigegebenes Onlinehandbuch. Die Registries sind für 0.1.1 separat
-bestätigt. Die Intercept-Handbücher warten auf externe Freigabe; ihre
-EN-/DE-Quellen liegen bereits im Paket. Menschliches Security-Review,
-Betreiberpilot und OpenSSF-Stufen werden nicht aus Signaturen abgeleitet.
+bestätigt, und auch der Stand des Onlinehandbuchs ist getrennt festgehalten, siehe
+:ref:`reconciliation-alpha`; die EN-/DE-Quellen liegen bereits im Paket.
+Menschliches Security-Review, Betreiberpilot und OpenSSF-Stufen werden nicht aus
+Signaturen abgeleitet.

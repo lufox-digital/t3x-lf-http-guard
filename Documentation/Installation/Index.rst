@@ -38,12 +38,12 @@ Guzzle 8.5.4, Composer refuses the first command. Then let it update both as wel
 
 Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
 It also releases the TYPO3 Core, and Composer 2.9 or later then fails if the
-installed TYPO3 version has a known security advisory. With Composer 2.9.0 and
-2.9.1, both ways above fail in such a project as well, so update Composer itself
-first.
+installed TYPO3 version has a known security advisory. Composer 2.9.0 and 2.9.1
+can refuse both ways above as well if another installed package, for example
+TYPO3, has a known security advisory, so update Composer itself first.
 
 Composer registers the extension automatically. After rebuilding caches,
-ordinary RequestFactory calls use the protected default. Version 0.2.1
+ordinary RequestFactory calls use the protected default. Version 0.3.0
 is an alpha for evaluation. Review the project's resolved dependencies
 against :ref:`installation-requirements` before deployment. No separate HTTP
 Guard library is needed.

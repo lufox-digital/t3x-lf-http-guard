@@ -16,6 +16,14 @@ keine Version ab 0.3.0, auch keine Sicherheitskorrekturen daraus, bis das
 Projekt umsteigt. Diese Seite beschreibt den Umstieg. Eine neue Installation
 beginnt mit :ref:`installation`.
 
+Packagist führt das frühere Paket als aufgegeben und nennt das neue als Ersatz.
+Nach einem Update auf 0.2.1 endet :literal:`composer audit` deshalb mit einem
+Fehler, obwohl es zu dieser Version keine Sicherheitsmeldung gibt. Der Umstieg
+beseitigt diese Ursache. Bis dahin macht
+:literal:`composer config audit.abandoned report` aus dem Fehler einen Hinweis, und
+zwar für jedes aufgegebene Paket des Projekts.
+:literal:`composer config --unset audit.abandoned` nimmt das zurück.
+
 .. _rename-lufox-names:
 
 Alte und neue Namen
@@ -34,6 +42,9 @@ Alte und neue Namen
     * - Extension-Schlüssel
       - :literal:`nr_http_guard`
       - :literal:`lf_http_guard`
+    * - Repository auf GitHub, unterhalb von :literal:`lufox-digital`
+      - :literal:`typo3_http_guard`
+      - :literal:`t3x-lf-http-guard`
     * - Policy unter :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']`
       - :php:`['nr_http_guard']`
       - :php:`['lf_http_guard']`
@@ -63,6 +74,13 @@ Alte und neue Namen
 Die Optionen der Policy, die Ursachencodes, die Felder eines
 Entscheidungsereignisses und die Befehle :literal:`http-guard:*` behalten ihre
 Namen. Dieselbe Policy hat unter beiden Namen dieselbe Policyrevision.
+
+Das `neue Repository <https://github.com/lufox-digital/t3x-lf-http-guard>`_ enthält
+die Releases, Issues und Pull Requests aller Versionen. Die frühere Adresse führt
+zu einem anderen Repository, das nur den Quellcode der Versionen 0.1 und 0.2
+enthält. Sie in eigenen Links und Skripten ändern, und in der
+:file:`composer.json`, wenn dort ein Eintrag unter :literal:`repositories` sie
+nennt.
 
 .. _rename-lufox-steps:
 
@@ -203,13 +221,35 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         der Eintrag von HTTP Guard, und TYPO3 startet nicht mehr. Darin nur den
         eigenen Schlüssel setzen.
 
-    Eine Korrektur kann einen Teil der Policy wirksam machen, den die alte Version
-    bisher ignoriert hat. Deshalb die Korrekturen vor allen Umbenennungen
-    vornehmen, auch in einem Composer-Projekt. Danach mit der alten Version
-    :literal:`cache:flush` und :literal:`http-guard:config-check` ausführen, auch
-    diese :literal:`policyRevision` notieren und in den Schritten 7 und 8 mit ihr
-    vergleichen. Bei der
-    Rückkehr zu Code ohne die Korrekturen gilt wieder der Wert aus Schritt 1.
+    Eine Korrektur kann ändern, was die alte Version tut. Ein Teil der Policy, den
+    sie bisher ignoriert hat, wird wirksam. Und sobald ein Listener einen solchen
+    Eintrag hat, läuft ein Listener ohne Eintrag nach HTTP Guard: Sein Teil der
+    Policy geht verloren, oder sein Handler lässt jede Anfrage scheitern. Deshalb
+    die Korrekturen vor allen Umbenennungen vornehmen, auch in einem
+    Composer-Projekt, und sie mit der alten Version prüfen:
+
+    1.  :literal:`cache:flush`, :literal:`http-guard:config-check` und
+        :literal:`http-guard:doctor` ausführen.
+    2.  Weicht die :literal:`policyRevision` vom anfangs notierten Wert ab oder
+        meldet :literal:`doctor` den Ursachencode
+        :literal:`configuration_invalid`, in allen Extensions nach Listenern für
+        das :php:`BootCompletedEvent` suchen, auch in denen anderer Anbieter. Ändert
+        einer die Policy und hat keinen Eintrag, seinen Teil in der
+        :file:`additional.php` oberhalb der Zeilen aus Schritt 3 eintragen. Ergänzt
+        einer einen Handler, braucht auch er den Eintrag von oben. Bietet sein
+        Anbieter keine solche Version an, die Korrekturen rückgängig machen und bei
+        0.2.1 bleiben. Nach jeder dieser Änderungen die drei Befehle noch einmal
+        ausführen.
+    3.  Die :literal:`policyRevision` des letzten Laufs notieren und in den
+        Schritten 7 und 8 mit ihr vergleichen. Bei der Rückkehr zu Code ohne die
+        Korrekturen gilt wieder der anfangs notierte Wert.
+
+    Den Befehl aus Schritt 1 auch auf dem Live-System ausführen, bevor dort etwas
+    ausgeliefert wird. Zeigt er dort einen anderen Wert als auf dem Staging-System
+    oder sind dort andere Extensions aktiv, die Korrekturen dort zuerst allein
+    ausliefern, diese Prüfung dort wiederholen und den Wert des Live-Systems
+    notieren. Ein Teil der Policy, der dort verloren geht, gehört in die
+    :file:`additional.php` dieses Systems.
 
     Die Namespaces in PHP-Code, :file:`Services.yaml` und Tests umbenennen, die
     die Interfaces verwenden. Das neue Paket enthält keine Aliase für die alten
@@ -256,20 +296,26 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
 
+    Pakete, in denen die Suche aus Schritt 2 nur :literal:`nr-http-guard/register`
+    gefunden hat, im Befehl :literal:`composer update` ergänzen. Composer meldet für
+    sie keinen Konflikt, aber eine Anfrage in einem solchen Listener kann nach dem
+    Update jede Seite mit dem Status 500 enden lassen. Sie nicht früher
+    aktualisieren: Dasselbe kann geschehen, wenn ihre neue Version auf 0.2.1 trifft.
+
     Die alte Version bleibt installiert, bis :literal:`composer update` gelingt.
     Nennt dieser Befehl Guzzle, enthält die Lock-Datei eine zu alte Version. Dann
-    stattdessen :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`
-    verwenden. Steht HTTP Guard in der :file:`composer.json` unter
-    :literal:`require-dev`, die ersten beiden Befehle mit :literal:`--dev`
-    aufrufen. Composer 2.9.0 und 2.9.1 lehnen das Update ab, wenn für die
-    installierte TYPO3-Version eine Sicherheitslücke bekannt ist, deshalb zuerst
-    Composer selbst aktualisieren.
+    auch :literal:`"guzzlehttp/*"` im Befehl ergänzen, zum Beispiel
+    :literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`. Steht HTTP Guard
+    in der :file:`composer.json` unter :literal:`require-dev`, die ersten beiden
+    Befehle mit :literal:`--dev` aufrufen. Composer 2.9.0 und 2.9.1 können das
+    Update ablehnen, wenn für ein anderes installiertes Paket, zum Beispiel TYPO3,
+    eine Sicherheitslücke bekannt ist, deshalb zuerst Composer selbst aktualisieren.
 
     Composer installiert nicht beide Versionen von HTTP Guard. Meldet es einen
     Konflikt, benötigt ein anderes Paket noch das alte, und
-    :literal:`composer why netresearch/nr-http-guard` nennt es. Den Namen dieses
-    Pakets im Befehl :literal:`composer update` ergänzen. Unterstützt erst eine
-    spätere Hauptversion davon den neuen Namen, diese Version vorher in der
+    :literal:`composer why netresearch/nr-http-guard` nennt es. Auch dieses Paket im
+    Befehl :literal:`composer update` ergänzen. Unterstützt erst eine spätere
+    Hauptversion eines Pakets den neuen Namen, diese Version vorher in der
     :file:`composer.json` zulassen. Unterstützt ihn keine Version, Schritt 5 und die
     Änderung der :file:`composer.json` rückgängig machen und bei 0.2.1 bleiben. Die
     Lock-Datei und die installierten Pakete haben sich bis dahin nicht geändert.
@@ -321,23 +367,25 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         vendor/bin/typo3 http-guard:doctor
 
     :literal:`policyRevision` muss den Wert aus Schritt 1 haben oder den, der nach
-    den Korrekturen in Schritt 5 notiert wurde. Bei einem anderen Wert ändert
-    noch eine Datei die Policy nur unter dem alten
-    Schlüssel, zum Beispiel indem sie ein Profil entfernt, oder ein Listener aus
-    Schritt 5 oder eine :file:`ext_localconf.php` ändert sie zu spät, oder die
-    Optionen innerhalb eines Endpoint-Profils stehen in einer anderen Reihenfolge,
-    was die Regeln nicht ändert.
+    den Korrekturen in Schritt 5 notiert wurde. Bei einem anderen Wert ändert noch
+    eine Datei die Policy nur unter dem alten Schlüssel, zum Beispiel indem sie ein
+    Profil entfernt, oder ein Listener aus Schritt 5 oder eine
+    :file:`ext_localconf.php` ändert sie zu spät, oder die Optionen innerhalb eines
+    Endpoint-Profils stehen in einer anderen Reihenfolge, was die Regeln nicht
+    ändert.
 
-    :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden.
-    Startet TYPO3 nicht oder schlägt :literal:`doctor` fehl, und keine Meldung
-    nennt die Policy, die vier Stellen aus Schritt 5 prüfen, auch in Extensions
-    anderer Anbieter.
+    :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden und
+    darf in keinem Modus :literal:`configuration_invalid` melden. Startet TYPO3
+    nicht oder schlägt :literal:`doctor` fehl, und keine Meldung nennt eine Option
+    der Policy, die Einträge für den Event-Listener und die vier Stellen aus
+    Schritt 5 prüfen, auch in Extensions anderer Anbieter.
 
     Danach :ref:`zwei echte Anfragen senden <installation-check>`, eine erlaubte
     und eine verbotene, und die abgelehnte im Entscheidungsprotokoll suchen. Die
-    Suche aus Schritt 2 wiederholen: Nur die Einstellungen aus den Schritten 3
-    und 4, die Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen
-    anderer Extensions dieses Anbieters dürfen noch einen alten Namen haben.
+    Suche aus Schritt 2 wiederholen: Im eigenen Code und in den eigenen
+    Einstellungen dürfen nur die Einstellungen aus den Schritten 3 und 4, die
+    Einträge mit beiden Identifiern aus Schritt 5 und die Einstellungen anderer
+    Extensions dieses Anbieters noch einen alten Namen haben.
 
 8.  :literal:`nr_http_guard` in der Policy selbst in :literal:`lf_http_guard`
     umbenennen und die Zeilen aus Schritt 3 löschen, denn sie kopieren die
@@ -350,10 +398,13 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :literal:`cache:flush` ausführen, weil TYPO3 die Dateien
     :file:`ext_localconf.php` zwischenspeichert, und danach
     :literal:`http-guard:config-check` noch einmal. :literal:`policyRevision` muss
-    weiterhin denselben Wert haben wie in Schritt 7. Bei einem anderen Wert stand ein Teil
-    der Policy nur unter dem alten Schlüssel, oder der neue Schlüssel enthält einen
-    Tippfehler. Die Suche aus Schritt 2 darf nur noch Einstellungen solcher anderen
-    Extensions finden.
+    weiterhin denselben Wert haben wie in Schritt 7. Bei einem anderen Wert stand
+    ein Teil der Policy nur unter dem alten Schlüssel, oder der neue Schlüssel
+    enthält einen Tippfehler. Im eigenen Code und in den eigenen Einstellungen darf
+    die Suche aus Schritt 2 nur noch Einstellungen solcher anderen Extensions
+    finden. Eine Extension eines anderen Anbieters darf die alte Version noch neben
+    der neuen nennen, zum Beispiel in einem Eintrag mit beiden Identifiern oder in
+    ihrem Changelog.
 
     In einer klassischen Installation außerdem die inaktive Extension
     :literal:`nr_http_guard` im Extension Manager entfernen.
@@ -450,16 +501,21 @@ auf dem Rückweg. :ref:`installation-update` zeigt, wie sich das Install Tool
         wählen, wieder warten und danach zweimal :guilabel:`Flush cache` wählen.
     * - :literal:`http-guard:config-check` mit der alten Version
       - Das Feld :literal:`policyRevision` eines Ereignisses im
-        Entscheidungsprotokoll. Ohne eigenen Log-Writer enthält das Log unter
-        :file:`typo3temp/var/log/` nur abgelehnte Anfragen. Gibt es keine, eine
-        auslösen, wie :ref:`installation-check` beschreibt.
+        Entscheidungsprotokoll, das neuer ist als die letzte Änderung und das Leeren
+        der Caches danach. Ohne eigenen Log-Writer enthält das Log unter
+        :file:`typo3temp/var/log/` nur abgelehnte Anfragen. Gibt es kein solches
+        Ereignis, eine abgelehnte Anfrage auslösen, wie :ref:`installation-check`
+        beschreibt. Im Modus :literal:`disabled` schreibt HTTP Guard keine
+        Ereignisse, der Vergleich entfällt.
     * - :literal:`http-guard:config-check` mit der neuen Version
-      - Dasselbe Feld eines Ereignisses der neuen Version. Ein solches Ereignis
-        hat die Komponente :literal:`Lufox.HttpGuard`.
+      - Dasselbe Feld eines Ereignisses der neuen Version, ebenfalls neuer als die
+        letzte Änderung und das Leeren der Caches danach. Ein solches Ereignis hat
+        die Komponente :literal:`Lufox.HttpGuard`.
     * - :literal:`http-guard:doctor`
-      - Die abgelehnte Anfrage aus Schritt 7. Im Modus :literal:`enforce` hat
-        sie im Entscheidungsprotokoll die :literal:`decision` :literal:`deny`
-        und erreicht ihr Ziel nicht.
+      - Eine erlaubte und eine abgelehnte Anfrage wie in Schritt 7. Die erlaubte
+        muss ihr Ziel erreichen. Die abgelehnte hat im Modus :literal:`enforce` im
+        Entscheidungsprotokoll die :literal:`decision` :literal:`deny` und erreicht
+        ihr Ziel nicht.
 
 .. _rename-lufox-back:
 
@@ -497,9 +553,10 @@ Einstellungen aus den Schritten 3 und 4 kopieren, ohne den Ordner
 Abschnitt sagt, was zu tun ist, wenn eine dieser Dateien fehlt.
 
 Am Ende PHP-FPM und alle Worker neu starten. :literal:`http-guard:config-check`
-muss die :literal:`policyRevision` aus Schritt 1 zeigen. Weicht der Wert ab,
-liest die alte Version die Policy nicht oder nur zum Teil. Dann prüfen, unter
-welchen Schlüsseln die Einstellungen stehen.
+muss die :literal:`policyRevision` aus Schritt 1 zeigen oder, wenn der eigene Code
+die Korrekturen noch enthält, die aus Schritt 5. Weicht der Wert ab, liest die alte
+Version die Policy nicht oder nur zum Teil. Dann prüfen, unter welchen Schlüsseln
+die Einstellungen stehen.
 
 .. _rename-lufox-refusal:
 

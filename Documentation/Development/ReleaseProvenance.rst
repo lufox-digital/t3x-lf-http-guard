@@ -91,6 +91,8 @@ code while treating the old release source only as data. The exact
 verification logic is in
 `release.yml
 <https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
+It can be repeated for version 0.1.5 and later ones. It now refuses the versions
+0.1.1 to 0.1.4, because their runs and signatures name the former organisation.
 
 .. _release-provenance-scope:
 
@@ -111,6 +113,7 @@ locks, audit output and CycloneDX SBOMs. See
 
 A successful provenance check does not prove TER, Packagist or hosted
 manual publication. Registry publication for 0.1.1 is recorded separately.
-The Intercept manual deployments remain Awaiting Approval; the extension
-already includes EN/DE sources. No human security review, operator pilot,
-Best Practices level or Baseline level is implied by artifact signatures.
+The state of the online manual is recorded separately as well, see
+:ref:`reconciliation-alpha`; the extension already includes EN/DE sources. No
+human security review, operator pilot, Best Practices level or Baseline level is
+implied by artifact signatures.

@@ -60,8 +60,8 @@ class ReleaseTextsTest(unittest.TestCase):
             with self.subTest(page=str(page.relative_to(ROOT))):
                 self.assertTrue(commands)
                 self.assertNotIn(f"composer update {self.manifest['name']}", lines)
-                self.assertEqual([command for command in commands if command.split()[-1] != requirement], [])
-                self.assertEqual([command for command in commands if '--with' in command], [], 'This can also change Guzzle 7 to 8, or fail because of TYPO3.')
+                self.assertEqual([], [command for command in commands if command.split()[-1] != requirement])
+                self.assertEqual([], [command for command in commands if '--with' in command], 'This can also change Guzzle 7 to 8, or fail because of TYPO3.')
 
     def test_the_manual_names_a_way_to_update_guzzle_together_with_the_extension(self):
         """Without the first command and its option, the second one ends without an error and changes nothing in a project that lacks the extension."""

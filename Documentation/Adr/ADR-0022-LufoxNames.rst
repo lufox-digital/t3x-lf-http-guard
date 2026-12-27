@@ -134,7 +134,9 @@ The first release therefore needs these steps, which no workflow does:
 1.  Publish the last release with the former names, version 0.2.1. It already
     names the new package: the description in TER belongs to an uploaded version, and
     docs.typo3.org renders a manual under the package name in
-    :file:`composer.json`. Neither can change later without another release.
+    :file:`composer.json`. Neither can change later without another release. The
+    manual has not arrived there: on 26 December 2026, docs.typo3.org still showed
+    the one of version 0.1.4 for the former package.
 2.  Then, and before the new names reach the branch :literal:`main`, give the
     former package a repository of its own. Packagist follows a repository that is
     renamed, so the order matters:
