@@ -53,7 +53,7 @@ final class DependencyRules
             ->classes(Selector::inNamespace('GuzzleHttp\Handler'));
     }
 
-    /** composer.json only suggests the backend and Fluid packages: the guard works without them. */
+    /** composer.json does not require the backend and Fluid packages: the guard works without them. */
     public function testOnlyTheModuleUsesTheModuleAndTheBackendPackages(): Rule
     {
         return PHPat::rule()

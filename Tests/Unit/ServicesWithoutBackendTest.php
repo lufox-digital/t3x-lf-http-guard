@@ -26,7 +26,7 @@ use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 
-/** composer.json only suggests typo3/cms-backend: the guard must work in an installation without it. */
+/** composer.json does not require typo3/cms-backend: the guard must work in an installation without it. */
 #[CoversNothing]
 final class ServicesWithoutBackendTest extends TestCase
 {
