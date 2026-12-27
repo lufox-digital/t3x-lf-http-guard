@@ -164,7 +164,8 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :file:`typo3conf/AdditionalConfiguration.php` stehen, denn diese Datei nennt das
     Handbuch von 0.2.1. TYPO3 beachtet sie nicht, wenn
     :file:`typo3conf/system/additional.php` vorhanden ist, und nichts meldet das.
-    Ihre Zeilen zuerst dorthin verschieben und dann Schritt 1 wiederholen.
+    Ihre Zeilen zuerst dorthin verschieben, auf dem Staging-System und dann auf dem
+    Live-System, und danach Schritt 1 wiederholen.
 
     In einem Projekt ohne eigene Policy haben die Zeilen, die sie kopieren, keine
     Wirkung. Bis Schritt 8 eine Policy nur oberhalb dieser Zeilen ändern, unter dem alten
@@ -455,8 +456,8 @@ können Seiten mit dem Status 500 enden:
     TYPO3 sortiert die Liste neu, sobald jemand eine Extension aktiviert oder
     deaktiviert. Die Stellen aus Schritt 5 deshalb auch prüfen, wenn jede Seite
     jetzt funktioniert.
-4.  PHP-FPM neu laden, dann :literal:`extension:setup` und
-    :literal:`cache:flush` ausführen.
+4.  PHP-FPM neu laden, dann :literal:`cache:flush` und
+    :literal:`extension:setup` ausführen.
 5.  Den Cronjob wieder starten und mit Schritt 7 fortfahren.
 
 Startet TYPO3, während :file:`PackageStates.php` eine Extension nennt, deren

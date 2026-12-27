@@ -160,7 +160,8 @@ read :ref:`rename-lufox-buttons` as well.
     Without Composer, a policy can also stand in
     :file:`typo3conf/AdditionalConfiguration.php`, which the manual of 0.2.1 names.
     TYPO3 ignores that file when :file:`typo3conf/system/additional.php` exists, and
-    nothing reports it. Move its lines first, and then repeat step 1.
+    nothing reports it. Move its lines first, on the staging system and then on the
+    live system, and repeat step 1.
 
     The lines that copy the policy have no effect in a project without a policy of
     its own. Until step 8, change a policy only above them, under the old key.
@@ -429,8 +430,8 @@ maintenance window, because pages can end with status 500 in the meantime:
     :literal:`dumpautoload`. TYPO3 sorts the list again when somebody activates or
     deactivates an extension, so check the places in step 5 even if every page
     works now.
-4.  Reload PHP-FPM, then run :literal:`extension:setup` and
-    :literal:`cache:flush`.
+4.  Reload PHP-FPM, then run :literal:`cache:flush` and
+    :literal:`extension:setup`.
 5.  Start the cron job again and continue with step 7.
 
 If TYPO3 starts while :file:`PackageStates.php` names an extension whose folder
