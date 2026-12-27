@@ -63,12 +63,14 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
     * - :literal:`configuration_invalid`
       - Schemafehler, widersprüchliche Registry oder Middlewareposition oder ein
         Request der RequestFactory oder des HTTP-Clients im Container, bevor
-        der Guard registriert ist. Bei :literal:`http-guard:doctor` auch ein
-        Service-Container aus den Dateien von 0.2.0 oder früher nach einem
-        Update.
+        der Guard registriert ist. Auch eine Policy ohne Wert oder eine, in der
+        eine Option des früheren Schlüssels :literal:`nr_http_guard` fehlt oder
+        einen anderen Wert hat.
       - :literal:`config-check`, :literal:`doctor` und Serviceverdrahtung
         prüfen; fehlerhaften Deploymentstand beheben. Nach einem Update zuerst
-        die Schritte unter :ref:`installation-update` ausführen. Scheitert nur
+        die Schritte unter :ref:`installation-update` ausführen. Für den
+        früheren Schlüssel nennt :ref:`rename-lufox-refusal`, wo die Optionen
+        aufgelistet werden, und die Abhilfe. Scheitert nur
         :literal:`typo3 setup`, ist zu prüfen, ob eine
         :file:`ext_localconf.php` es nicht verträgt, zweimal zu laufen, zum
         Beispiel weil sie das ganze Array :literal:`HTTP.handler` zuweist,
@@ -86,9 +88,12 @@ die Untersuchung; sie erlaubt keinen automatischen Ersatztransport.
         Containers nur im Modus enforce. Zwischen seinen beiden eigenen
         Handlern akzeptiert der Guard auch einen späteren, aber bereits
         vorhandene Clients verwenden ihn nicht. Einen Request, den Code während
-        des Starts von TYPO3 sendet, später senden; :ref:`security-coverage`
-        nennt den Eintrag, den ein Listener für das :php:`BootCompletedEvent`
-        braucht.
+        des Starts von TYPO3 sendet, später senden, und einen Handler, den ein
+        Listener für das :php:`BootCompletedEvent` ergänzt, früher ergänzen:
+        :ref:`security-coverage` nennt die Einträge für beides. Nach dem Umstieg
+        von den früheren Namen kann ein solcher Listener zu einem anderen
+        Zeitpunkt laufen als vorher; siehe Schritt 5 in
+        :ref:`rename-lufox-steps`.
 
 Interne DNS-Fehler werden an der Resolvergrenze gegebenenfalls als
 :literal:`resolution_unverified` zusammengefasst. Ein Reason-Code ist kein

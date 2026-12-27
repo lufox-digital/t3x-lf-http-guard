@@ -29,7 +29,7 @@ use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 final readonly class DiagnosticsService
 {
     /**
-     * @param Closure(): MiddlewareRegistry                    $registry
+     * @param Closure(): MiddlewareRegistry              $registry
      * @param Closure(): \Lufox\HttpGuard\PolicyEngine   $engine
      * @param Closure(): \Lufox\HttpGuard\PolicyRegistry $policyRegistry
      */
@@ -108,7 +108,7 @@ final readonly class DiagnosticsService
             );
         } catch (PolicyException $exception) {
             return new DiagnosticResult(
-                $base + ['registryValid' => false, 'protected' => false, 'reasonCode' => $exception->reasonCode()],
+                $base + ['registryValid' => false, 'protected' => false, 'reasonCode' => $exception->reasonCode()] + $this->explanation($exception),
                 3,
             );
         }
@@ -350,9 +350,21 @@ final readonly class DiagnosticsService
                 'reasonCode'     => $exception->reasonCode(),
                 'httpSent'       => false,
                 'diagnosticOnly' => true,
-            ],
+            ] + $this->explanation($exception),
             $code,
         );
+    }
+
+    /**
+     * What a policy that stands under the former key of the extension, or a key without a value, adds to a refusal.
+     *
+     * @return array{message?: string, problems?: list<string>}
+     */
+    private function explanation(PolicyException $exception): array
+    {
+        $message = $exception->reasonCode() === 'configuration_invalid' ? $this->loader->explanation() : '';
+
+        return $message === '' ? [] : ['message' => $message, 'problems' => $this->loader->problems()];
     }
 
     /** @return array{overdueEndpointReviews: list<string>, overdueConnectionReviews: list<string>, tlsVerificationPolicyNotRequired: bool} */

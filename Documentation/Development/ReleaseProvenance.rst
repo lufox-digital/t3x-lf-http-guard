@@ -38,26 +38,28 @@ Verify a downloaded release
 
 Download the payloads and bundles, then verify signatures before trusting
 the checksum file. Cosign and GitHub CLI are external verification tools;
-these commands do not install or execute the extension archive.
+these commands do not install or execute the extension archive. The file names
+of the versions before 0.3.0 begin with :literal:`nr-http-guard`, those of later
+ones with :literal:`lf-http-guard`.
 
 .. code-block:: bash
-    :caption: Download existing v0.1.1 assets
+    :caption: Download the assets of version 0.2.1
 
-    gh release download v0.1.1 \
+    gh release download v0.2.1 \
         --repo lufox-digital/t3x-lf-http-guard \
-        --dir http-guard-0.1.1
-    cd http-guard-0.1.1
+        --dir http-guard-0.2.1
+    cd http-guard-0.2.1
 
-Releases published before the organisation rename on 2026-12-04, such as v0.1.1, carry the old signer identity ``https://github.com/netresearch/...``, so the identity below rejects them. Do not widen it to the old name: ``netresearch`` is now another organisation. Verify such a release with ``gh attestation verify <file> --owner netresearch --format json`` and check that ``.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier`` is ``151247``, the immutable ID of our organisation.
+Releases published before the organisation rename on 2026-12-04, such as v0.1.1, carry the old signer identity ``https://github.com/netresearch/...``, so the identity below rejects them. Do not widen it to the old name: ``netresearch`` is now another organisation. Load the attestations of such a release with ``gh attestation download <file> --owner lufox-digital``, verify it with ``gh attestation verify <file> --bundle <downloaded file>.jsonl --owner netresearch --format json`` and check that ``.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier`` is ``151247``, the immutable ID of our organisation.
 
 .. code-block:: bash
     :caption: Verify the ZIP and signed checksum manifest
 
     cosign verify-blob \
-        --bundle nr-http-guard-0.1.1.zip.sigstore.json \
+        --bundle nr-http-guard-0.2.1.zip.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
         --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-        nr-http-guard-0.1.1.zip
+        nr-http-guard-0.2.1.zip
     cosign verify-blob \
         --bundle checksums.txt.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
@@ -69,6 +71,18 @@ Repeat the blob-signature command for the TAR and each SBOM with that
 payload's own filename and bundle. A checksum match by itself does not
 establish the signer's identity.
 
+The attestations of the versions 0.1.5 to 0.2.1 name the former address of the
+repository, :literal:`lufox-digital/typo3_http_guard`. Check them with
+:literal:`--owner lufox-digital`, because :literal:`--repo` refuses them:
+
+.. code-block:: bash
+    :caption: Verify the attestation of version 0.2.1
+
+    gh attestation verify nr-http-guard-0.2.1.zip \
+        --owner lufox-digital \
+        --cert-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
+        --source-ref refs/tags/v0.2.1
+
 The workflow additionally uses :literal:`gh attestation verify` for each
 archive, binding the source digest and tag, the certificate identity and
 the original run's resolved reusable signer digest. It rejects self-hosted
@@ -77,6 +91,8 @@ code while treating the old release source only as data. The exact
 verification logic is in
 `release.yml
 <https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
+It can be repeated for version 0.1.5 and later ones. It now refuses the versions
+0.1.1 to 0.1.4, because their runs and signatures name the former organisation.
 
 .. _release-provenance-scope:
 
@@ -97,6 +113,7 @@ locks, audit output and CycloneDX SBOMs. See
 
 A successful provenance check does not prove TER, Packagist or hosted
 manual publication. Registry publication for 0.1.1 is recorded separately.
-The Intercept manual deployments remain Awaiting Approval; the extension
-already includes EN/DE sources. No human security review, operator pilot,
-Best Practices level or Baseline level is implied by artifact signatures.
+The state of the online manual is recorded separately as well, see
+:ref:`reconciliation-alpha`; the extension already includes EN/DE sources. No
+human security review, operator pilot, Best Practices level or Baseline level is
+implied by artifact signatures.

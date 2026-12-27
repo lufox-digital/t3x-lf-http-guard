@@ -75,6 +75,10 @@ final class MiddlewareRegistry
             throw new PolicyException('configuration_invalid');
         }
         $this->assertForeignHandlers($registry);
+        if ((new ConfigurationLoader())->problems() !== []) {
+            // An extension can need the policy before the ext_localconf.php of another one adds a part under the former key.
+            throw new PolicyException('configuration_invalid');
+        }
         $pair      = $this->createPair();
         $assertion = fn (): null => $this->assertRegistry();
         $pair->boundary->setRegistryAssertion($assertion);
