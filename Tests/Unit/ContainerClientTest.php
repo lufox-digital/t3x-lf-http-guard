@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use ArrayObject;
 use Closure;
@@ -22,17 +22,17 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use LogicException;
-use Netresearch\HttpGuard\DecisionReporterInterface;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\PolicyRegistry;
-use Netresearch\HttpGuard\SystemClock;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticBootState;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticsService;
-use Netresearch\NrHttpGuard\EventListener\RegisterGuardListener;
-use Netresearch\NrHttpGuard\Http\ContainerClientFactory;
-use Netresearch\NrHttpGuard\Service\LibraryServiceFactory;
-use Netresearch\NrHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
-use Netresearch\NrHttpGuard\Tests\Fixtures\ClientLogWriter;
+use Lufox\HttpGuard\DecisionReporterInterface;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PolicyRegistry;
+use Lufox\HttpGuard\SystemClock;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticsService;
+use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
+use Lufox\LfHttpGuard\Http\ContainerClientFactory;
+use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\LfHttpGuard\Tests\Fixtures\ClientLogWriter;
 use PhpToken;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -323,7 +323,7 @@ final class ContainerClientTest extends TestCase
         $container = $this->container('enforce');
         $client    = $container->get(ClientInterface::class);
         self::assertSame('configuration_invalid', $this->refusal($client));
-        $GLOBALS['TYPO3_CONF_VARS']['LOG']['Netresearch']['HttpGuard']['writerConfiguration'] = [];
+        $GLOBALS['TYPO3_CONF_VARS']['LOG']['Lufox']['HttpGuard']['writerConfiguration'] = [];
         $this->boot($container);
         self::assertSame('address_forbidden', $this->refusal($client));
         self::assertSame(['configuration_invalid'], ClientLogWriter::$reasons);
@@ -379,7 +379,7 @@ final class ContainerClientTest extends TestCase
             $container  = $this->container($mode);
             $client     = $container->get(ClientInterface::class);
             $this->boot($container);
-            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $settings;
+            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = $settings;
             $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']          = ['network' => $this->network()];
             $client->getConfig('handler')->setHandler($this->network()(static fn (): null => null));
             $senders = [
@@ -540,12 +540,12 @@ final class ContainerClientTest extends TestCase
 
     public static function clientFactoryWithoutTheFirstLayer(): GuzzleClientFactory
     {
-        return self::clientFactoryWithout('nr/http-guard-boundary');
+        return self::clientFactoryWithout('lf/http-guard-boundary');
     }
 
     public static function clientFactoryWithoutTheLastLayer(): GuzzleClientFactory
     {
-        return self::clientFactoryWithout('nr/http-guard-terminal');
+        return self::clientFactoryWithout('lf/http-guard-terminal');
     }
 
     private static function clientFactoryWithout(string $handler): GuzzleClientFactory
@@ -745,7 +745,7 @@ final class ContainerClientTest extends TestCase
         $client  = $client->getProperties()['inner'] ?? $client;
         $factory = $client->getFactory();
         $factory = is_array($factory) ? $factory[0] : null;
-        self::assertSame($created, $factory instanceof Reference && (string) $factory === 'nr_http_guard.guarded_clients');
+        self::assertSame($created, $factory instanceof Reference && (string) $factory === 'lf_http_guard.guarded_clients');
     }
 
     public static function definitions(): iterable
@@ -790,7 +790,7 @@ final class ContainerClientTest extends TestCase
         self::assertInstanceOf(Client::class, $client);
         ++self::$configured;
         if (self::$added instanceof Closure) {
-            $client->getConfig('handler')->before('nr/http-guard-terminal', self::$added, 'project');
+            $client->getConfig('handler')->before('lf/http-guard-terminal', self::$added, 'project');
         }
     }
 
@@ -818,8 +818,8 @@ final class ContainerClientTest extends TestCase
      */
     private function services(string $mode, array $handlers = [], ?Closure $project = null, string $file = 'Services.php'): ContainerBuilder
     {
-        $this->fixture                                                                        = new AdapterRuntimeFixture(['mode' => $mode], ['handler' => $handlers], register: false);
-        $GLOBALS['TYPO3_CONF_VARS']['LOG']['Netresearch']['HttpGuard']['writerConfiguration'] = [LogLevel::WARNING => [ClientLogWriter::class => []]];
+        $this->fixture                                                                  = new AdapterRuntimeFixture(['mode' => $mode], ['handler' => $handlers], register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['LOG']['Lufox']['HttpGuard']['writerConfiguration'] = [LogLevel::WARNING => [ClientLogWriter::class => []]];
         // What the Core provides, as far as HTTP Guard needs it.
         $services = new ContainerBuilder();
         $services->setAlias(ContainerInterface::class, 'service_container');
@@ -848,7 +848,7 @@ final class ContainerClientTest extends TestCase
     /** @param array<string, mixed> $policy */
     private function configurePolicy(array $policy): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $policy;
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = $policy;
     }
 
     private function boot(ContainerInterface $container): void

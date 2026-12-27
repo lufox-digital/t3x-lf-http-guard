@@ -5,15 +5,20 @@ Konfiguration
 =============
 
 Die Policy liegt ausschließlich unter
-:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']`.
+:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`.
 Sie wird als unveränderlicher Snapshot geladen. Änderungen an
 :literal:`HTTP.allowed_hosts` oder Vaults bisherigen Hostlisten erzeugen
-keine HTTP-Guard-Endpoint-Freigabe.
+keine HTTP-Guard-Endpoint-Freigabe. TYPO3 startet nicht, solange der frühere
+Schlüssel :literal:`nr_http_guard` Optionen enthält, die in diesem fehlen oder
+dort einen anderen Wert haben, und auch nicht, wenn dieser ohne Wert vorhanden
+ist; siehe :ref:`rename-lufox-refusal`.
 
-Die Beispiele gehören in die Projektkonfiguration, etwa
-:file:`config/system/additional.php` oder bei entsprechendem klassischem
-Projektlayout in :file:`typo3conf/AdditionalConfiguration.php`.
-HTTP Guard bietet keinen Backend-Editor für Sicherheitsfreigaben.
+Die Beispiele gehören in die Projektkonfiguration, also in
+:file:`config/system/additional.php`, ohne Composer in
+:file:`typo3conf/system/additional.php`. Das frühere
+:file:`typo3conf/AdditionalConfiguration.php` beachten TYPO3 13.4 und 14.3 nicht
+mehr, sobald die neue Datei vorhanden ist. HTTP Guard bietet keinen
+Backend-Editor für Sicherheitsfreigaben.
 
 Der Guard liest die Policy einmal je Prozess, sobald etwas einen seiner Services
 braucht. Das kann geschehen, während TYPO3 noch die Dateien

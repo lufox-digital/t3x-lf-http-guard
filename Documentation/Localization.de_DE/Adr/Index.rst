@@ -30,6 +30,9 @@ ausgehende Verbindungen außerhalb von HTTP fest. Er erweitert den
 Schutzumfang aus ADR-0001 um diese ausdrücklich integrierten Clients und
 lässt die HTTP-Entscheidungen unverändert.
 
+ADR-0022 hält die Namen von Lufox für Paket, Extension-Schlüssel und Namespaces
+fest; ADR-0001 bis ADR-0018 behalten die Namen ihrer Zeit.
+
 .. _adr-status:
 
 Status der Entscheidungen
@@ -56,6 +59,7 @@ Status der Entscheidungen
 * :ref:`adr-0018`: angenommen.
 * :ref:`adr-0019`: angenommen.
 * :ref:`adr-0020`: angenommen.
+* :ref:`adr-0022`: angenommen.
 
 .. toctree::
     :maxdepth: 1
@@ -80,6 +84,7 @@ Status der Entscheidungen
     ADR-0018-SingleUseCurlFactory
     ADR-0019-BoundNonHttpConnections
     ADR-0020-NoNativeCodeInTheRequestPath
+    ADR-0022-LufoxNames
 
 .. _adr-original-sources:
 
@@ -88,9 +93,9 @@ Ursprüngliche Quellen
 
 Jeder historische ADR verweist auf seinen unveränderlichen Originalstand
 und die ursprünglichen Spezifikationen. Der `ursprüngliche ADR-Index
-<https://github.com/netresearch/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/adr/README.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/adr/README.md>`_
 und das `Quellenverzeichnis S01-S23
-<https://github.com/netresearch/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/specs/08-evidence-and-sources.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/specs/08-evidence-and-sources.md>`_
 bewahren die Herkunft der Vorschläge. Wiederhergestellte ADRs machen aus
 damals spezifizierten Tests keine ausgeführten Prüfungen und aus
 historischen Vorschlägen keine angenommenen heutigen Entscheidungen.

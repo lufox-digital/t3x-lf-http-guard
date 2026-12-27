@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Client;
+namespace Lufox\HttpGuard\Client;
 
 use GuzzleHttp\Psr7\Request;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\PublicFetchClientInterface;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PublicFetchClientInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 
@@ -27,7 +27,7 @@ final readonly class PublicFetchClient implements PublicFetchClientInterface
         $request = new Request(
             $method,
             $uri,
-            ['Accept' => '*/*', 'Accept-Encoding' => 'gzip, deflate', 'User-Agent' => 'HTTP-Guard-PublicFetch/0.2'],
+            ['Accept' => '*/*', 'Accept-Encoding' => 'gzip, deflate', 'User-Agent' => 'HTTP-Guard-PublicFetch/0.3'],
         );
 
         return $this->binding->client->send(

@@ -2,9 +2,13 @@
 
 ## Supported scope
 
-HTTP Guard 0.2.1 is an alpha for evaluation. The published 0.2 series is available from
-[TER](https://extensions.typo3.org/extension/nr_http_guard) and
-[Packagist](https://packagist.org/packages/netresearch/nr-http-guard). No stable
+HTTP Guard 0.3.0 is an alpha for evaluation. The 0.1 and 0.2 releases have the
+former name `nr_http_guard` (`netresearch/nr-http-guard`). From 0.3.0 on,
+releases, security fixes included, are published only as `lf_http_guard` on
+[TER](https://extensions.typo3.org/extension/lf_http_guard) and as
+`lufox/lf-http-guard` on
+[Packagist](https://packagist.org/packages/lufox/lf-http-guard); the manual
+describes [how to switch](Documentation/Installation/Renaming.rst). No stable
 release is advertised. Supported PHP, Core and SDK semantic ranges are listed in
 [the installation manual](Documentation/Installation/Index.rst). Compatible
 patches and minors can run without a new extension release when the complete
@@ -25,7 +29,7 @@ for assessing production use alongside [the operations manual](Documentation/Ope
 ## Private reporting
 
 Report vulnerabilities through
-[GitHub private vulnerability reporting](https://github.com/lufox-digital/typo3_http_guard/security/advisories/new).
+[GitHub private vulnerability reporting](https://github.com/lufox-digital/t3x-lf-http-guard/security/advisories/new).
 Do not put exploit details, private endpoints, credentials or customer data in a
 public issue. Include the exact source commit, PHP/Core/SDK tuple, policy mode,
 a minimal redacted configuration and a reproducible request or test.
@@ -78,12 +82,12 @@ The release workflow can publish GitHub artifacts, TER and Packagist packages an
 request a TYPO3 documentation build. A successful signature check does not prove
 registry or manual publication. The signed v0.1.1 archives, payload signatures,
 checksums and archive provenance were independently verified by
-[run 37964411091](https://github.com/lufox-digital/typo3_http_guard/actions/runs/37964411091).
+[run 37964411091](https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/37964411091).
 This verification-only run did not republish or replace the release assets.
 
 The release SBOMs are supplemental repository inventories; separate production
 security jobs generate resolved dependency SBOMs. The archive provenance does not
 attest the release SBOMs. No SLSA level 3 certification or OpenSSF badge level is
-claimed. The [English manual](https://docs.typo3.org/p/netresearch/nr-http-guard/main/en-us/)
-and [German manual](https://docs.typo3.org/p/netresearch/nr-http-guard/main/de-de/)
+claimed. The [English manual](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/)
+and [German manual](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/)
 are published on docs.typo3.org; both sources are also included in the extension.

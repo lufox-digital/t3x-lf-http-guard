@@ -26,8 +26,8 @@ class ReleasedPackageDataTest(unittest.TestCase):
         self.source.mkdir()
         self.files = {
             'composer.json': json.dumps({
-                'name': 'netresearch/nr-http-guard',
-                'extra': {'typo3/cms': {'extension-key': 'nr_http_guard'}},
+                'name': 'lufox/lf-http-guard',
+                'extra': {'typo3/cms': {'extension-key': 'lf_http_guard'}},
             }).encode(),
             'ext_emconf.php': b'<?php // fixture\n',
             'ext_localconf.php': b'<?php // fixture\n',
@@ -125,6 +125,38 @@ class ReleasedPackageDataTest(unittest.TestCase):
         subprocess.run(['python3', str(self.builder), '--output', str(self.output)],
                        cwd=self.source, stdout=subprocess.DEVNULL, check=True)
         self.assertEqual({later}, self.read_times())
+
+    def test_a_release_with_the_former_names_stays_verifiable(self):
+        """Accept each package name with its own extension key only, and record both."""
+        composer = self.source / 'composer.json'
+        for package, key, accepted in (
+                ('netresearch/nr-http-guard', 'nr_http_guard', True),
+                ('lufox/lf-http-guard', 'nr_http_guard', False),
+                ('netresearch/nr-http-guard', 'lf_http_guard', False),
+                ('lufox/other', 'lf_http_guard', False),
+                ('lufox/lf-http-guard', 'lf_http_guard', True)):
+            with self.subTest(package=package, key=key):
+                composer.write_text(json.dumps({
+                    'name': package, 'extra': {'typo3/cms': {'extension-key': key}}}))
+                result = self.build(self.commit())
+                manifest = self.output.with_suffix('.zip.manifest.json')
+                self.assertEqual(accepted, result.returncode == 0, result.stderr.decode())
+                self.assertEqual(accepted, self.output.exists())
+                if accepted:
+                    record = json.loads(manifest.read_text())
+                    self.assertEqual([package, key], [record['package'], record['extension_key']])
+
+    def test_the_extension_requires_no_separate_guard_package(self):
+        """Refuse the guard as a second package, under its present and under its former name."""
+        composer = self.source / 'composer.json'
+        manifest = json.loads(composer.read_text())
+        for library in ('lufox/http-guard', 'netresearch/http-guard'):
+            with self.subTest(library=library):
+                composer.write_text(json.dumps(manifest | {'require': {library: '^0.3'}}))
+                result = self.build(self.commit())
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(b'must not require a separate HTTP Guard package', result.stderr)
+                self.assertFalse(self.output.exists())
 
     def test_editor_boundary_uses_selected_source_metadata_in_both_directions(self):
         """Apply only selected-source editor exclusions despite opposite live metadata."""

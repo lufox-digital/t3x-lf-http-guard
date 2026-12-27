@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Tests\Unit\Policy;
+namespace Lufox\HttpGuard\Tests\Unit\Policy;
 
-use Netresearch\HttpGuard\Cidr;
-use Netresearch\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\Cidr;
+use Lufox\HttpGuard\GuardConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;

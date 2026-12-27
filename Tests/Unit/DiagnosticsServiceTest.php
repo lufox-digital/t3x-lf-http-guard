@@ -7,16 +7,16 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use DateTimeImmutable;
 use LogicException;
-use Netresearch\HttpGuard\ClockInterface;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticBootState;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticsService;
-use Netresearch\NrHttpGuard\Diagnostics\LegacyConfigurationInventory;
-use Netresearch\NrHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\HttpGuard\ClockInterface;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticsService;
+use Lufox\LfHttpGuard\Diagnostics\LegacyConfigurationInventory;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -100,7 +100,7 @@ final class DiagnosticsServiceTest extends TestCase
 
     public function testOverdueReviewWarnsWithoutDisablingConfiguredProfile(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = [
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = [
             'endpoints' => [
                 'past-review' => [
                     'origin'       => 'https://erp.test',
@@ -129,6 +129,35 @@ final class DiagnosticsServiceTest extends TestCase
         self::assertSame(0, $doctor->exitCode);
         self::assertTrue($doctor->payload['protected']);
         self::assertSame(['past-review'], $doctor->payload['warnings']['overdueEndpointReviews']);
+    }
+
+    public function testThePolicyUnderTheFormerKeyIsExplained(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'] = ['nr_http_guard' => ['mode' => 'observe', 'deniedCidrs' => ['203.0.113.0/24'], 'redirects' => ['max' => 1], 'tls' => ['requireVerification' => true]], 'lf_http_guard' => ['schemaVersion' => 1]];
+        foreach (['configCheck', 'doctor'] as $command) {
+            $result = $this->service()->{$command}();
+            self::assertSame(3, $result->exitCode);
+            self::assertSame('configuration_invalid', $result->payload['reasonCode']);
+            self::assertStringEndsWith(' Remove the former key if the policy under the new key is already complete.', $result->payload['message']);
+            self::assertSame(
+                array_map(
+                    static fn (string $option): string => $option . ' must be the same under EXTCONF.lf_http_guard, or no longer under EXTCONF.nr_http_guard',
+                    ['mode', 'deniedCidrs', 'redirects.max', 'tls.requireVerification'],
+                ),
+                $result->payload['problems'],
+            );
+        }
+    }
+
+    public function testAnotherMistakeInThePolicyGetsNoExplanationAboutTheFormerKey(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'] = ['lf_http_guard' => ['mode' => 'open']];
+        foreach (['configCheck', 'doctor'] as $command) {
+            $result = $this->service()->{$command}();
+            self::assertSame('configuration_invalid', $result->payload['reasonCode']);
+            self::assertArrayNotHasKey('message', $result->payload);
+            self::assertArrayNotHasKey('problems', $result->payload);
+        }
     }
 
     public function testDoctorReportsMixedCaseNoProxyAsUnsupportedWithoutValues(): void

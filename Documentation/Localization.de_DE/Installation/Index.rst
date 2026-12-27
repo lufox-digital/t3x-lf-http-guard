@@ -16,41 +16,63 @@ noch eine Endpoint-Konfiguration erforderlich.
 Mit Composer
 ============
 
-Die veröffentlichte 0.2-Reihe aus
-`Packagist <https://packagist.org/packages/netresearch/nr-http-guard>`_
+Die Extension von
+`Packagist <https://packagist.org/packages/lufox/lf-http-guard>`_
 installieren:
 
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require netresearch/nr-http-guard:^0.2
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
 
+Ist Guzzle oder :literal:`symfony/console` in der Lock-Datei zu alt, zum Beispiel
+Guzzle 8.5.4, lehnt Composer den ersten Befehl ab. Dann beide mit aktualisieren:
+
+.. code-block:: bash
+    :caption: Mit einem älteren Guzzle in der Lock-Datei
+
+    composer require --no-update lufox/lf-http-guard:^0.3
+    composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
+
+Die Option :literal:`--with-all-dependencies`, die Composer vorschlägt, nicht
+verwenden. Sie gibt auch den TYPO3 Core frei, und Composer ab Version 2.9 bricht
+dann ab, wenn für die installierte TYPO3-Version eine Sicherheitslücke bekannt ist.
+Composer 2.9.0 und 2.9.1 können auch die beiden Wege oben ablehnen, wenn für ein
+anderes installiertes Paket, zum Beispiel TYPO3, eine Sicherheitslücke bekannt
+ist, deshalb zuerst Composer selbst aktualisieren.
+
 Composer registriert die Extension automatisch. Nach dem Neuaufbau der
 Caches gilt für gewöhnliche RequestFactory-Aufrufe der geschützte
-Standardmodus. Version 0.2.1 ist eine Alpha-Version zur Evaluierung. Die
+Standardmodus. Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Die
 aufgelösten Dependencies sind vor dem Deployment mit
-:ref:`installation-requirements` abzugleichen. Die Extension benötigt kein
-zusätzliches :literal:`netresearch/http-guard`.
+:ref:`installation-requirements` abzugleichen. Eine separate
+HTTP-Guard-Bibliothek ist nicht nötig.
+
+.. note::
+    Die Releases der Reihen 0.1 und 0.2 heißen :literal:`nr_http_guard`, als
+    Composer-Paket :literal:`netresearch/nr-http-guard`. Eine solche
+    Installation erhält kein Update auf den neuen Namen; siehe
+    :ref:`rename-lufox`.
 
 .. _installation-classic:
 
 Klassisch ohne Composer
 ======================
 
-:literal:`nr_http_guard` aus dem
+:literal:`lf_http_guard` aus dem
 `TYPO3 Extension Repository
-<https://extensions.typo3.org/extension/nr_http_guard>`_ installieren.
+<https://extensions.typo3.org/extension/lf_http_guard>`_ installieren.
 Anschließend die Extension im Extension Manager aktivieren
 und die Caches neu aufbauen. Der Standardmodus schützt öffentliche Anfragen
 ohne eigene Policy-Konfiguration.
 
 Das TER-Paket enthält die Extension-Dateien direkt auf der Archivebene.
 Die Quellarchive aus den
-`GitHub-Releases <https://github.com/lufox-digital/typo3_http_guard/releases>`_
-enthalten einen Ordner :file:`nr-http-guard/`. Beide Archive enthalten kein
+`GitHub-Releases <https://github.com/lufox-digital/t3x-lf-http-guard/releases>`_
+enthalten einen Ordner :file:`lf-http-guard/`. Beide Archive enthalten kein
 zusätzliches Vendor-Verzeichnis. Die offizielle TYPO3-Installation stellt
 Guzzle, PSR-Komponenten und Symfony bereit.
 
@@ -62,8 +84,8 @@ Guzzle, PSR-Komponenten und Symfony bereit.
 2. Die Extension aus dem TER installieren oder das dort heruntergeladene
    ZIP im Extension Manager importieren. Für eine manuelle Installation
    aus einem GitHub-Release das Quellarchiv entpacken und den **Inhalt**
-   seines Ordners :file:`nr-http-guard/` nach
-   :file:`typo3conf/ext/nr_http_guard/` kopieren. Die
+   seines Ordners :file:`lf-http-guard/` nach
+   :file:`typo3conf/ext/lf_http_guard/` kopieren. Die
    :file:`composer.json` der Extension muss direkt in diesem Zielordner
    liegen. Anschließend die Extension im Extension Manager aktivieren.
 3. System- und Dependency-Injection-Caches neu aufbauen. Das mitgelieferte
@@ -180,16 +202,21 @@ beliebigen SDK-Pfad.
 Updates und Deinstallation
 =========================
 
+Die Releases der Reihen 0.1 und 0.2 haben den Paketnamen
+:literal:`netresearch/nr-http-guard`. Weder Composer noch der Extension Manager
+aktualisiert sie auf 0.3.0 oder eine spätere Version; den Umstieg beschreibt
+:ref:`rename-lufox`.
+
 Welche Versionen der Extension Composer installiert, entscheidet die
-Versionsbedingung. Mit :literal:`^0.1`, das dieses Handbuch bis Version 0.1.5
-nannte, bleibt :literal:`composer update` bei dieser Version und nennt keine
-spätere; :literal:`composer outdated netresearch/nr-http-guard` nennt sie.
-Zuerst den :ref:`changelog` lesen, dann die Versionsbedingung ändern:
-
-.. code-block:: bash
-    :caption: Von 0.1.x auf 0.2.x wechseln
-
-    composer require netresearch/nr-http-guard:^0.2
+Versionsbedingung. Mit :literal:`^0.3` aus :ref:`installation-composer` bleibt
+:literal:`composer update` bei 0.3.x und nennt keine spätere Version;
+:literal:`composer outdated lufox/lf-http-guard` nennt sie. Benötigt eine spätere
+Version 0.3.x ein neueres Guzzle, als die Lock-Datei enthält, bleibt
+:literal:`composer update lufox/lf-http-guard` bei der installierten Version und
+weist nicht darauf hin. Dann auch Guzzle nennen:
+:literal:`composer update lufox/lf-http-guard "guzzlehttp/*"`. Für eine andere
+Release-Reihe zuerst das :ref:`changelog` lesen und dann die Versionsbedingung mit
+:literal:`composer require` ändern.
 
 Die anderen Pakete im Dependency-Lock des Projekts werden innerhalb der
 unterstützten Bereiche aktualisiert. Ein kompatibles Patch- oder Minor-Update
@@ -209,10 +236,9 @@ Reihenfolge einzuhalten:
 3.  Prüft OPcache die Dateien nicht (:literal:`opcache.validate_timestamps=0`),
     PHP-FPM noch einmal neu laden. Es kann noch den bisherigen Service-Container
     enthalten.
-4.  :literal:`http-guard:doctor` ausführen. Stammt der Service-Container noch
-    aus den Dateien von 0.2.0 oder früher, meldet der Befehl
-    :literal:`protected: false` und :literal:`configuration_invalid`. Dann die
-    Schritte wiederholen.
+4.  Eine Seite öffnen und :literal:`http-guard:doctor` ausführen. Antwortet die
+    Seite mit einem Fehler oder meldet der Befehl
+    :literal:`configuration_invalid`, die Schritte wiederholen.
 
 Ohne Zugriff auf PHP-FPM oder ohne Kommandozeile lassen sich die Schritte
 ersetzen:
@@ -227,7 +253,8 @@ ersetzen:
     Service-Container deshalb noch aus den bisherigen Dateien bauen.
 *   Antwortet das Backend mit einem Fehler, das Install Tool verwenden. Es
     öffnet sich auch in diesem Zustand. Die Datei
-    :file:`typo3conf/ENABLE_INSTALL_TOOL` anlegen, in TYPO3 14.3
+    :file:`typo3conf/ENABLE_INSTALL_TOOL` anlegen (im Composer-Projekt
+    :file:`var/transient/ENABLE_INSTALL_TOOL`), in TYPO3 14.3
     :literal:`/?__typo3_install` und in TYPO3 13.4 :literal:`/typo3/install.php`
     öffnen, mit dem Passwort des Install Tools anmelden und zweimal
     :guilabel:`Maintenance > Flush cache` wählen.
@@ -238,7 +265,7 @@ ersetzen:
     :literal:`opcache.validate_timestamps=0` hilft dann nur ein Neuladen von
     PHP.
 
-Wird der Ordner :file:`typo3conf/ext/nr_http_guard` von Hand ersetzt, zuerst den
+Wird der Ordner :file:`typo3conf/ext/lf_http_guard` von Hand ersetzt, zuerst den
 Cronjob des TYPO3-Schedulers anhalten. Sind die Caches gerade erst geleert
 worden, eine Seite aufrufen, bevor der alte Ordner entfernt wird. Bis der neue
 Ordner vollständig ist, keinen Befehl ausführen und das Install Tool nicht
@@ -249,15 +276,14 @@ dann nicht gibt. Der Extension Manager führt die Extension in diesem Zustand al
 inaktiv.
 
 Ohne Composer behält TYPO3 den bisherigen Service-Container, bis die Caches
-geleert sind, auch nach einem Update im Extension Manager. Nach einem Update von
-0.1.5 läuft die Website damit weiter, aber der Guard prüft den HTTP-Client im
-Container dann nur wie 0.1.5.
+geleert sind, auch nach einem Update im Extension Manager. Passt er nicht zu den
+neuen Dateien, enden Seiten mit einem Fehler, oder der Guard prüft den
+HTTP-Client im Container nur wie die frühere Version.
 
 Der Extension Manager kann HTTP Guard zusammen mit einer anderen Extension
 aktualisieren, die die neue Version benötigt. Sendet diese Extension während
-ihrer eigenen Einrichtung einen Request mit dem HTTP-Client im Container, endet
-ein Update von 0.1.5 mit dem Fehler :literal:`Call to undefined method` für
-:php:`guardLayers()`. Der Request wird nicht gesendet und die Website läuft
+ihrer eigenen Einrichtung einen Request mit dem HTTP-Client im Container, kann
+das Update mit dem Fehler :literal:`Call to undefined method` enden. Der Request wird nicht gesendet und die Website läuft
 weiter, aber die Einrichtung der anderen Extension ist unvollständig. Dann alle
 Caches leeren und danach die andere Extension im Extension Manager deaktivieren
 und wieder aktivieren, gemeinsam mit den Extensions, die von ihr abhängen. Der
@@ -271,7 +297,8 @@ Leeren der Caches kann jede Seite und jeder Befehl mit einem Fehler enden, wenn
 sie den HTTP-Client im Container, einen gebundenen Client oder Public Fetch
 benötigen. Benötigt eine Extension einen davon bei jedem Start von TYPO3,
 betrifft das die gesamte Website. Der Befehl :literal:`cache:flush` funktioniert
-auch in diesem Zustand.
+auch in diesem Zustand. Für den Rückweg zu :literal:`nr_http_guard` stattdessen
+:ref:`rename-lufox-back` folgen.
 
 Enthält die Policy :ref:`Verbindungsprofile <connections>`, ist vor der Rückkehr
 zu einer Version vor 0.2.0 der Schlüssel :literal:`connections` zu entfernen,
@@ -281,8 +308,15 @@ auch :literal:`cache:flush`. Vor dem Entfernen des Schlüssels ist jeder Service
 ändern oder abzuschalten, der :php:`ConnectionClientFactoryInterface` verwendet,
 wie das Beispiel unter :ref:`connections-usage`. Ohne sein Profil erhält ein
 Service keinen Client, und eine Version vor 0.2.0 kennt dieses Interface nicht.
+Diese Versionen tragen den früheren Namen: :literal:`netresearch/nr-http-guard`
+anfordern und :ref:`rename-lufox-back` folgen.
 
 Vor einer Deinstallation müssen gebundene Clients und Service-Aliases im
 Projekt angepasst werden. Nach Deaktivierung entfällt die zusätzliche
 Kontrolle des TYPO3-HTTP-Pfads. Deployment- und Rollback-Schritte stehen unter
 :ref:`operations-rollout` und :ref:`operations-rollback`.
+
+.. toctree::
+    :maxdepth: 1
+
+    Renaming

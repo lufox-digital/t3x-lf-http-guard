@@ -14,6 +14,45 @@ TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Ne
 mit jedem anderen: 1.000 Netze kosteten etwa 100 ms, 5.000 Netze 2,4 Sekunden.
 Jetzt sind es etwa 4 und 24 ms. Die Policy und ihre Revision bleiben gleich.
 
+.. _changelog-030:
+
+Version 0.3.0 (2026-12-27)
+==========================
+
+Die Extension hat einen neuen Namen. Der Extension-Schlüssel
+:literal:`nr_http_guard` heißt jetzt :literal:`lf_http_guard`, das
+Composer-Paket :literal:`netresearch/nr-http-guard` heißt
+:literal:`lufox/lf-http-guard`, und die Namespaces beginnen mit :php:`Lufox`
+statt :php:`Netresearch`. Policy, Log-Einstellungen und eine Hostliste für HTTP
+Guard ziehen auf die neuen Namen um. Solange der frühere Schlüssel Optionen
+enthält, die unter dem neuen fehlen oder dort einen anderen Wert haben, stoppt
+TYPO3 mit einer Meldung, die sie nennt. TYPO3 stoppt auch, wenn der neue Schlüssel
+keinen Wert hat. Befehle, Optionen, Ursachencodes und Policyrevisionen bleiben
+gleich.
+
+Die Namen ändern auch die Reihenfolge, in der TYPO3 Extensions lädt und
+Event-Listener aufruft, was eigene Extensions betreffen kann. Diese Änderung ist
+für jede Installation nicht abwärtskompatibel: :ref:`rename-lufox` beschreibt den
+Umstieg, :ref:`adr-0022` die Gründe.
+
+In einer Installation ohne Composer gehört die Policy in
+:file:`typo3conf/system/additional.php`. Das Handbuch von 0.2.1 und jeder früheren
+Version nennt :file:`typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 und 14.3
+beachten diese Datei nicht, wenn die andere vorhanden ist, und nichts meldet das.
+Steht dort eine Policy, ihre Zeilen in die andere Datei übernehmen. Der Befehl
+:literal:`http-guard:config-check` zeigt die Revision und die Zahl der Profile der
+Policy, die gilt. Siehe :ref:`configuration`.
+
+Das Handbuch nennt Befehle, mit denen Composer die Extension auch dann
+installiert, wenn die Lock-Datei ein älteres Guzzle oder
+:literal:`symfony/console` enthält, siehe :ref:`installation-composer`. Es nennt
+auch den Eintrag, den ein Event-Listener braucht, der einen Handler ergänzt oder
+die Policy ändert, siehe :ref:`security-coverage`.
+
+Public Fetch sendet den Header :literal:`User-Agent` mit dem Wert
+:literal:`HTTP-Guard-PublicFetch/0.3`. Der Betreiber eines Servers kann eine
+Regel für den bisherigen Wert :literal:`HTTP-Guard-PublicFetch/0.2` haben.
+
 .. _changelog-021:
 
 Version 0.2.1 (2026-12-26)
@@ -26,8 +65,19 @@ den bisherigen Namen erscheinen keine weiteren Versionen, auch keine
 Sicherheitskorrekturen. Das Handbuch von Version 0.3.0 wird den Wechsel
 beschreiben.
 
-Dieses Release behebt Fehler von 0.2.0. Nach einem Update ohne Composer sind
-sofort alle Caches zu leeren. Siehe :ref:`installation-update`.
+Dieses Release behebt Fehler von 0.2.0. Im Composer-Projekt mit
+:literal:`composer require netresearch/nr-http-guard:^0.2.1` aktualisieren. Lehnt
+Composer das ab, weil die Lock-Datei Guzzle 8.2.0 bis 8.5.4 enthält, zuerst
+:literal:`composer require --no-update netresearch/nr-http-guard:^0.2.1` und dann
+:literal:`composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`
+ausführen. Mit einem solchen Guzzle bleibt
+:literal:`composer update netresearch/nr-http-guard` allein bei 0.2.0 und weist
+nicht darauf hin.
+
+Nach einem Update zuerst PHP-FPM neu laden, dann :literal:`cache:flush` ausführen.
+Die Schaltfläche :guilabel:`Alle Caches leeren` im Backend ersetzt diesen Befehl
+nicht: Außerhalb des Development-Kontexts behält sie den bisherigen
+Service-Container. Alle Schritte: :ref:`installation-update`.
 
 In der Reihe 8.x von Guzzle installiert Composer 8.5.5 oder später. Guzzle 8.0.0
 bis 8.5.4 kann einen Request an einen anderen Host oder Port senden, als eine
@@ -104,11 +154,10 @@ Bereich, betreffen die beschriebenen Wege an der Policy vorbei jedes Release von
 
 Ein Composer-Projekt mit einer Versionsbedingung wie :literal:`^0.1` erhält
 diese Version nicht, und :literal:`composer update` weist nicht darauf hin.
-Dafür ist :literal:`composer require netresearch/nr-http-guard:^0.2`
-auszuführen. Nach einem Update ohne Composer sind sofort alle Caches zu leeren.
-Bis dahin behält TYPO3 den Service-Container des bisherigen Releases, und der
-Guard prüft den HTTP-Client im Container nur wie dieses. Siehe
-:ref:`installation-update`.
+Direkt auf 0.2.1 aktualisieren; den Befehl nennt der Abschnitt
+:ref:`changelog-021`. Ohne Composer behält TYPO3 den Service-Container des
+bisherigen Releases, bis seine Caches geleert sind, und der Guard prüft den
+HTTP-Client im Container nur wie dieses. Siehe :ref:`installation-update`.
 
 Eine abgelehnte Anfrage scheitert für Code, der die Exceptions von Guzzle
 fängt, jetzt wie ein nicht erreichbarer Server, denn :php:`PolicyException`
@@ -596,7 +645,7 @@ Der Publisher des ersten Tags wurde vor Artefakten und TER-Veröffentlichung
 blockiert. Version 0.1.1 behielt den Schutz bei und korrigierte diesen Workflow.
 
 Der `vollständige Changelog des Repositorys
-<https://github.com/lufox-digital/typo3_http_guard/blob/main/CHANGELOG.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/CHANGELOG.md>`_
 erhält die Originaleinträge. Prüfergebnisse gelten für ihren dokumentierten
 Quellstand und nicht automatisch für spätere Versionen. Der Alpha-Status
 belegt keine menschliche Sicherheitsprüfung, keinen Betreiberpilot, keine

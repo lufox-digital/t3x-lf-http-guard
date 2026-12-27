@@ -16,19 +16,19 @@
 
 <!-- Row 1: CI and coverage -->
 <p align="center">
-  <a href="https://github.com/lufox-digital/typo3_http_guard/actions/workflows/ci.yml"><img src="https://github.com/lufox-digital/typo3_http_guard/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status on main"></a>
-  <a href="https://app.codecov.io/gh/lufox-digital/typo3_http_guard"><img src="https://codecov.io/gh/lufox-digital/typo3_http_guard/graph/badge.svg" alt="Codecov service status"></a>
+  <a href="https://github.com/lufox-digital/t3x-lf-http-guard/actions/workflows/ci.yml"><img src="https://github.com/lufox-digital/t3x-lf-http-guard/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status on main"></a>
+  <a href="https://app.codecov.io/gh/lufox-digital/t3x-lf-http-guard"><img src="https://codecov.io/gh/lufox-digital/t3x-lf-http-guard/graph/badge.svg" alt="Codecov service status"></a>
 </p>
 
 <!-- Row 2: Verified security report and release provenance -->
 <p align="center">
-  <a href="https://securityscorecards.dev/viewer/?uri=github.com/lufox-digital/typo3_http_guard"><img src="https://api.securityscorecards.dev/projects/github.com/lufox-digital/typo3_http_guard/badge" alt="OpenSSF Scorecard report"></a>
-  <a href="https://github.com/lufox-digital/typo3_http_guard/actions/runs/37964411091"><img src="https://img.shields.io/badge/provenance-v0.1.1%20verified-blue.svg" alt="v0.1.1 archive provenance and signature verification"></a>
+  <a href="https://securityscorecards.dev/viewer/?uri=github.com/lufox-digital/t3x-lf-http-guard"><img src="https://api.securityscorecards.dev/projects/github.com/lufox-digital/t3x-lf-http-guard/badge" alt="OpenSSF Scorecard report"></a>
+  <a href="https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/37964411091"><img src="https://img.shields.io/badge/provenance-v0.1.1%20verified-blue.svg" alt="v0.1.1 archive provenance and signature verification"></a>
 </p>
 
 <!-- Row 3: Supported ranges, license and release state -->
 <p align="center">
-  <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/status-0.2.1%20alpha-orange.svg" alt="Status: 0.2.1 alpha"></a>
+  <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/status-0.3.0%20alpha-orange.svg" alt="Status: 0.3.0 alpha"></a>
   <a href="Documentation/Development/Index.rst"><img src="https://img.shields.io/badge/PHP-%5E8.2-blue.svg?logo=php" alt="PHP constraint: ^8.2"></a>
   <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/TYPO3-13%20%7C%2014-orange.svg?logo=typo3" alt="Supported TYPO3 majors: 13 and 14"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg" alt="License: GPL-2.0-or-later"></a>
@@ -36,19 +36,19 @@
 
 <!-- Row 4: Published TYPO3 Extension Repository metadata -->
 <p align="center">
-  <a href="https://packagist.org/packages/netresearch/nr-http-guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/composer/shields.svg" alt="Composer package"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/downloads/shields.svg" alt="TER downloads"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/extension/shields.svg" alt="Extension key"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/stability/shields.svg" alt="TER stability"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/typo3/shields.svg" alt="TER TYPO3 majors"></a>
-  <a href="https://extensions.typo3.org/extension/nr_http_guard"><img src="https://typo3-badges.dev/badge/nr_http_guard/version/shields.svg" alt="Published TER version"></a>
+  <a href="https://packagist.org/packages/lufox/lf-http-guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/composer/shields.svg" alt="Composer package"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/downloads/shields.svg" alt="TER downloads"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/extension/shields.svg" alt="Extension key"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/stability/shields.svg" alt="TER stability"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/typo3/shields.svg" alt="TER TYPO3 majors"></a>
+  <a href="https://extensions.typo3.org/extension/lf_http_guard"><img src="https://typo3-badges.dev/badge/lf_http_guard/version/shields.svg" alt="Published TER version"></a>
 </p>
 
 Developed by [Lufox Digital GmbH](https://www.lufox.de/).
 
 **Interactive policy explorer:**
-[Deutsch](https://lufox-digital.github.io/typo3_http_guard/?lang=de) ·
-[English](https://lufox-digital.github.io/typo3_http_guard/?lang=en).
+[Deutsch](https://lufox-digital.github.io/t3x-lf-http-guard/?lang=de) ·
+[English](https://lufox-digital.github.io/t3x-lf-http-guard/?lang=en).
 Explore URL/IP classifications, scoped endpoint grants and deny rules in your
 browser. The simulator uses the extension's versioned address corpus and never
 contacts entered targets. See [explorer development](Website/README.md).
@@ -71,35 +71,39 @@ Internal integrations need endpoint profiles and clients explicitly bound to
 those profiles. Adding a profile does not grant ordinary RequestFactory calls
 internal access; a user-supplied endpoint ID does not grant that permission.
 
-The extension key is `nr_http_guard` and its Composer package name is
-`netresearch/nr-http-guard`. The security core, policy data and manual are included
-in this one extension.
+The extension key is `lf_http_guard` and its Composer package name is
+`lufox/lf-http-guard`. The security core, policy data and manual are included
+in this one extension. The 0.1 and 0.2 releases have the former name
+`nr_http_guard`, Composer package `netresearch/nr-http-guard`; see
+[how to switch](Documentation/Installation/Renaming.rst).
 
 ## Installation
 
 ### Composer projects
 
-Install the published 0.2 series from
-[Packagist](https://packagist.org/packages/netresearch/nr-http-guard):
+Install the extension from
+[Packagist](https://packagist.org/packages/lufox/lf-http-guard):
 
 ```bash
-composer require netresearch/nr-http-guard:^0.2
+composer require lufox/lf-http-guard:^0.3
 ```
 
-Composer registers the extension automatically. Version 0.2.1 is an alpha for
-evaluation; see [the installation guide](Documentation/Installation/Index.rst)
-for the supported Core and transport requirements.
+Composer registers the extension automatically. If it refuses the command because
+the lock file holds an older Guzzle, use the two commands in
+[the installation guide](Documentation/Installation/Index.rst), which also names
+the supported Core and transport requirements. Version 0.3.0 is an alpha for
+evaluation. An installation of `nr_http_guard` is not updated to the new name.
 
 ### Classic TYPO3
 
-Install `nr_http_guard` from the
-[TYPO3 Extension Repository](https://extensions.typo3.org/extension/nr_http_guard).
+Install `lf_http_guard` from the
+[TYPO3 Extension Repository](https://extensions.typo3.org/extension/lf_http_guard).
 Activate the extension in the Extension Manager and rebuild the system and
 dependency injection caches.
 
-For a manual installation from [GitHub releases](https://github.com/lufox-digital/typo3_http_guard/releases),
-extract the source archive and copy the contents of its `nr-http-guard/`
-directory into `typo3conf/ext/nr_http_guard/`, then activate and rebuild caches.
+For a manual installation from [GitHub releases](https://github.com/lufox-digital/t3x-lf-http-guard/releases),
+extract the source archive and copy the contents of its `lf-http-guard/`
+directory into `typo3conf/ext/lf_http_guard/`, then activate and rebuild caches.
 Use the TER package for the Extension Manager's ZIP import.
 
 The supported official TYPO3 archive supplies the third-party runtime
@@ -211,8 +215,8 @@ for the complete runtime contract.
 
 ## Documentation
 
-Read the [English manual](https://docs.typo3.org/p/netresearch/nr-http-guard/main/en-us/)
-or the [German translation](https://docs.typo3.org/p/netresearch/nr-http-guard/main/de-de/)
+Read the [English manual](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/)
+or the [German translation](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/)
 on docs.typo3.org. English is the primary language.
 
 Both manuals are also included in [Documentation](Documentation/Index.rst)
@@ -229,7 +233,7 @@ and the extension ZIP.
 
 ## Security and release status
 
-Version 0.2.1 is an alpha for evaluation. Alpha development and merging
+Version 0.3.0 is an alpha for evaluation. Alpha development and merging
 proceed after independent agent review, resolved findings and green applicable
 checks; no additional human approval or operator-pilot gate applies at this
 stage. Neither a human security review nor a representative operator pilot is
@@ -249,9 +253,9 @@ authenticated registration access is currently unavailable.
 Project metadata and evidence-backed answers are prepared; no attained badge
 level is claimed.
 
-The [v0.1.1 release](https://github.com/lufox-digital/typo3_http_guard/releases/tag/v0.1.1)
+The [v0.1.1 release](https://github.com/lufox-digital/t3x-lf-http-guard/releases/tag/v0.1.1)
 provides signed archives, supplemental SBOMs and checksums. Its
-[verification-only run](https://github.com/lufox-digital/typo3_http_guard/actions/runs/37964411091)
+[verification-only run](https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/37964411091)
 verified the existing signatures and archive provenance without republishing.
 See [release provenance](Documentation/Development/ReleaseProvenance.rst) for
 verification commands and scope; this is no SLSA level 3 certification.
@@ -266,7 +270,7 @@ reference patch; the extension does not automatically protect Vault. Policy snap
 so changes require rebuilding clients and restarting long-lived workers.
 
 Report vulnerabilities privately through
-[GitHub's vulnerability reporting form](https://github.com/lufox-digital/typo3_http_guard/security/advisories/new).
+[GitHub's vulnerability reporting form](https://github.com/lufox-digital/t3x-lf-http-guard/security/advisories/new).
 
 ## Contributing
 
@@ -311,14 +315,14 @@ and the [original requirement IDs](Documentation/Development/Requirements.rst).
 Maintained source-bound summaries live under `Build/Reports/Assessment/`;
 the manual links immutable historical specifications and execution records.
 
-Use [GitHub issues](https://github.com/lufox-digital/typo3_http_guard/issues) for bugs
+Use [GitHub issues](https://github.com/lufox-digital/t3x-lf-http-guard/issues) for bugs
 and feature requests. Changes to supported versions, transport options or policy
 permissions require the relevant source review and test evidence.
 
 ## Credits and contributors
 
 Maintained by [Lufox Digital GmbH](https://www.lufox.de/).
-[GitHub contributors](https://github.com/lufox-digital/typo3_http_guard/graphs/contributors)
+[GitHub contributors](https://github.com/lufox-digital/t3x-lf-http-guard/graphs/contributors)
 records the actual project contributions. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for participation and review.
 

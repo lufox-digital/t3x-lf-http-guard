@@ -8,13 +8,29 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 - Read a long list of `deniedCidrs` in time in proportion to its length. TYPO3 reads the policy in every request, and the guard compared each network with every other one: 1,000 networks took about 100 ms in every request, and 5,000 networks 2.4 seconds. They now take about 4 and 24 ms. The policy and its revision stay the same.
 
+## [0.3.0] - 2026-12-27
+
+**Breaking changes:** HTTP Guard has a new name: the extension key is now `lf_http_guard` and the Composer package `lufox/lf-http-guard`. An installation of `nr_http_guard` is not updated to this version. Replace the package or the extension, and move the policy, the log settings and a host list for HTTP Guard to the new names. Code that uses the PHP interfaces needs the new namespaces. [The manual](https://github.com/lufox-digital/t3x-lf-http-guard/blob/v0.3.0/Documentation/Installation/Renaming.rst) describes the switch.
+
+Without Composer, the policy belongs in `typo3conf/system/additional.php`. Up to 0.2.1 the manual named `typo3conf/AdditionalConfiguration.php`, which TYPO3 ignores when the other file exists. If a policy stands there, move its lines to `typo3conf/system/additional.php`.
+
+### Changed
+
+- **Breaking:** Give the extension the names of Lufox. The extension key `nr_http_guard` is now `lf_http_guard`, the Composer package `netresearch/nr-http-guard` is now `lufox/lf-http-guard`, and the namespaces `Netresearch\NrHttpGuard` and `Netresearch\HttpGuard` are now `Lufox\LfHttpGuard` and `Lufox\HttpGuard`. The policy moves to `$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`, the log settings to `['LOG']['Lufox']['HttpGuard']`, and a host list for the clients of HTTP Guard to `['HTTP']['allowed_hosts']['lf_http_guard']`. The keys in `HTTP.handler` begin with `lf/http-guard-`, and the event listener is `lf-http-guard/register`. Options of the former key that the new one lacks or sets differently, or a new key without a value, stop TYPO3 with a message that names these options or the missing value; `http-guard:config-check` and `http-guard:doctor` list them in the new fields `message` and `problems`. Commands, options, reason codes and policy revisions stay the same. TYPO3 orders extensions by their key and event listeners by their identifier, so those with a name between `lf` and `nr`, for example `mask` or `news`, now come after HTTP Guard, and the manual names the code that this affects. ADR-0022 names the reasons.
+- Name `HTTP-Guard-PublicFetch/0.3` in the `User-Agent` of Public Fetch. The operator of a server may have a rule for the former value `HTTP-Guard-PublicFetch/0.2`.
+- The manual names `typo3conf/system/additional.php` as the place of the policy in an installation without Composer. The manual of 0.2.1 and every version before it names `typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and 14.3 ignore that file when the other one exists, and nothing reports it. If a policy stands there, move its lines to the other file. `http-guard:config-check` shows the revision and the number of profiles of the policy that applies.
+- The manual names commands with which Composer installs the extension also when the lock file holds an older Guzzle or `symfony/console`. It names the file that opens the Install Tool in a Composer project, and the order of the steps for a rollback as well.
+- The manual says that every event listener which adds a handler or changes the policy needs the entry `before: 'lf-http-guard/register'`. TYPO3 calls listeners without an entry after the guard as soon as one other listener names the guard in its own entry. The handler then makes every request fail, or the change of the policy has no effect.
+
 ## [0.2.1] - 2026-12-26
 
 Last release under the names `nr_http_guard` and `netresearch/nr-http-guard`. The extension continues as `lf_http_guard` and `lufox/lf-http-guard` from version 0.3.0 on. The former names get no further versions, also no security fixes, so plan the switch. Its steps will be in the manual of version 0.3.0.
 
 This release fixes faults of 0.2.0. Among them is a way in which a request option that names a file could make PHP contact an FTP server that the policy had not judged. The extension remains an alpha for evaluation.
 
-After an update without Composer, flush all caches at once. The manual names the order of the steps.
+In a Composer project, update with `composer require netresearch/nr-http-guard:^0.2.1`. If Composer refuses this because the lock file holds Guzzle 8.2.0 to 8.5.4, run `composer require --no-update netresearch/nr-http-guard:^0.2.1` and then `composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console`. With such a Guzzle, `composer update netresearch/nr-http-guard` alone stays on 0.2.0 and does not say so.
+
+After an update, reload PHP-FPM first and then run `cache:flush`. The button *Flush all caches* in the backend does not replace this command: outside the development context it keeps the former service container. The manual names every step, also for a site without access to PHP-FPM or without a command line.
 
 ### Security
 
@@ -39,7 +55,7 @@ After an update without Composer, flush all caches at once. The manual names the
 
 Security and feature release: it closes ways around the policy and binds FTP, FTPS and socket connections through connection profiles. Unless an entry names a narrower range, the weaknesses under *Security* affect every release from 0.1.0 to 0.1.5. The extension remains an alpha for evaluation.
 
-A Composer project with a constraint such as `^0.1` does not get this version, and `composer update` does not say so: run `composer require netresearch/nr-http-guard:^0.2`. After an update without Composer, flush all caches at once. Until then TYPO3 keeps the service container of the former release, and the guard judges the HTTP client in the container only as that release did.
+A Composer project with a constraint such as `^0.1` does not get this version, and `composer update` does not say so. Update directly to 0.2.1; its section names the command. Without Composer, TYPO3 keeps the service container of the former release until its caches are flushed, and the guard judges the HTTP client in the container only as that release did.
 
 Breaking changes, described under *Security* and *Changed*: enforce mode refuses requests that an extension sends while TYPO3 boots. The policy also applies to a log writer that sends its entries with the HTTP client of the container. Code that catches `GuzzleException` or `TransferException` now also catches a refusal. Waiting for a transfer while it is being prepared fails with a `LogicException`.
 
@@ -202,12 +218,13 @@ Initial alpha for evaluation, distributed as one complete TYPO3 extension.
 
 Independent human security review and a representative operator pilot remain outstanding for production acceptance. This alpha publication does not establish enterprise certification or SLSA level 3. The release workflow verifies artifacts and publication separately; registering the documentation webhook does not by itself confirm that an online manual has been approved and rendered.
 
-[Unreleased]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.2.1...HEAD
-[0.2.1]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.1.5...v0.2.0
-[0.1.5]: https://github.com/lufox-digital/typo3_http_guard/compare/v0.1.4...v0.1.5
-[0.1.4]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/netresearch/typo3_http_guard/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/netresearch/typo3_http_guard/tree/v0.1.0
+[Unreleased]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.5...v0.2.0
+[0.1.5]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.4...v0.1.5
+[0.1.4]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/lufox-digital/t3x-lf-http-guard/tree/v0.1.0
