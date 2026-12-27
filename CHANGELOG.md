@@ -15,7 +15,7 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 - The manual names `typo3conf/system/additional.php` as the place of the policy in an installation without Composer. The manual of 0.2.1 and every version before it names `typo3conf/AdditionalConfiguration.php`. TYPO3 13.4 and 14.3 ignore that file when the other one exists, and nothing reports it. If a policy stands there, move its lines to the other file. `http-guard:config-check` shows the revision and the number of profiles of the policy that applies.
 - The manual names commands with which Composer installs 0.2.1 also when the lock file holds an older Guzzle or `symfony/console`. It names the file that opens the Install Tool in a Composer project, and the order of the steps for a rollback as well.
-- The manual says that every event listener which adds a handler or changes the policy needs the entry `before: 'nr-http-guard/register'`. TYPO3 calls listeners without an entry after the guard as soon as one other listener names the guard in its own entry. The handler then makes every request fail, or the change of the policy has no effect.
+- The manual says that every event listener which adds a handler or changes the policy needs the entry `before: 'lf-http-guard/register'`. TYPO3 calls listeners without an entry after the guard as soon as one other listener names the guard in its own entry. The handler then makes every request fail, or the change of the policy has no effect.
 
 ## [0.2.1] - 2026-12-26
 

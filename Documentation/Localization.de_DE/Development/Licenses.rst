@@ -9,7 +9,7 @@ Lizenzen und Daten
 Extension und Sicherheitskern
 ============================
 
-Die eine TYPO3-Extension :literal:`netresearch/nr-http-guard` wird unter
+Die eine TYPO3-Extension :literal:`lufox/lf-http-guard` wird unter
 **GPL-2.0-or-later** geliefert. Der vollständige GPLv2-Text befindet sich in
 :file:`LICENSE.txt` auf der Extension-Ebene.
 
@@ -54,7 +54,7 @@ und die
 Zusätzliche Metadaten-Sperren sind in denselben Quellenmetadaten begründet.
 Die jeweilige Quelllizenz und Rechte an aufgezeichnetem Drittmaterial
 bleiben bestehen. `Originale Spezifikationen und ADRs
-<https://github.com/lufox-digital/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/README.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/specification/README.md>`_
 bleiben in Git-Historie und externem Quellarchiv unverändert erhalten.
 Dieses Handbuch ändert ihre ursprünglichen Aussagen nicht nachträglich.
 

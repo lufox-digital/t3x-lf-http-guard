@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Tests\Integration;
+namespace Lufox\HttpGuard\Tests\Integration;
 
 use Closure;
 use DateTimeImmutable;
@@ -22,9 +22,9 @@ use GuzzleHttp\Psr7\StreamDecoratorTrait;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\Utils;
 use LogicException;
-use Netresearch\HttpGuard\{AddressClassifier, ClockInterface, GuardConfig, NullDecisionReporter, PolicyEngine, PolicyException, PolicyRegistry, Resolution, ResolverInterface, TargetNormalizer};
-use Netresearch\HttpGuard\Client\{ClientStackConfiguration, ClientStackProviderInterface, GuardedClientFactory};
-use Netresearch\HttpGuard\Transport\{BoundaryMiddleware, TerminalGuardMiddleware};
+use Lufox\HttpGuard\{AddressClassifier, ClockInterface, GuardConfig, NullDecisionReporter, PolicyEngine, PolicyException, PolicyRegistry, Resolution, ResolverInterface, TargetNormalizer};
+use Lufox\HttpGuard\Client\{ClientStackConfiguration, ClientStackProviderInterface, GuardedClientFactory};
+use Lufox\HttpGuard\Transport\{BoundaryMiddleware, TerminalGuardMiddleware};
 use PHPUnit\Framework\Attributes\{PreserveGlobalState, RunInSeparateProcess};
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\{RequestInterface, ResponseInterface, StreamInterface};
@@ -74,11 +74,11 @@ final class TransportStackProvider implements ClientStackProviderInterface
     public function create(BoundaryMiddleware $boundary, TerminalGuardMiddleware $terminal): ClientStackConfiguration
     {
         $stack = HandlerStack::create($this->leaf);
-        $stack->push($boundary, 'nr/http-guard-boundary');
+        $stack->push($boundary, 'lf/http-guard-boundary');
         foreach ($this->middlewares as $i => $middleware) {
             $stack->push($middleware, 'fixture_' . $i);
         }
-        $stack->push($terminal, 'nr/http-guard-terminal');
+        $stack->push($terminal, 'lf/http-guard-terminal');
 
         return new ClientStackConfiguration($stack, $this->defaults);
     }
@@ -298,14 +298,14 @@ final class ProductionTransportTest extends TestCase
         $this->zeroContact(
             fn () => $factory
                 ->publicClient()
-                ->sendRequest(new Request('POST', 'http://erp.test:8090/echo', ['nr_http_guard_grant' => 'erp'])),
+                ->sendRequest(new Request('POST', 'http://erp.test:8090/echo', ['lf_http_guard_grant' => 'erp'])),
             'address_forbidden',
         );
         $this->zeroContact(
             fn () => $factory->createTransport()->client->request(
                 'POST',
                 'http://erp.test:8090/echo',
-                ['nr_http_guard_grant' => 'erp'],
+                ['lf_http_guard_grant' => 'erp'],
             ),
             'grant_invalid',
         );
@@ -432,11 +432,11 @@ final class ProductionTransportTest extends TestCase
                 if ($captured === null) {
                     $captured = $options;
                 } elseif ($replay) {
-                    foreach (['nr_http_guard_envelope', 'nr_http_guard_invocation', 'nr_http_guard_context'] as $key) {
+                    foreach (['lf_http_guard_envelope', 'lf_http_guard_invocation', 'lf_http_guard_context'] as $key) {
                         $options[$key] = $captured[$key];
                     }
                 } else {
-                    $options['nr_http_guard_envelope'] = $captured['nr_http_guard_envelope'];
+                    $options['lf_http_guard_envelope'] = $captured['lf_http_guard_envelope'];
                 }
 
                 return $next($request, $options);
@@ -1163,7 +1163,7 @@ final class ProductionTransportTest extends TestCase
         $before                   = $this->counters();
         $target                   = (new TargetNormalizer())->normalize(new Request('GET', 'http://guard.test:8090/echo'));
         $context                  = $registry->newContext();
-        $plan                     = new \Netresearch\HttpGuard\ConnectionPlan(
+        $plan                     = new \Lufox\HttpGuard\ConnectionPlan(
             $target,
             'GET',
             ['203.0.115.100,10.23.4.12'],
@@ -1172,7 +1172,7 @@ final class ProductionTransportTest extends TestCase
             'synthetic',
             new DateTimeImmutable('2026-10-08T00:00:00Z'),
         );
-        $pin = new ReflectionMethod(\Netresearch\HttpGuard\Transport\TransferLease::class, 'pin');
+        $pin = new ReflectionMethod(\Lufox\HttpGuard\Transport\TransferLease::class, 'pin');
         try {
             $pin->invoke(null, $plan);
             self::fail('Malformed pin accepted');
@@ -1408,8 +1408,8 @@ final class ProductionTransportTest extends TestCase
                     ),
                     'accidental-prefix-rewrite',
                 );
-                $stack->push($boundary, 'nr/http-guard-boundary');
-                $stack->push($terminal, 'nr/http-guard-terminal');
+                $stack->push($boundary, 'lf/http-guard-boundary');
+                $stack->push($terminal, 'lf/http-guard-terminal');
 
                 return new ClientStackConfiguration($stack);
             }
@@ -1435,8 +1435,8 @@ final class ProductionTransportTest extends TestCase
             $ran       = 'nobody';
             $leaf      = static fn (): PromiseInterface => Create::promiseFor(new Response(204));
             $stack     = HandlerStack::create($leaf);
-            $stack->push($pair->boundary, 'nr/http-guard-boundary');
-            $stack->push($pair->terminal, 'nr/http-guard-terminal');
+            $stack->push($pair->boundary, 'lf/http-guard-boundary');
+            $stack->push($pair->terminal, 'lf/http-guard-terminal');
             $stack->push(Middleware::tap(static function () use (&$ran): void {
                 $ran = 'project';
             }), 'project');
@@ -1469,10 +1469,10 @@ final class ProductionTransportTest extends TestCase
         $config   = GuardConfig::fromArray(['mode' => 'observe']);
         $clock    = new TransportClock();
         $registry = new PolicyRegistry($config, $clock);
-        $reporter = new class implements \Netresearch\HttpGuard\DecisionReporterInterface {
+        $reporter = new class implements \Lufox\HttpGuard\DecisionReporterInterface {
             public array $events = [];
 
-            public function report(\Netresearch\HttpGuard\DecisionEvent $event): void
+            public function report(\Lufox\HttpGuard\DecisionEvent $event): void
             {
                 $this->events[] = $event;
             }

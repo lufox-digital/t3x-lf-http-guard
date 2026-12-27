@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Tests\Unit\Transport;
+namespace Lufox\HttpGuard\Tests\Unit\Transport;
 
 use Closure;
 use GuzzleHttp\Handler\MockHandler;
@@ -16,20 +16,20 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
-use Netresearch\HttpGuard\AddressClassifier;
-use Netresearch\HttpGuard\Client\ClientStackConfiguration;
-use Netresearch\HttpGuard\Client\ClientStackProviderInterface;
-use Netresearch\HttpGuard\Client\GuardedClientFactory;
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\NullDecisionReporter;
-use Netresearch\HttpGuard\PolicyEngine;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\PolicyRegistry;
-use Netresearch\HttpGuard\ResolverInterface;
-use Netresearch\HttpGuard\SystemClock;
-use Netresearch\HttpGuard\TargetNormalizer;
-use Netresearch\HttpGuard\Transport\BoundaryMiddleware;
-use Netresearch\HttpGuard\Transport\TerminalGuardMiddleware;
+use Lufox\HttpGuard\AddressClassifier;
+use Lufox\HttpGuard\Client\ClientStackConfiguration;
+use Lufox\HttpGuard\Client\ClientStackProviderInterface;
+use Lufox\HttpGuard\Client\GuardedClientFactory;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\NullDecisionReporter;
+use Lufox\HttpGuard\PolicyEngine;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PolicyRegistry;
+use Lufox\HttpGuard\ResolverInterface;
+use Lufox\HttpGuard\SystemClock;
+use Lufox\HttpGuard\TargetNormalizer;
+use Lufox\HttpGuard\Transport\BoundaryMiddleware;
+use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -53,10 +53,10 @@ final class ClientFactoryContractTest extends TestCase
             'curl',
             'curl_multi',
             'stream_context',
-            'nr_http_guard_context',
-            'nr_http_guard_grant',
-            'nr_http_guard_envelope',
-            'nr_http_guard_invocation',
+            'lf_http_guard_context',
+            'lf_http_guard_grant',
+            'lf_http_guard_envelope',
+            'lf_http_guard_invocation',
             '_curl_retries',
         ] as $key) {
             yield $key . ' present-null' => [$key, null];
@@ -118,9 +118,9 @@ final class ClientFactoryContractTest extends TestCase
                 TerminalGuardMiddleware $terminal,
             ) use (&$history): ClientStackConfiguration {
                 $stack = HandlerStack::create(new MockHandler([new Response(200, [], 'synthetic')]));
-                $stack->push($boundary, 'nr/http-guard-boundary');
+                $stack->push($boundary, 'lf/http-guard-boundary');
                 $stack->push(Middleware::history($history), 'history');
-                $stack->push($terminal, 'nr/http-guard-terminal');
+                $stack->push($terminal, 'lf/http-guard-terminal');
 
                 return new ClientStackConfiguration(
                     $stack,
@@ -183,8 +183,8 @@ final class ClientFactoryContractTest extends TestCase
                 TerminalGuardMiddleware $terminal,
             ) use ($shape): ClientStackConfiguration {
                 $stack = HandlerStack::create();
-                $stack->push($boundary, 'nr/http-guard-boundary');
-                $stack->push($terminal, 'nr/http-guard-terminal');
+                $stack->push($boundary, 'lf/http-guard-boundary');
+                $stack->push($terminal, 'lf/http-guard-terminal');
                 $property = new ReflectionProperty(HandlerStack::class, 'stack');
                 $entries  = $property->getValue($stack);
                 switch ($shape) {
@@ -311,8 +311,8 @@ final class ClientFactoryContractTest extends TestCase
                 TerminalGuardMiddleware $terminal,
             ) use (&$stack, &$assertions): ClientStackConfiguration {
                 $stack = HandlerStack::create(new MockHandler([new Response(200)]));
-                $stack->push($boundary, 'nr/http-guard-boundary');
-                $stack->push($terminal, 'nr/http-guard-terminal');
+                $stack->push($boundary, 'lf/http-guard-boundary');
+                $stack->push($terminal, 'lf/http-guard-terminal');
 
                 return new ClientStackConfiguration(
                     $stack,

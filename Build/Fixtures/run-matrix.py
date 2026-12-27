@@ -107,9 +107,9 @@ def update(fixture):
         print(f'{fixture}/{step}: PASS', flush=True)
 
     def exchange(archive):
-        shutil.rmtree(site / 'typo3conf/ext/nr_http_guard')
+        shutil.rmtree(site / 'typo3conf/ext/lf_http_guard')
         with zipfile.ZipFile(archive) as extension:
-            extension.extractall(site / 'typo3conf/ext/nr_http_guard')
+            extension.extractall(site / 'typo3conf/ext/lf_http_guard')
 
     def containers():
         return {file.name: file.read_bytes() for file in

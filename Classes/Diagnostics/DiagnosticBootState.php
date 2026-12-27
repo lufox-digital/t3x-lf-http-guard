@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Diagnostics;
+namespace Lufox\LfHttpGuard\Diagnostics;
 
 use GuzzleHttp\Promise\PromiseInterface;
-use Netresearch\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PolicyException;
 use Psr\Http\Message\RequestInterface;
 use Symfony\Component\Console\Input\ArgvInput;
 
@@ -70,7 +70,7 @@ final class DiagnosticBootState
             $http = [];
         }
         $http['handler'] = [
-            'nr/http-guard-diagnostic-denial' => static fn (
+            'lf/http-guard-diagnostic-denial' => static fn (
                 callable $next,
             ): callable => static function (RequestInterface $request, array $options) use ($reason): PromiseInterface {
                 throw new PolicyException($reason);
