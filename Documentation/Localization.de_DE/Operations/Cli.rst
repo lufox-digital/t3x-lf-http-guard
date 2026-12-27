@@ -149,12 +149,14 @@ Befehle dieser Seite geben sie als :literal:`message` aus:
     The policy of HTTP Guard is invalid: mode must be enforce, observe or
     disabled. The policy is in
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in
-    config/system/additional.php.
+    config/system/additional.php, without Composer in
+    typo3conf/system/additional.php.
 
 Auf Deutsch: Die Policy von HTTP Guard ist ungültig: mode muss enforce, observe
 oder disabled sein. Die Policy steht in
 :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`, meist in
-:file:`config/system/additional.php`.
+:file:`config/system/additional.php`, ohne Composer in
+:file:`typo3conf/system/additional.php`.
 
 Die Meldung nennt bis zu drei Fehler einer Policy. Alle Befehle außer
 :literal:`legacy-report` geben zusätzlich :literal:`problems` aus, eine Liste
@@ -173,7 +175,7 @@ Ist die Liste leer, ist die Policy gültig. Dann nennt :literal:`message`, was
 sonst falsch ist, zum Beispiel einen Handler in :literal:`HTTP.handler`, der
 nicht aufrufbar ist, die Klasse oder den Service einer anderen Extension an der
 Stelle der Request-Factory von TYPO3 oder einen Service-Container, den TYPO3 aus
-den Dateien von 0.2.0 oder früher gebaut hat; siehe :ref:`installation-update`.
+den Dateien einer früheren Version gebaut hat; siehe :ref:`installation-update`.
 
 :literal:`allowedCidrs#2` ist der zweite Eintrag im Feld
 :literal:`allowedCidrs`. Auch statische Hosts, Profile mit ungültiger ID und
@@ -284,7 +286,7 @@ führt keine DNS-Abfrage aus. Die einzige Option ist
         und :literal:`message`
       - 3
     * - Clients ohne die Handler des Guards oder ein Service-Container aus den
-        Dateien von 0.2.0 oder früher
+        Dateien einer früheren Version
       - :literal:`"registryValid":true,"protected":false,"reasonCode":"configuration_invalid"`
         und :literal:`message`
       - 3
@@ -356,7 +358,7 @@ Option ist :literal:`--fail-on-warning`; siehe :ref:`operations-warnings`.
 .. code-block:: json
     :caption: Ausgabe für eine Policy mit falschem Modus, Exitcode 3
 
-    {"decision":"deny","reasonCode":"configuration_invalid","httpSent":false,"diagnosticOnly":true,"message":"The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. The policy is in $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php.","problems":["mode must be enforce, observe or disabled"]}
+    {"decision":"deny","reasonCode":"configuration_invalid","httpSent":false,"diagnosticOnly":true,"message":"The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. The policy is in $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php, without Composer in typo3conf/system/additional.php.","problems":["mode must be enforce, observe or disabled"]}
 
 Den Weg zurück von einer ungültigen Policy beschreibt
 :ref:`configuration-recovery`. Ein überfälliges Review eines Endpunktprofils

@@ -238,7 +238,8 @@ final class MiddlewareRegistryContractTest extends TestCase
         yield 'other mode' => [['mode' => 'observe'], RegistrationMessage::EARLY_POLICY];
         yield 'further address' => [['deniedCidrs' => ['8.8.4.4/32']], RegistrationMessage::EARLY_POLICY];
         yield 'invalid policy' => [['mode' => 'open'], 'The policy of HTTP Guard is invalid: mode must be '];
-        yield 'no policy' => [null, RegistrationMessage::EARLY_POLICY];
+        yield 'no policy' => [[], RegistrationMessage::EARLY_POLICY];
+        yield 'key without a value' => [null, 'The policy of HTTP Guard is invalid: policy has no value '];
     }
 
     public function testAPolicyThatIsSetAgainWithTheSameMeaningIsAccepted(): void
@@ -249,6 +250,46 @@ final class MiddlewareRegistryContractTest extends TestCase
         self::assertTrue($this->fixture->loader->isCurrent());
         $this->fixture->middleware->bootCompleted();
         $this->fixture->middleware->assertValid();
+    }
+
+    /** TYPO3 boots a second container when it sets up an extension: a part of the policy under the former key counts there as well. */
+    public function testALaterChangeUnderTheFormerKeyIsNoticed(): void
+    {
+        $this->fixture                                          = new AdapterRuntimeFixture(register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'];
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->bootCompleted();
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']['deniedCidrs'] = ['203.0.113.0/24'];
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('configuration_invalid');
+        $this->fixture->middleware->bootCompleted();
+    }
+
+    /** An extension can make the guard read the policy in its ext_localconf.php, before the one of another extension adds a part. */
+    public function testAPartThatTheFormerKeyGetsAfterTheFirstUseOfThePolicyIsNoticed(): void
+    {
+        $this->fixture                                          = new AdapterRuntimeFixture(register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = ['deniedCidrs' => ['203.0.113.0/24']];
+        $before                                                 = $GLOBALS['TYPO3_CONF_VARS'];
+        try {
+            $this->fixture->middleware->bootCompleted();
+            self::fail('The guard must not start without the rules of the project.');
+        } catch (PolicyException $exception) {
+            self::assertSame('configuration_invalid', $exception->reasonCode());
+        }
+        self::assertSame($before, $GLOBALS['TYPO3_CONF_VARS']);
+    }
+
+    /** The remedy that the message names: additional.php sets the option before any extension can use the guard. */
+    public function testAPartThatThePolicyHadAtItsFirstUseMayComeLaterUnderTheFormerKey(): void
+    {
+        $part                                                   = ['deniedCidrs' => ['203.0.113.0/24']];
+        $this->fixture                                          = new AdapterRuntimeFixture($part, register: false);
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = $part;
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->bootCompleted();
+        $this->fixture->middleware->assertValid();
+        self::assertSame(['203.0.113.0/24'], $this->fixture->config->data['deniedCidrs']);
     }
 
     #[DataProvider('guardSides')]

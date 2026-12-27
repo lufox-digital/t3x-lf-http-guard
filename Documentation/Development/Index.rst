@@ -196,12 +196,12 @@ lines first. Up to ten changed lines get an annotation in the pull request.
 The list decides nothing; a mutant that changes nothing needs no test.
 
 When no production PHP remains to be measured, the workflow records an explicit
-skipped mutation measurement.
-Unit and native behavior still run; that skip establishes no mutation score.
-Scheduled runs, pushes to :literal:`main` and manual dispatch retain the
-complete :file:`Classes/` scope without changed-file selection. Full alpha
-qualification is recorded separately with its actual measured score and source
-binding; configuring the threshold does not establish that it passed.
+skipped mutation measurement. Unit and native behavior still run; that skip
+establishes no mutation score. Scheduled runs, pushes to :literal:`main` and
+manual dispatch retain the complete :file:`Classes/` scope without changed-file
+selection. Full alpha qualification is recorded separately with its actual
+measured score and source binding; configuring the threshold does not establish
+that it passed.
 
 When no unit or transport test runs any of the selected classes, Infection ends
 successfully without a report. The workflow then fails and names the classes. An

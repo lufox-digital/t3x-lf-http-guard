@@ -94,7 +94,8 @@ Prüfung.
 | --- | --- |
 | Zweck | Egress-Kontrolle und SSRF-Schutz für ausgehende HTTP- und HTTPS-Anfragen einer TYPO3-Installation; gebundene Clients für FTP, SSH, TCP und TLS |
 | Extension-Schlüssel und Paket | `lf_http_guard`, Composer-Paket `lufox/lf-http-guard` |
-| Release-Status | Version 0.2.1, eine Alpha-Version zur Evaluierung. Diese Seite beschreibt den aktuellen Stand des Repositorys; [was bis 0.2.0 anders ist](Documentation/Localization.de_DE/Security/Index.rst#security-versions), steht im Handbuch |
+| Früherer Name | `nr_http_guard`, Composer-Paket `netresearch/nr-http-guard`, für die Releases der Reihen 0.1 und 0.2; siehe [Umstieg](Documentation/Localization.de_DE/Installation/Renaming.rst) |
+| Release-Status | Version 0.3.0, eine Alpha-Version zur Evaluierung. Diese Seite beschreibt den aktuellen Stand des Repositorys; [was bis 0.3.0 anders ist](Documentation/Localization.de_DE/Security/Index.rst#security-versions), steht im Handbuch |
 | Unterstützte Versionen | TYPO3 13.4 LTS und 14.3 LTS, PHP 8.2 oder neuer, Guzzle 7 und 8; siehe [Voraussetzungen](#voraussetzungen) |
 | Geschützte Pfade | Die `RequestFactory` von TYPO3 nach der Registrierung, gebundene PSR-18-Clients, Public Fetch und die Clients der Verbindungsprofile |
 | Modi | `enforce` (Standard, blockiert), `observe` (meldet, sendet abgelehnte Anfragen trotzdem) und `disabled` |
@@ -119,18 +120,20 @@ Prüfung.
 
 ### Composer-Projekte
 
-Die veröffentlichte 0.2-Reihe von
+Die Extension von
 [Packagist](https://packagist.org/packages/lufox/lf-http-guard)
 installieren:
 
 ```bash
-composer require lufox/lf-http-guard:^0.2.1
+composer require lufox/lf-http-guard:^0.3
 ```
 
-Composer registriert die Extension automatisch. In einem neuen Projekt brechen
-Versionen bis 0.1.5 den Befehl `typo3 setup` ab; wie es dann weitergeht,
-beschreibt die
+Composer registriert die Extension automatisch. Lehnt es den Befehl ab, weil die
+Lock-Datei ein älteres Guzzle enthält, helfen die beiden Befehle in der
 [Installationsanleitung](Documentation/Localization.de_DE/Installation/Index.rst).
+Eine Installation von `nr_http_guard`, so der frühere Name der Reihen 0.1 und
+0.2, erhält kein Update auf den neuen Namen: [Umstieg von nr_http_guard auf
+lf_http_guard](Documentation/Localization.de_DE/Installation/Renaming.rst).
 
 ### Klassisches TYPO3
 
@@ -194,7 +197,7 @@ Extension sie gesendet hat, wohin sie gingen und was zu tun ist. Es umfasst
 HTTP-Anfragen und die Verbindungen der Verbindungsprofile. Seine Listen nennen
 die Zahlen je Extension, Ziel und Profil, bei Extensions und Zielen mit einer
 Einstufung des Risikos und deren Gründen, und lassen sich als CSV exportieren.
-Versionen bis 0.2.0 enthalten das Modul nicht.
+Versionen bis 0.3.0 enthalten das Modul nicht.
 
 - **Standardmäßig ausgeschaltet.** Das Modul zeichnet nichts auf, bis ein
   Administrator die Extension-Einstellung `statisticsEnabled` einschaltet.
@@ -217,7 +220,7 @@ Schaltzentrale](Documentation/Localization.de_DE/ControlCenter/Index.rst).
 Der [Entwicklerleitfaden](Documentation/Localization.de_DE/DeveloperGuide/Index.rst)
 und seine [Rezepte](Documentation/Localization.de_DE/DeveloperGuide/HowTo.rst)
 erklären diese Beispiele ausführlich. Sie wurden zuletzt am 26. Dezember 2026
-mit dem Code des Commits `a2c7cf3` ausgeführt, mit TYPO3 13.4 und Guzzle 7 und
+mit dem Code des Commits `032554d` ausgeführt, mit TYPO3 13.4 und Guzzle 7 und
 mit TYPO3 14.3 und Guzzle 8.
 
 ### Öffentliche Ziele: Bestehender Code funktioniert weiter
@@ -422,7 +425,7 @@ nennt die
 
 ## Sicherheit und Release-Status
 
-Version 0.2.1 ist eine Alpha-Version zur Evaluierung. Weder eine menschliche
+Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Weder eine menschliche
 Sicherheitsprüfung noch ein Pilotbetrieb bei einem Betreiber ist abgeschlossen;
 beide werden vor einem Produktivbetrieb empfohlen. Wie Änderungen in der
 Alpha-Phase geprüft werden, beschreibt [SECURITY.de.md](SECURITY.de.md).

@@ -487,9 +487,9 @@ Optionale nr-vault-Migration
 nr-vault ist eine eigenständige TYPO3-Extension, die API-Schlüssel,
 Zugangsdaten und andere Secrets speichert. HTTP Guard liest sie nicht und
 prüft die Anfragen von nr-vault nicht automatisch. Der historische
-Referenzpatch ist für seinen aufgezeichneten nr-vault-Quellstand vorgesehen
-und muss im Projekt gezielt integriert werden. Er setzt auch den damaligen
-Stand von HTTP Guard voraus: Er ruft :php:`PolicyEngine::hostAllowed()` auf,
+Referenzpatch ist für seinen aufgezeichneten nr-vault-Quellstand vorgesehen,
+verwendet die früheren Namespaces von HTTP Guard und muss im Projekt gezielt
+integriert werden. Er ruft außerdem :php:`PolicyEngine::hostAllowed()` auf,
 und diese Methode gibt es nicht mehr. Resource-Origin und OAuth-Token-Origin
 benötigen jeweils eigene gebundene Clients und gegebenenfalls eigene Profile.
 Die Freigabe für eine öffentliche Resource gilt nicht für einen privaten

@@ -106,16 +106,24 @@ automatically.
         request of :php:`RequestFactory` or of the container's HTTP client
         before the guard is registered, another extension that replaces the
         :php:`RequestFactory`, or a request factory that code created with a
-        client factory class of its own. Only from :literal:`doctor`: the client
-        factory in the container creates clients without the handlers of the
-        guard, or none at all, or the service container still comes from the
-        files of 0.2.0 or earlier.
+        client factory class of its own. Also a policy without a value, or one
+        that lacks an option of the former key :literal:`nr_http_guard` or sets
+        it differently. Only from :literal:`doctor`: the client factory in the
+        container creates clients without the handlers of the guard, or none at
+        all, or the service container still comes from the files of an earlier
+        version.
       - Read the message: it names the cause; see
-        :ref:`operations-invalid-configuration`. Send a request that comes too
-        early after TYPO3 has booted; :ref:`security-coverage` names the entry
-        that a listener for the :php:`BootCompletedEvent` needs. If only
+        :ref:`operations-invalid-configuration`. After an update, first take the
+        steps in :ref:`installation-update`. For the former key,
+        :ref:`rename-lufox-refusal` says where the options are listed and what
+        to do. Send a request that comes too early after TYPO3 has booted, and
+        add a handler earlier when a listener for the :php:`BootCompletedEvent`
+        adds it; :ref:`security-coverage` names the entries for both. After the
+        switch from the former names, such a listener can run at another time
+        than before; see step 5 of :ref:`rename-lufox-steps`. If only
         :literal:`typo3 setup` fails, the cause up to version 0.1.5 is HTTP
-        Guard itself; see :ref:`installation-composer`. In later versions,
+        Guard itself; see
+        :ref:`developer-troubleshooting-configuration-invalid`. In later versions,
         check whether an :file:`ext_localconf.php` does not tolerate running
         twice, for example because it assigns the whole array
         :literal:`HTTP.handler` instead of adding a key, or changes the policy

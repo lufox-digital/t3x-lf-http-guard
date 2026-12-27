@@ -122,7 +122,7 @@ final class GuardHealthTest extends TestCase
         $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = ['mode' => 'sometimes'];
 
         $cause = 'The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. The policy is in '
-            . "\$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php.";
+            . "\$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php, without Composer in typo3conf/system/additional.php.";
         self::assertSame(array_replace(self::UNKNOWN, ['reasonCode' => 'configuration_invalid', 'cause' => $cause]), (new GuardHealth($this->service()))->report());
     }
 

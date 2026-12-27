@@ -127,6 +127,10 @@ Mode and addresses
 
     Example: :php:`'deniedCidrs' => ['10.99.0.0/16', 'fd12:3456:789a::/48']`.
 
+    TYPO3 reads the whole list in every request and for almost every command.
+    With 1,000 networks, this and the first check take about 7 ms together, so
+    combine adjacent networks in a long list.
+
 .. confval:: endpoints
     :name: endpoints
     :type: map<string, array>
@@ -256,7 +260,7 @@ Redirects and TLS
         keep a project-specific :literal:`HTTP.allow_redirects` that permits
         redirects produce that event.
 
-    Up to version 0.2.0 each RequestFactory request that keeps TYPO3's default
+    Up to version 0.3.0 each RequestFactory request that keeps TYPO3's default
     produces this event as well when the value is from 1 to 4, up to version
     0.1.5 also when it is 0.
 

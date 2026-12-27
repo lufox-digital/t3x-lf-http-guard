@@ -115,16 +115,25 @@ HTTP-Client senden.
         HTTP-Clients aus dem Container, bevor der Guard registriert ist,
         eine andere Extension, die die :php:`RequestFactory` ersetzt, oder
         eine Request-Factory, die Code mit einer eigenen Client-Factory-Klasse
-        erzeugt hat. Nur von :literal:`doctor`: Die Client-Factory im Container
-        erzeugt Clients ohne die Handler des Guards oder gar keine, oder der
-        Service-Container stammt noch aus den Dateien von 0.2.0 oder früher.
+        erzeugt hat. Auch eine Policy ohne Wert oder eine, in der eine Option des
+        früheren Schlüssels :literal:`nr_http_guard` fehlt oder einen anderen Wert
+        hat. Nur von :literal:`doctor`: Die Client-Factory im Container erzeugt
+        Clients ohne die Handler des Guards oder gar keine, oder der
+        Service-Container stammt noch aus den Dateien einer früheren Version.
       - Die Meldung lesen: Sie nennt die Ursache; siehe
-        :ref:`operations-invalid-configuration`. Eine Anfrage, die zu früh
-        kommt, erst nach dem Start von TYPO3 senden; :ref:`security-coverage`
-        nennt den Eintrag, den ein Listener für das :php:`BootCompletedEvent`
-        braucht. Scheitert nur :literal:`typo3 setup`, ist bis Version 0.1.5
-        HTTP Guard selbst die Ursache; siehe :ref:`installation-composer`. In
-        späteren Versionen prüfen, ob eine :file:`ext_localconf.php` es nicht
+        :ref:`operations-invalid-configuration`. Nach einem Update zuerst die
+        Schritte unter :ref:`installation-update` ausführen. Für den früheren
+        Schlüssel nennt :ref:`rename-lufox-refusal`, wo die Optionen aufgelistet
+        werden, und die Abhilfe. Eine Anfrage, die zu früh kommt, erst nach dem
+        Start von TYPO3 senden, und einen Handler, den ein Listener für das
+        :php:`BootCompletedEvent` ergänzt, früher ergänzen:
+        :ref:`security-coverage` nennt die Einträge für beides. Nach dem Umstieg
+        von den früheren Namen kann ein solcher Listener zu einem anderen
+        Zeitpunkt laufen als vorher; siehe Schritt 5 in
+        :ref:`rename-lufox-steps`. Scheitert nur :literal:`typo3 setup`, ist bis
+        Version 0.1.5 HTTP Guard selbst die Ursache; siehe
+        :ref:`developer-troubleshooting-configuration-invalid`. In späteren
+        Versionen prüfen, ob eine :file:`ext_localconf.php` es nicht
         verträgt, zweimal zu laufen, zum Beispiel weil sie das ganze Array
         :literal:`HTTP.handler` zuweist, statt einen Schlüssel zu ergänzen, oder
         die Policy beim zweiten Lauf mit :php:`array_merge_recursive()`

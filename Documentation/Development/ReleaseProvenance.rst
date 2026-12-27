@@ -38,24 +38,26 @@ Verify a downloaded release
 
 Download the payloads and bundles, then verify signatures before trusting
 the checksum file. Cosign and GitHub CLI are external verification tools;
-these commands do not install or execute the extension archive.
+these commands do not install or execute the extension archive. The file names
+of the versions before 0.3.0 begin with :literal:`nr-http-guard`, those of
+later versions with :literal:`lf-http-guard`.
 
 .. code-block:: bash
-    :caption: Download the assets of v0.1.5
+    :caption: Download the assets of v0.2.1
 
-    gh release download v0.1.5 \
+    gh release download v0.2.1 \
         --repo lufox-digital/t3x-lf-http-guard \
-        --dir http-guard-0.1.5
-    cd http-guard-0.1.5
+        --dir http-guard-0.2.1
+    cd http-guard-0.2.1
 
 .. code-block:: bash
     :caption: Verify the ZIP and signed checksum manifest
 
     cosign verify-blob \
-        --bundle nr-http-guard-0.1.5.zip.sigstore.json \
+        --bundle nr-http-guard-0.2.1.zip.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
         --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-        nr-http-guard-0.1.5.zip
+        nr-http-guard-0.2.1.zip
     cosign verify-blob \
         --bundle checksums.txt.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
@@ -66,6 +68,18 @@ these commands do not install or execute the extension archive.
 Repeat the blob-signature command for the TAR and each SBOM with that
 payload's own filename and bundle. A checksum match by itself does not
 establish the signer's identity.
+
+The attestations of the versions 0.1.5 to 0.2.1 name the former address of the
+repository, :literal:`lufox-digital/typo3_http_guard`. Check them with
+:literal:`--owner lufox-digital`, because :literal:`--repo` refuses them:
+
+.. code-block:: bash
+    :caption: Verify the attestation of version 0.2.1
+
+    gh attestation verify nr-http-guard-0.2.1.zip \
+        --owner lufox-digital \
+        --cert-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
+        --source-ref refs/tags/v0.2.1
 
 Versions up to 0.1.4 were published before the organization was renamed
 on 4 December 2026. Their certificates name the old signer identity
@@ -103,6 +117,8 @@ code while treating the old release source only as data. The exact
 verification logic is in
 `release.yml
 <https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
+It can be repeated for version 0.1.5 and later ones. It now refuses the versions
+0.1.1 to 0.1.4, because their runs and signatures name the former organization.
 
 .. _release-provenance-scope:
 
@@ -124,7 +140,7 @@ audit output and CycloneDX SBOM of each graph are artifacts of the run, which
 GitHub deletes after 14 days. See :ref:`dependency-report-current`.
 
 A successful provenance check does not prove TER, Packagist or hosted
-manual publication. Registry publication for 0.1.1 is recorded separately.
-The English and German manuals are publicly available, verified on
-18 October 2026; see :ref:`reconciliation-alpha`. No human security review,
-operator pilot or OpenSSF level is implied by artifact signatures.
+manual publication. Registry publication for 0.1.1 is recorded separately. The
+state of the online manual is recorded separately as well; see
+:ref:`reconciliation-alpha`. No human security review, operator pilot or OpenSSF
+level is implied by artifact signatures.

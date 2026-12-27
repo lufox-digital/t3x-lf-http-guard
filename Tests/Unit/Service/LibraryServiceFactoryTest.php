@@ -132,9 +132,9 @@ final class LibraryServiceFactoryTest extends TestCase
     public function testALogWriterThatCannotBeCreatedCostsOnlyTheEntry(): void
     {
         $GLOBALS['TYPO3_CONF_VARS']['LOG']['Lufox']['HttpGuard']['writerConfiguration'] = [LogLevel::WARNING => [FactoryUnavailableWriter::class => []]];
-        FactoryUnavailableWriter::$available                                                  = false;
-        FactoryUnavailableWriter::$records                                                    = [];
-        $reporter                                                                             = (new LibraryServiceFactory(new LogManager()))->reporter(GuardConfig::fromArray([]), new SystemClock());
+        FactoryUnavailableWriter::$available                                            = false;
+        FactoryUnavailableWriter::$records                                              = [];
+        $reporter                                                                       = (new LibraryServiceFactory(new LogManager()))->reporter(GuardConfig::fromArray([]), new SystemClock());
         self::assertInstanceOf(DecisionReporter::class, $reporter);
         $reporter->report($this->event('deny'));
         self::assertSame(1, $reporter->loggerFailureCount());

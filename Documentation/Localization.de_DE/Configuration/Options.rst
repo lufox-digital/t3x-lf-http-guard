@@ -162,6 +162,10 @@ Modus und Adressen
 
     Beispiel: :php:`'deniedCidrs' => ['10.99.0.0/16', 'fd12:3456:789a::/48']`.
 
+    TYPO3 liest die ganze Liste bei jeder Anfrage und fast jedem Befehl. Mit
+    1.000 Netzen dauert das zusammen mit der ersten Prüfung etwa 7 ms, in einer
+    langen Liste deshalb benachbarte Netze zusammenfassen.
+
 .. confval:: endpoints
     :name: endpoints
     :type: map<string, array>
@@ -300,7 +304,7 @@ Redirects und TLS
         Einstellung :literal:`HTTP.allow_redirects` behalten, die Redirects
         erlaubt.
 
-    Bis Version 0.2.0 erzeugt außerdem jede RequestFactory-Anfrage, die den
+    Bis Version 0.3.0 erzeugt außerdem jede RequestFactory-Anfrage, die den
     TYPO3-Standard behält, dieses Ereignis, wenn der Wert von 1 bis 4 reicht,
     bis Version 0.1.5 auch bei 0.
 

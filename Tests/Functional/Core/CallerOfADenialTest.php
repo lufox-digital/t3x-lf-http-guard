@@ -38,7 +38,7 @@ final class CallerOfADenialTest extends FunctionalTestCase
             'purpose'      => 'Test',
             'owner'        => 'Test',
         ]]]],
-        'LOG' => ['Netresearch' => ['HttpGuard' => [
+        'LOG' => ['Lufox' => ['HttpGuard' => [
             'writerConfiguration'    => [LogLevel::WARNING => [FileWriter::class => ['logFile' => self::LOG]]],
             'processorConfiguration' => [LogLevel::WARNING => [IntrospectionProcessor::class => ['appendFullBackTrace' => true]]],
         ]]],

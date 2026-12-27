@@ -145,7 +145,8 @@ commands of this page output it as :literal:`message`:
     The policy of HTTP Guard is invalid: mode must be enforce, observe or
     disabled. The policy is in
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in
-    config/system/additional.php.
+    config/system/additional.php, without Composer in
+    typo3conf/system/additional.php.
 
 The message names up to three mistakes of a policy. All of these commands
 except :literal:`legacy-report` also output :literal:`problems`, a list of all
@@ -164,7 +165,7 @@ If the list is empty, the policy is valid. Then :literal:`message` names what
 else is wrong, for example a handler in :literal:`HTTP.handler` that is not
 callable, the class or service of another extension that takes the place of
 TYPO3's request factory, or a service container that TYPO3 built from the files
-of 0.2.0 or earlier; see :ref:`installation-update`.
+of an earlier version; see :ref:`installation-update`.
 
 :literal:`allowedCidrs#2` is the second entry of the field
 :literal:`allowedCidrs`. Static hosts, profiles with an invalid ID and unknown
@@ -272,7 +273,7 @@ Its only option is :literal:`--fail-on-warning`; see
         and :literal:`message`
       - 3
     * - Clients without the handlers of the guard, or a service container from
-        the files of 0.2.0 or earlier
+        the files of an earlier version
       - :literal:`"registryValid":true,"protected":false,"reasonCode":"configuration_invalid"`
         and :literal:`message`
       - 3
@@ -342,7 +343,7 @@ endpoint and connection profiles and warnings. Its only option is
 .. code-block:: json
     :caption: Output for a policy with a wrong mode, exit code 3
 
-    {"decision":"deny","reasonCode":"configuration_invalid","httpSent":false,"diagnosticOnly":true,"message":"The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. The policy is in $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php.","problems":["mode must be enforce, observe or disabled"]}
+    {"decision":"deny","reasonCode":"configuration_invalid","httpSent":false,"diagnosticOnly":true,"message":"The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. The policy is in $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in config/system/additional.php, without Composer in typo3conf/system/additional.php.","problems":["mode must be enforce, observe or disabled"]}
 
 :ref:`configuration-recovery` describes the way back from an invalid policy.
 An overdue review of an endpoint profile appears as

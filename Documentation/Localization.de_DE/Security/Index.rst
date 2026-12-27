@@ -204,14 +204,16 @@ Durchsetzung am tatsächlichen Transport.
 Alpha-Status
 ============
 
-Version 0.2.1 ist eine Alpha-Version zur Evaluierung. In der Alpha-Phase
-erfordern Entwicklung und Merges unabhängige Agentenreviews, behobene Befunde
-und erfolgreiche einschlägige Prüfungen. Eine zusätzliche menschliche
-Freigabe oder ein Pilotbetrieb bei einem Betreiber ist dafür nicht
-erforderlich. Weder eine menschliche Sicherheitsprüfung noch ein Pilotbetrieb
-ist abgeschlossen; beide werden für die Bewertung eines Produktivbetriebs
-weiterhin empfohlen. Den genauen Stand der Prüfungen und die Grenzen der
-externen Veröffentlichung beschreibt :ref:`assessment-reconciliation`.
+Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Die Releases der Reihen 0.1
+und 0.2 tragen den früheren Namen :literal:`nr_http_guard` und erhalten ab 0.3.0
+keine Sicherheitskorrekturen; siehe :ref:`rename-lufox`. In der Alpha-Phase
+erfordern Entwicklung und Merges unabhängige Agentenreviews, behobene Befunde und
+erfolgreiche einschlägige Prüfungen. Eine zusätzliche menschliche Freigabe oder
+ein Pilotbetrieb bei einem Betreiber ist dafür nicht erforderlich. Weder eine
+menschliche Sicherheitsprüfung noch ein Pilotbetrieb ist abgeschlossen; beide
+werden für die Bewertung eines Produktivbetriebs weiterhin empfohlen. Den genauen
+Stand der Prüfungen und die Grenzen der externen Veröffentlichung beschreibt
+:ref:`assessment-reconciliation`.
 
 .. _security-audit:
 
@@ -266,16 +268,18 @@ So wird eine Anfrage geprüft
 
 .. _security-versions:
 
-Unterschiede in Versionen bis 0.2.0
+Unterschiede in Versionen bis 0.3.0
 ===================================
 
-Dieses Handbuch beschreibt den aktuellen Stand des Repositorys. Die beiden
+Dieses Handbuch beschreibt den aktuellen Stand des Repositorys. Die drei
 folgenden Listen nennen die wichtigsten Abweichungen der veröffentlichten
-Versionen. Das :ref:`changelog` beschreibt jede Änderung.
+Versionen; das :ref:`changelog` beschreibt jede Änderung. Versionen bis 0.2.1
+tragen den früheren Namen :literal:`nr_http_guard`; den Umstieg beschreibt
+:ref:`rename-lufox`.
 
-.. _security-versions-020:
+.. _security-versions-030:
 
-Versionen bis 0.2.0
+Versionen bis 0.3.0
 -------------------
 
 Diese Punkte gelten für jede veröffentlichte Version:
@@ -301,19 +305,9 @@ Diese Punkte gelten für jede veröffentlichte Version:
     diese Versionen außerdem jede RequestFactory-Anfrage, die den TYPO3-Standard
     behält, als :literal:`unverifiable` mit :literal:`redirect_forbidden`,
     obwohl der Durchsetzungsmodus sie sendet.
-*   **Request-Factorys anderer Pakete.** Zeigt der Service
-    :php:`Psr\Http\Message\RequestFactoryInterface` durch eine Extension auf
-    eine andere Factory, etwa :php:`GuzzleHttp\Psr7\HttpFactory`, startet TYPO3
-    nicht: Jede Seite und fast jeder Befehl endet mit
-    :literal:`configuration_invalid`, in jedem Modus.
 *   **Fragmente.** Diese Versionen lehnen eine URL mit einem Fragment wie
     :literal:`#preise` mit :literal:`invalid_target` ab und einen Redirect auf
     eine solche URL mit :literal:`redirect_forbidden`.
-*   **URLs in Optionen, die eine Datei nennen.** Steht in :literal:`verify`,
-    :literal:`cert`, :literal:`ssl_key` oder :literal:`sink` eine URL mit
-    :literal:`ftp://`, meldet PHP sich an deren Server an, um die Datei
-    anzusehen. Diese Versionen prüfen diesen Server nicht. Diese Optionen nicht
-    aus fremden Eingaben übernehmen.
 *   **Public Fetch.** Diese Versionen begrenzen weder die Größe noch die Dauer
     der Antwort, und :php:`fetch()` hat keinen Parameter für Grenzen. Einen
     endlichen Wert für :literal:`HTTP.timeout` setzen und die Größe nach dem
@@ -352,16 +346,37 @@ Diese Punkte gelten für jede veröffentlichte Version:
     :literal:`configuration_invalid`. Den Befehl direkt ausführen, zum Beispiel
     über die Cron-Tabelle des Systems. Auch dort bewertet die Policy seine
     Anfragen.
+*   **Lange Netzlisten.** Mit vielen Einträgen in :literal:`deniedCidrs` brauchen
+    diese Versionen für jede Anfrage deutlich mehr Zeit: etwa 0,1 Sekunden mit
+    1.000 Netzen und mehr als 2 Sekunden mit 5.000. Benachbarte Netze
+    zusammenfassen.
 *   **Schaltzentrale.** Diese Versionen enthalten weder das Backend-Modul noch
     :literal:`http-guard:statistics-prune` und speichern keine Zähler.
+
+.. _security-versions-020:
+
+Versionen bis 0.2.0
+-------------------
+
+Diese Punkte behebt Version 0.2.1:
+
+*   **Request-Factorys anderer Pakete.** Zeigt der Service
+    :php:`Psr\Http\Message\RequestFactoryInterface` durch eine Extension auf
+    eine andere Factory, etwa :php:`GuzzleHttp\Psr7\HttpFactory`, startet TYPO3
+    nicht: Jede Seite und fast jeder Befehl endet mit
+    :literal:`configuration_invalid`, in jedem Modus.
+*   **URLs in Optionen, die eine Datei nennen.** Steht in :literal:`verify`,
+    :literal:`cert`, :literal:`ssl_key` oder :literal:`sink` eine URL mit
+    :literal:`ftp://`, meldet PHP sich an deren Server an, um die Datei
+    anzusehen. Diese Versionen prüfen diesen Server nicht. Diese Optionen nicht
+    aus fremden Eingaben übernehmen.
 
 .. _security-versions-015:
 
 Versionen bis 0.1.5
 -------------------
 
-Diese Punkte behebt Version 0.2.0. Das Update beschreibt
-:ref:`installation-update`.
+Diese Punkte behebt Version 0.2.0:
 
 *   **Adressfamilie.** Ist :literal:`force_ip_resolve` für eine Anfrage oder
     in den HTTP-Einstellungen von TYPO3 gesetzt, können diese Versionen mit
@@ -451,7 +466,8 @@ Diese Punkte behebt Version 0.2.0. Das Update beschreibt
     nur, wenn sie ihn nicht erlaubt. Protokolliert der Guard auch erlaubte
     Anfragen, enden die Aufrufe nicht.
 *   **Neue Projekte.** :literal:`typo3 setup` scheitert, solange die Extension
-    installiert ist; siehe :ref:`installation-composer`.
+    installiert ist; siehe
+    :ref:`developer-troubleshooting-configuration-invalid`.
 
 .. _security-details:
 

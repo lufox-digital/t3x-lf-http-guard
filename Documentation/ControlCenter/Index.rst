@@ -187,7 +187,7 @@ Troubleshooting
         - An extension or the project has changed the request handlers of the
           guard or replaced its RequestFactory or TYPO3's client factory, TYPO3
           cannot create an HTTP client with its HTTP settings, or its service
-          container still comes from the files of 0.2.0 or earlier; see
+          container still comes from the files of an earlier version; see
           :ref:`installation-update`. The box names the handler, the class, the
           settings or the steps to take. The check runs in the web request of
           the module. The command :literal:`http-guard:doctor` finds nothing if

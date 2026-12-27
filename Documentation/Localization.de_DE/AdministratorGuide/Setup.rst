@@ -213,7 +213,7 @@ Reihenfolge startet die Extension im Modus :literal:`enforce`:
 .. code-block:: bash
     :caption: Die Extension nach der Policy installieren
 
-    composer require lufox/lf-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -328,7 +328,8 @@ Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:
         :ref:`developer-troubleshooting-configuration-invalid`. Ist die Datei
         :file:`ext_localconf_<hash>.php` im Cache von TYPO3, nennt der Kommentar
         über der Zeile die Extension. Versionen bis 0.1.5 melden dieses Ereignis
-        nicht, Version 0.2.0 nur für Anfragen nach dem Start von TYPO3.
+        nicht, die Versionen 0.2.0 bis 0.3.0 nur für Anfragen nach dem Start von
+        TYPO3.
     * - :literal:`would_deny redirect_forbidden`
       - Das Ziel hat mit einem Redirect geantwortet, den der
         Durchsetzungsmodus ablehnt, und die Anfrage ist ihm gefolgt.
@@ -347,7 +348,7 @@ Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:
         fünf. Mit dem Standardwert 5 von :literal:`redirects.max` erzeugen nur
         Werte über fünf dieses Ereignis; die Option :literal:`true` und ein
         Array ohne :literal:`max` bleiben dann unsichtbar; siehe Schritt 5.
-        Bis Version 0.2.0 erzeugt außerdem jede RequestFactory-Anfrage, die den
+        Bis Version 0.3.0 erzeugt außerdem jede RequestFactory-Anfrage, die den
         TYPO3-Standard behält, das Ereignis, wenn der Wert von 1 bis 4 reicht,
         bis Version 0.1.5 auch bei 0.
 
@@ -364,7 +365,7 @@ Jede Zeile erfordert vor der Umstellung auf enforce eine Maßnahme:
     Staging-System testen. Siehe :ref:`security-redirects`.
 
 Bei einem abgelehnten Redirect zeigt der Befehl den Server, der ihn gesendet
-hat, nicht das Ziel des Redirects. In Versionen bis 0.2.0 enthalten Ereignisse
+hat, nicht das Ziel des Redirects. In Versionen bis 0.3.0 enthalten Ereignisse
 zu Anfrageoptionen, einem Proxy oder Redirects bei HTTP-Anfragen keinen Host;
 dort zeigen Datei und Zeile des Aufrufers, zu welcher Anfrage sie gehören. Nach
 jeder Änderung der Policy das System erneut benutzen: Der Befehl zeigt dann nur
@@ -476,15 +477,17 @@ Extension und den Dependency-Lock gemeinsam wiederherstellen. Eine Version vor
 :php:`ConnectionClientFactoryInterface` nicht; :ref:`installation-update` nennt,
 was vorher zu ändern ist. Danach PHP-FPM neu laden und die Caches leeren, in der
 Reihenfolge unter :ref:`installation-update`, alle langlebigen Worker neu starten
-und die drei Testanfragen aus Schritt 5 wiederholen. In einer Installation ohne Composer den Cronjob des
-TYPO3-Schedulers anhalten und den ganzen Ordner der Extension ersetzen. Die
-Website antwortet dann mit HTTP 500, bis die Caches geleert sind; siehe
-:ref:`installation-update`. Auch der Wechsel des Modus auf :literal:`observe`
-oder :literal:`disabled` ist möglich, entfernt aber den Schutz: Das System bis
-zur nächsten Umstellung als ungeschützt behandeln. :literal:`http-guard:doctor`
-endet dann mit dem Exitcode 2 oder, wenn etwas anderes ungültig ist, mit 3. Der
-Modus ändert nicht die Kontrollen anderer Extensions, zum Beispiel die von
-nr-vault.
+und die drei Testanfragen aus Schritt 5 wiederholen. In einer Installation ohne
+Composer den Cronjob des TYPO3-Schedulers anhalten und den ganzen Ordner der
+Extension ersetzen. Die Website kann dann mit HTTP 500 antworten, bis die Caches
+geleert sind. Der Weg zurück zum früheren Namen der Extension hat eine eigene
+Reihenfolge; siehe :ref:`rename-lufox-back`.
+
+Auch der Wechsel des Modus auf :literal:`observe` oder :literal:`disabled` ist
+möglich, entfernt aber den Schutz: Das System bis zur nächsten Umstellung als
+ungeschützt behandeln. :literal:`http-guard:doctor` endet dann mit dem Exitcode
+2 oder, wenn etwas anderes ungültig ist, mit 3. Der Modus ändert nicht die
+Kontrollen anderer Extensions, zum Beispiel die von nr-vault.
 
 .. _admin-setup-after:
 

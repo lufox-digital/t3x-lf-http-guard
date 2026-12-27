@@ -174,7 +174,7 @@ extension starts in :literal:`enforce` mode:
 .. code-block:: bash
     :caption: Install the extension after the policy
 
-    composer require lufox/lf-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
@@ -273,7 +273,8 @@ Every line needs a decision before the switch to enforce:
         :ref:`developer-troubleshooting-configuration-invalid`. If the file is
         :file:`ext_localconf_<hash>.php` in TYPO3's cache, the comment above the
         line names the extension. Versions up to 0.1.5 do not report this event;
-        version 0.2.0 reports it only for requests after TYPO3 has booted.
+        versions 0.2.0 to 0.3.0 report it only for requests after TYPO3 has
+        booted.
     * - :literal:`would_deny redirect_forbidden`
       - The target answered with a redirect that enforce mode refuses,
         and the request followed it. An ordinary RequestFactory request
@@ -290,7 +291,7 @@ Every line needs a decision before the switch to enforce:
         :literal:`true` and an array without :literal:`max` count as five.
         With the default :literal:`redirects.max` of 5 only values above five
         produce the event; the option :literal:`true` and an array without
-        :literal:`max` then stay invisible; see step 5. Up to version 0.2.0
+        :literal:`max` then stay invisible; see step 5. Up to version 0.3.0
         each RequestFactory request that keeps TYPO3's default produces the
         event as well when the value is from 1 to 4, up to version 0.1.5 also
         when it is 0.
@@ -307,7 +308,7 @@ Every line needs a decision before the switch to enforce:
     :ref:`security-redirects`.
 
 For a refused redirect the command shows the server that sent it, not the target
-of the redirect. In versions up to 0.2.0, events of HTTP requests about request
+of the redirect. In versions up to 0.3.0, events of HTTP requests about request
 options, a proxy or redirects carry no host; there the file and line of the
 caller show which request they belong to. After every change of the policy,
 exercise the system again: the command then shows only decisions under the new
@@ -415,14 +416,16 @@ and the dependency lock together. A version before 0.2.0 rejects a policy with
 :php:`ConnectionClientFactoryInterface`; :ref:`installation-update` names what
 to change first. Reload PHP-FPM and flush the caches in the order of
 :ref:`installation-update`, restart all long-running workers and repeat the three
-test requests from step 5. In an installation
-without Composer, stop the cron job of the TYPO3 scheduler and replace the whole
-folder of the extension. The website answers with HTTP 500 then until the caches
-are flushed; see :ref:`installation-update`. Changing only the mode to
-:literal:`observe` or :literal:`disabled` is possible as well, but removes the
-protection: treat the system as unprotected until the next switch.
-:literal:`http-guard:doctor` then ends with exit code 2, or with 3 when
-something else is invalid. The mode does not change the controls of other
+test requests from step 5. In an installation without Composer, stop the cron job
+of the TYPO3 scheduler and replace the whole folder of the extension. The website
+can answer with HTTP 500 then until the caches are flushed. The way back to the
+former name of the extension has an order of its own; see
+:ref:`rename-lufox-back`.
+
+Changing only the mode to :literal:`observe` or :literal:`disabled` is possible
+as well, but removes the protection: treat the system as unprotected until the
+next switch. :literal:`http-guard:doctor` then ends with exit code 2, or with 3
+when something else is invalid. The mode does not change the controls of other
 extensions, for example of nr-vault.
 
 .. _admin-setup-after:

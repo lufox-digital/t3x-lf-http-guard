@@ -36,7 +36,7 @@ final class ObservedEarlyRequestTest extends FunctionalTestCase
     protected array $configurationToUseInTestInstance = [
         'EXTCONF'    => ['lf_http_guard' => ['mode' => 'observe']],
         'EXTENSIONS' => ['lf_http_guard' => ['statisticsEnabled' => '1']],
-        'LOG'        => ['Netresearch' => ['HttpGuard' => [
+        'LOG'        => ['Lufox' => ['HttpGuard' => [
             'writerConfiguration'    => [LogLevel::WARNING => [FileWriter::class => ['logFile' => self::LOG]]],
             'processorConfiguration' => [LogLevel::WARNING => [IntrospectionProcessor::class => ['appendFullBackTrace' => true]]],
         ]]],

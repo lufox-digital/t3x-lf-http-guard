@@ -27,10 +27,18 @@ und Redirects werden geprüft. Erlaubte Verbindungen werden an die geprüften
 IP-Adressen gebunden. Das schließt die Lücke für DNS-Rebinding zwischen
 Prüfung und Verbindungsaufbau.
 
-Die Version 0.2.1 ist eine Alpha-Version zur Evaluierung; siehe
+Die Version 0.3.0 ist eine Alpha-Version zur Evaluierung; siehe
 :ref:`security-alpha`. Dieses Handbuch beschreibt den aktuellen Stand des
 Repositorys; :ref:`security-versions` nennt, worin die veröffentlichten
 Versionen abweichen.
+
+.. important::
+    Eine Installation der früheren Extension :literal:`nr_http_guard`
+    (:literal:`netresearch/nr-http-guard`) erhält diese Version nicht von selbst.
+    Sie durch :literal:`lf_http_guard` (:literal:`lufox/lf-http-guard`) ersetzen
+    und die Policy, die Log-Einstellungen und eine Hostliste für HTTP Guard unter
+    die neuen Namen verschieben. :ref:`rename-lufox` beschreibt die Schritte und
+    ihre Reihenfolge.
 
 .. important::
     Der Standardmodus nach der Aktivierung ist :literal:`enforce`.
@@ -45,13 +53,12 @@ Versionen abweichen.
 Installieren und aktivieren
 ===========================
 
-Im Composer-Projekt die veröffentlichte 0.2-Reihe installieren und die
-Caches neu aufbauen:
+Im Composer-Projekt die Extension installieren und die Caches neu aufbauen:
 
 .. code-block:: bash
     :caption: Installation im TYPO3-Projekt
 
-    composer require lufox/lf-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
 

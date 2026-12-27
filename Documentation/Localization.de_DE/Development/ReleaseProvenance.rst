@@ -40,24 +40,25 @@ Vorhandenes Release prüfen
 Zuerst Assets und Bundles herunterladen, dann die Signaturen prüfen und erst
 danach dem Prüfsummen-Manifest vertrauen. Cosign und GitHub CLI sind externe
 Prüfwerkzeuge. Die folgenden Befehle installieren und starten keine
-Extension-Dateien.
+Extension-Dateien. Die Dateinamen der Versionen vor 0.3.0 beginnen mit
+:literal:`nr-http-guard`, die der späteren mit :literal:`lf-http-guard`.
 
 .. code-block:: bash
-    :caption: Assets von v0.1.5 herunterladen
+    :caption: Assets von v0.2.1 herunterladen
 
-    gh release download v0.1.5 \
+    gh release download v0.2.1 \
         --repo lufox-digital/t3x-lf-http-guard \
-        --dir http-guard-0.1.5
-    cd http-guard-0.1.5
+        --dir http-guard-0.2.1
+    cd http-guard-0.2.1
 
 .. code-block:: bash
     :caption: ZIP-Signatur und signiertes Prüfsummen-Manifest prüfen
 
     cosign verify-blob \
-        --bundle nr-http-guard-0.1.5.zip.sigstore.json \
+        --bundle nr-http-guard-0.2.1.zip.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
         --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-        nr-http-guard-0.1.5.zip
+        nr-http-guard-0.2.1.zip
     cosign verify-blob \
         --bundle checksums.txt.sigstore.json \
         --certificate-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
@@ -68,6 +69,18 @@ Extension-Dateien.
 Die Blob-Prüfung für das TAR-Archiv und jede SBOM mit dem jeweiligen
 Dateinamen und dem passenden Bundle wiederholen. Eine übereinstimmende
 Prüfsumme allein belegt nicht, wer signiert hat.
+
+Die Attestations der Versionen 0.1.5 bis 0.2.1 nennen die frühere Adresse des
+Repositorys, :literal:`lufox-digital/typo3_http_guard`. Sie deshalb mit
+:literal:`--owner lufox-digital` prüfen, denn :literal:`--repo` lehnt sie ab:
+
+.. code-block:: bash
+    :caption: Attestation der Version 0.2.1 prüfen
+
+    gh attestation verify nr-http-guard-0.2.1.zip \
+        --owner lufox-digital \
+        --cert-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
+        --source-ref refs/tags/v0.2.1
 
 Die Versionen bis 0.1.4 wurden veröffentlicht, bevor die Organisation am
 4. Dezember 2026 umbenannt wurde. Ihre Zertifikate nennen die alte
@@ -107,6 +120,9 @@ erwartete Archivmanifest erzeugt vertrauenswürdiger Prüfcode, der die alte
 Releasequelle nur als Daten behandelt. Die genaue Prüfung steht in
 `release.yml
 <https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
+Wiederholen lässt sie sich für Version 0.1.5 und spätere. Die Versionen 0.1.1 bis
+0.1.4 lehnt der Workflow inzwischen ab, weil ihre Läufe und Signaturen die frühere
+Organisation nennen.
 
 .. _release-provenance-scope:
 
@@ -131,8 +147,7 @@ Graphen sind Artefakte des Laufs, die GitHub nach 14 Tagen löscht; siehe
 
 Eine gültige Signatur belegt weder die Veröffentlichung in TER und Packagist
 noch die des Onlinehandbuchs. Für 0.1.1 ist die Veröffentlichung in den
-Registries gesondert dokumentiert. Das englische und das deutsche Handbuch
-sind öffentlich erreichbar, geprüft am 18. Oktober 2026; siehe
+Registries gesondert dokumentiert, ebenso der Stand des Onlinehandbuchs; siehe
 :ref:`reconciliation-alpha`. Aus Signaturen folgt weder eine menschliche
 Sicherheitsprüfung noch ein Pilotbetrieb bei einem Betreiber noch eine
 OpenSSF-Stufe.

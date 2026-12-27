@@ -215,9 +215,8 @@ Kommentare, das Layout oder die früheren Namespaces der Extension unterscheiden
 entfällt, denn sie enthält dieselben Mutanten. In einer Klasse mit
 :literal:`@infection-ignore-all` oder :literal:`@codeCoverageIgnore` zählen auch
 Kommentare und Layout. Für MSI und Covered MSI gilt weiterhin die Schwelle von
-jeweils 90 %;
-Standardmutatoren, nicht abgedeckte Mutanten und gemessene Fehler bleiben im
-Prüfumfang.
+jeweils 90 %; Standardmutatoren, nicht abgedeckte Mutanten und gemessene Fehler
+bleiben im Prüfumfang.
 
 Die Zusammenfassung des Jobs nennt jeden Mutanten, den kein Test bemerkt hat,
 zuerst die auf geänderten Zeilen. Bis zu zehn geänderte Zeilen erhalten im

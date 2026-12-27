@@ -8,6 +8,8 @@ services:
     resource: '../Classes/*'
     exclude:
       - '../Classes/HttpGuard/'
+      - '../Classes/Configuration/FormerPolicy.php'
+      - '../Classes/Diagnostics/DiagnosticResult.php'
       - '../Classes/Http/GuardedRequestFactory13.php'
       - '../Classes/Http/GuardedRequestFactory14.php'
       # Needs optional Core packages, see Services.php. Everything else in the directory may stay:

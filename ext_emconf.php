@@ -9,7 +9,7 @@ $EM_CONF[$_EXTKEY] = [
     'description' => 'SSRF protection for outbound HTTP requests of TYPO3: denies private, loopback and cloud metadata addresses - by Lufox',
     'category' => 'services',
     'state' => 'alpha',
-    'version' => '0.2.1',
+    'version' => '0.3.0',
     'autoload' => [
         'psr-4' => [
             'Lufox\LfHttpGuard\\' => 'Classes/',
@@ -18,7 +18,7 @@ $EM_CONF[$_EXTKEY] = [
     ],
     'constraints' => [
         'depends' => ['typo3' => '13.4.12-14.3.99', 'php' => '8.2.0-8.99.99'],
-        'conflicts' => [],
+        'conflicts' => ['nr_http_guard' => ''],
         'suggests' => [
             'backend' => '',
         ],

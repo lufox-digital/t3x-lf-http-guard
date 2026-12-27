@@ -195,8 +195,8 @@ Fehlersuche
         - Eine Extension oder das Projekt hat die HTTP-Handler des Guards
           verändert oder seine RequestFactory oder die Client-Factory von TYPO3
           ersetzt, TYPO3 kann mit seinen HTTP-Einstellungen keinen HTTP-Client
-          erzeugen, oder sein Service-Container stammt noch aus den Dateien von
-          0.2.0 oder früher; siehe :ref:`installation-update`. Der Kasten nennt
+          erzeugen, oder sein Service-Container stammt noch aus den Dateien einer
+          früheren Version; siehe :ref:`installation-update`. Der Kasten nennt
           auf Englisch den Handler, die Klasse, die Einstellungen oder die
           nötigen Schritte. Die Prüfung läuft im Webaufruf des Moduls. Der
           Befehl :literal:`http-guard:doctor` findet nichts, wenn eine Extension

@@ -100,6 +100,11 @@ apply, and requests to public targets remain possible and protected:
     :caption: Emergency policy without any option
 
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = [];
+    unset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']);
+
+The second line matters only while the project still has the key of the 0.1 and
+0.2 releases, because TYPO3 does not start while that key holds options that the
+new one lacks; see :ref:`rename-lufox-refusal`.
 
 The policy :php:`['mode' => 'disabled']` also lets TYPO3 start, but it protects
 nothing. Neither of the two contains a profile, so every client that is bound to
@@ -154,11 +159,14 @@ one of them cannot silently weaken the policy.
 
 :literal:`http-guard:config-check` names in :literal:`policySource` where the
 policy comes from: :literal:`EXTCONF.lf_http_guard`, or :literal:`default` if
-this array does not exist. A policy in another place, for example
+this key does not exist. A policy in another place, for example
 :literal:`EXTENSIONS.lf_http_guard`, or under a key with a typing error has no
 effect. Without a policy in the right place, HTTP Guard uses the default policy.
 :literal:`config-check` and :literal:`doctor` name the wrong place in the
-warning :literal:`misplacedPolicies`.
+warning :literal:`misplacedPolicies`. There are two exceptions. TYPO3 does not
+start while the former key :literal:`nr_http_guard` holds options that
+:literal:`lf_http_guard` lacks or sets differently, or while
+:literal:`lf_http_guard` exists without a value; see :ref:`rename-lufox-refusal`.
 
 The policy that stands when TYPO3 has loaded all :file:`ext_localconf.php` files
 applies until the process ends. The guard keeps the policy earlier if an

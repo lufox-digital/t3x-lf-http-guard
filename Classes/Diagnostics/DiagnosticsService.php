@@ -41,10 +41,10 @@ final readonly class DiagnosticsService
      * The attribute stands for an argument in Services.yaml. While OPcache holds the class of a former release, TYPO3 could
      * not build its new container with an argument that this class does not have.
      *
-     * @param Closure(): MiddlewareRegistry                    $registry
+     * @param Closure(): MiddlewareRegistry              $registry
      * @param Closure(): \Lufox\HttpGuard\PolicyEngine   $engine
      * @param Closure(): \Lufox\HttpGuard\PolicyRegistry $policyRegistry
-     * @param (Closure(): StatisticsStatus)|null               $statistics
+     * @param (Closure(): StatisticsStatus)|null         $statistics
      */
     public function __construct(
         private ConfigurationLoader $loader,

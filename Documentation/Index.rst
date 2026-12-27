@@ -25,9 +25,16 @@ DNS results and redirects are checked too. Allowed connections are bound
 to verified IP addresses, which closes the DNS rebinding gap between check
 and connection.
 
-Version 0.2.1 is an alpha release for evaluation; see :ref:`security-alpha`.
+Version 0.3.0 is an alpha release for evaluation; see :ref:`security-alpha`.
 This manual describes the current state of the repository;
 :ref:`security-versions` lists where the published versions differ.
+
+.. important::
+    An installation of the former extension :literal:`nr_http_guard`
+    (:literal:`netresearch/nr-http-guard`) does not get this version by itself.
+    Replace it by :literal:`lf_http_guard` (:literal:`lufox/lf-http-guard`), and
+    move the policy, the log settings and a host list for HTTP Guard to the new
+    names. :ref:`rename-lufox` describes the steps and their order.
 
 .. important::
     The default mode after activation is :literal:`enforce`. Requests that
@@ -41,21 +48,20 @@ This manual describes the current state of the repository;
 Install and activate
 ====================
 
-For a Composer project, install the published 0.2 series and rebuild caches:
+For a Composer project, install the extension and rebuild caches:
 
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require lufox/lf-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.3
     vendor/bin/typo3 extension:setup
     vendor/bin/typo3 cache:flush
 
 Composer registers the extension automatically. If it refuses the first command
 because of an older Guzzle, see :ref:`installation-composer`. For a classic
-installation of
-TYPO3 from 13.4.34 or 14.3.6, install :literal:`lf_http_guard` from `TER
-<https://extensions.typo3.org/extension/lf_http_guard>`_, then activate it in
-the Extension Manager and rebuild caches; no additional package is needed.
+installation of TYPO3 from 13.4.34 or 14.3.6, install :literal:`lf_http_guard`
+from `TER <https://extensions.typo3.org/extension/lf_http_guard>`_, then activate
+it in the Extension Manager and rebuild caches; no additional package is needed.
 Default protection is active without endpoint configuration. See
 :ref:`installation` for requirements, diagnostics and a check with two real
 requests.

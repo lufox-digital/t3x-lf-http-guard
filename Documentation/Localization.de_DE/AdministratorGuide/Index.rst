@@ -11,7 +11,7 @@ zum Durchsetzungsmodus, erklärt die Konfiguration aller
 sicherheitsrelevanten Optionen, zeigt die Auswertung ausgehender
 Verbindungen anhand der Entscheidungsdaten und nennt die Stolperfallen,
 die im Betrieb wichtig sind. Alle Befehle des Leitfadens wurden zuletzt
-am 26. Dezember 2026 mit dem Code des Commits :literal:`a2c7cf3`
+am 26. Dezember 2026 mit dem Code des Commits :literal:`032554d`
 ausgeführt, unter TYPO3 13.4.42 mit Guzzle 7.19.1 und unter TYPO3 14.3.14
 mit Guzzle 8.8.1, mit gleichen Ergebnissen.
 
@@ -80,7 +80,7 @@ Funktion verlässt, die es nicht gibt:
     :ref:`security-coverage`.
 *   Sie ersetzt weder eine Netzwerk-Firewall noch Egress-Filter noch
     eine Netzsegmentierung. Sie wird zusätzlich dazu eingesetzt.
-*   Version 0.2.1 ist eine Alpha-Version zur Evaluierung. Weder eine
+*   Version 0.3.0 ist eine Alpha-Version zur Evaluierung. Weder eine
     unabhängige menschliche Sicherheitsprüfung noch ein Pilotbetrieb bei
     einem Betreiber ist abgeschlossen; siehe :ref:`security-alpha`.
 
