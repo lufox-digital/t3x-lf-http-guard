@@ -21,6 +21,7 @@ use Lufox\HttpGuard\Target;
 use Lufox\HttpGuard\TargetNormalizer;
 use Psr\Http\Message\RequestInterface;
 
+/** @internal */
 final class TerminalGuardMiddleware
 {
     /** The name of this handler in a stack. It is always the last one, directly above the transport. */
@@ -56,8 +57,11 @@ final class TerminalGuardMiddleware
         return function (RequestInterface $request, array $options) use ($next, $transfers): PromiseInterface {
             try {
                 ($this->registryAssertion ?? static function (): void {})();
+                $limited = ($options['sink'] ?? null) instanceof LimitedBody ? $options['sink'] : null;
+                // The caller of Public Fetch sets these limits, not the policy. So they apply in every mode.
+                $options = $limited?->next($options) ?? $options;
                 if ($this->config->mode === 'disabled') {
-                    return $next($request, $options);
+                    return $this->sendWithGuzzle($next, $request, $options, $limited);
                 }
                 $sanitizer = new OptionSanitizer(
                     $this->config->data['redirects']['max'],
@@ -68,12 +72,12 @@ final class TerminalGuardMiddleware
                     unset($options[ObservedRequest::OPTION]);
                     $this->observe($request, $options, $observation instanceof ObservedRequest ? $observation : null, $sanitizer);
 
-                    return $next($request, $options);
+                    return $this->sendWithGuzzle($next, $request, $options, $limited);
                 }
                 $refused = $this->invocations->refusal($options['lf_http_guard_envelope'] ?? null);
-                if ($refused !== null) {
+                if ($refused instanceof PolicyException) {
                     // A handler of the project repeats what the guard has refused and reported. That changes nothing.
-                    return Create::rejectionFor(new PolicyException($refused));
+                    return Create::rejectionFor($refused);
                 }
                 $envelope = $this->invocations->assert(
                     $options['lf_http_guard_envelope'] ?? null,
@@ -106,11 +110,23 @@ final class TerminalGuardMiddleware
                     $this->invocations->refuse($envelope, $error);
                     $correlationId = $envelope->correlationId;
                 }
-                $this->engine->reportDiagnostic($this->context, 'deny', $error->reasonCode(), correlationId: $correlationId);
+                $this->engine->reportDiagnostic($this->context, 'deny', $error->reasonCode(), (new TargetNormalizer())->named($request), correlationId: $correlationId);
 
                 return Create::rejectionFor($error);
             }
         };
+    }
+
+    /**
+     * Guzzle can repeat a request on its own, for example when the server broke off its answer, and no handler sees that.
+     * Each attempt of a Public Fetch would have the whole time again. Guzzle counts in this option and gives up at once.
+     *
+     * @param callable(RequestInterface, array<array-key, mixed>): PromiseInterface $next
+     * @param array<array-key,mixed>                                                $options
+     */
+    private function sendWithGuzzle(callable $next, RequestInterface $request, array $options, ?LimitedBody $limited): PromiseInterface
+    {
+        return $next($request, $limited instanceof LimitedBody ? ['_curl_retries' => 2] + $limited->shorten($options) : $options);
     }
 
     /**
@@ -133,7 +149,7 @@ final class TerminalGuardMiddleware
                 $this->unchanged($request, (string) $observation->origin, $observation->publicFetch);
                 $refused = $this->engine->evaluate($request, $this->context, OptionSanitizer::addressFamily($options), $correlationId)->decision !== 'allow';
             } catch (PolicyException $error) {
-                $this->engine->reportDiagnostic($this->context, 'would_deny', $error->reasonCode(), correlationId: $correlationId);
+                $this->engine->reportDiagnostic($this->context, 'would_deny', $error->reasonCode(), (new TargetNormalizer())->named($request), correlationId: $correlationId);
                 $refused = true;
             }
             if ($refused && $observation instanceof ObservedRequest) {
@@ -155,7 +171,7 @@ final class TerminalGuardMiddleware
             RuntimeSupport::assertSupported();
             $sanitizer->sanitize($request, $checked, $handler instanceof HandlerStack ? $handler : null);
         } catch (PolicyException $error) {
-            $this->engine->reportDiagnostic($this->context, 'unverifiable', $error->reasonCode(), correlationId: $correlationId);
+            $this->engine->reportDiagnostic($this->context, 'unverifiable', $error->reasonCode(), (new TargetNormalizer())->named($request), correlationId: $correlationId);
         }
     }
 

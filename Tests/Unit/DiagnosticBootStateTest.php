@@ -11,12 +11,12 @@ namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use GuzzleHttp\Psr7\Request;
 use Lufox\HttpGuard\PolicyException;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
 use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Core\Event\BootCompletedEvent;
-use UnexpectedValueException;
 
 final class DiagnosticBootStateTest extends TestCase
 {
@@ -39,16 +39,44 @@ final class DiagnosticBootStateTest extends TestCase
         }
     }
 
-    public function testOnlyTheDiagnosticCommandsAreEligible(): void
+    /** @param list<mixed> $arguments */
+    #[DataProvider('invocations')]
+    public function testOnlyTheDiagnosticCommandsAndTheCacheFlushAreEligible(bool $eligible, array $arguments): void
     {
-        $state = new DiagnosticBootState();
-        foreach (['doctor', 'config-check', 'policy-check', 'legacy-report', 'connection-check'] as $command) {
-            self::assertTrue($state->isDiagnosticInvocation(['typo3', '--quiet', 'http-guard:' . $command]));
+        self::assertSame($eligible, (new DiagnosticBootState())->isDiagnosticInvocation(['typo3', ...$arguments]));
+    }
+
+    /** @return iterable<string,array{bool,list<mixed>}> */
+    public static function invocations(): iterable
+    {
+        $eligible = [
+            'http-guard:doctor', 'http-guard:config-check', 'http-guard:policy-check https://example.org/', 'http-guard:legacy-report', 'cache:flush',
+            'http-guard:connection-check erp-files --no-dns', '--quiet http-guard:connection-check erp-files', 'http-guard:conn erp-files',
+            '--quiet http-guard:doctor', '-v cache:flush --group pages', 'http-guard:doctor --help', 'http-guard:config-check scheduler:run',
+            // The console completes each part of a name. Several commands match the last two, and it runs none of them.
+            'http-guard:doc', 'http-guard:conf', 'http-guard:pol', 'http-guard:legacy', 'http-g:doctor', 'h:d', 'HTTP-Guard:Doctor', 'cache:f', 'c:flush',
+            'http-guard:', 'cache:',
+            'help http-guard:doctor', '--no-ansi help -v cache:fl',
+        ];
+        $refused = [
+            '', '--help', 'help', 'help scheduler:run', 'help help http-guard:doctor', 'list', 'cache:warmup', 'scheduler:run', 'extension:setup', 'setup',
+            'scheduler:run http-guard:doctor', 'scheduler:run help http-guard:doctor',
+            'http-guard:unknown', 'http-guard:doctors', 'http-guard:statistics-prune', 'http-guard', 'cache', 'cache:flush:pages', 'cache:flushtags', 'flush',
+            'xhttp-guard:doctor', '.*:.*', 'http.guard:doctor', '{:flush', 'cache:flus*',
+        ];
+        foreach ([[true, $eligible], [false, $refused]] as [$expected, $lines]) {
+            foreach ($lines as $line) {
+                yield 'typo3 ' . $line => [$expected, $line === '' ? [] : explode(' ', $line)];
+            }
         }
-        // The connection check takes a profile ID and an option after the command name.
-        self::assertTrue($state->isDiagnosticInvocation(['typo3', 'http-guard:connection-check', 'erp-files', '--no-dns']));
-        self::assertFalse($state->isDiagnosticInvocation(['typo3', 'cache:flush', 'http-guard:doctor']));
-        self::assertFalse($state->isDiagnosticInvocation(['typo3', 'http-guard:unknown']));
+        yield 'line break after the name' => [false, ["http-guard:doctor\n"]];
+        yield 'argument that is no text' => [false, ['http-guard:doctor', 1]];
+    }
+
+    public function testAnArgumentListWithKeysIsNoInvocation(): void
+    {
+        self::assertFalse((new DiagnosticBootState())->isDiagnosticInvocation([0 => 'typo3', 2 => 'http-guard:doctor']));
+        self::assertFalse((new DiagnosticBootState())->isDiagnosticInvocation([]));
     }
 
     public function testDiagnosticFailureLeavesAFirstDenialBeforeAnyLeaf(): void
@@ -81,7 +109,7 @@ final class DiagnosticBootStateTest extends TestCase
 
     public function testOrdinaryBootstrapStillThrows(): void
     {
-        $_SERVER['argv'] = ['typo3', 'cache:flush'];
+        $_SERVER['argv'] = ['typo3', 'cache:warmup'];
         $listener        = new RegisterGuardListener(
             static function (): never {
                 throw new PolicyException('configuration_invalid');
@@ -96,30 +124,31 @@ final class DiagnosticBootStateTest extends TestCase
     #[DataProvider('policiesLostWithTheFormerName')]
     public function testAStopBecauseOfTheFormerNameSaysWhatToDo(array $extensions, string $explanation): void
     {
-        $_SERVER['argv']            = ['typo3', 'cache:flush'];
+        $_SERVER['argv']            = ['typo3', 'cache:warmup'];
         $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => $extensions];
-        $failure                    = new PolicyException('configuration_invalid');
-        $listener                   = new RegisterGuardListener(static fn (): never => throw $failure, new DiagnosticBootState());
-        try {
-            $listener(new BootCompletedEvent(false));
-            self::fail('TYPO3 must not start without the rules of the project.');
-        } catch (UnexpectedValueException $exception) {
-            self::assertSame($failure, $exception->getPrevious());
-            self::assertStringStartsWith('Outbound HTTP policy: configuration_invalid. ' . $explanation, $exception->getMessage());
-        }
+        $listener                   = new RegisterGuardListener(
+            static function (): never {
+                (new ConfigurationLoader())->load();
+                self::fail('TYPO3 must not start without the rules of the project.');
+            },
+            new DiagnosticBootState(),
+        );
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('Outbound HTTP policy: configuration_invalid. ' . $explanation);
+        $listener(new BootCompletedEvent(false));
     }
 
     /** @return iterable<string,array{array<string,mixed>,string}> */
     public static function policiesLostWithTheFormerName(): iterable
     {
         yield 'policy under the former key' => [['nr_http_guard' => ['mode' => 'observe']], 'HTTP Guard does not read a policy under its former name. '];
-        yield 'key without a value' => [['lf_http_guard' => null], 'The policy of HTTP Guard has no value '];
+        yield 'key without a value' => [['lf_http_guard' => null], 'The policy of HTTP Guard is invalid: policy has no value '];
     }
 
     /** The former key has nothing to do with a runtime that the guard does not support. */
     public function testAnotherReasonKeepsItsOwnException(): void
     {
-        $_SERVER['argv']            = ['typo3', 'cache:flush'];
+        $_SERVER['argv']            = ['typo3', 'cache:warmup'];
         $GLOBALS['TYPO3_CONF_VARS'] = ['EXTCONF' => ['nr_http_guard' => ['mode' => 'observe']]];
         $listener                   = new RegisterGuardListener(static fn (): never => throw new PolicyException('transport_unsupported'), new DiagnosticBootState());
         $this->expectException(PolicyException::class);

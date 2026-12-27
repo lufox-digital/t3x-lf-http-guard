@@ -11,6 +11,7 @@ namespace Lufox\HttpGuard;
 
 use Throwable;
 
+/** @internal */
 final class StaticThenDnsResolver implements ResolverInterface
 {
     /**

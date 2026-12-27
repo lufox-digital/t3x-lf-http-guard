@@ -14,6 +14,7 @@ use Lufox\HttpGuard\Transport\BoundaryMiddleware;
 use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
 use Lufox\HttpGuard\Transport\TransferDriverInterface;
 
+/** @internal */
 final readonly class MiddlewarePair
 {
     public function __construct(

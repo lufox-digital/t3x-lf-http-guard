@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\HttpGuard;
 
+/** @internal */
 final readonly class DnsAnswer
 {
     /** Backend record data is untrusted until the resolver validates it.

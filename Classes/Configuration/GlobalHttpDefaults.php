@@ -12,6 +12,7 @@ namespace Lufox\LfHttpGuard\Configuration;
 use Lufox\HttpGuard\GuardConfig;
 use Lufox\HttpGuard\Transport\ObservedRequest;
 
+/** @internal */
 final class GlobalHttpDefaults
 {
     /** @param array<string, mixed> $http

@@ -11,6 +11,7 @@ namespace Lufox\HttpGuard;
 
 use DateTimeImmutable;
 
+/** @internal */
 final readonly class ConnectionPlan
 {
     /**

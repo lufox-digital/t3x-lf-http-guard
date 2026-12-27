@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\HttpGuard;
 
+/** @internal */
 final readonly class AddressClassification
 {
     public function __construct(

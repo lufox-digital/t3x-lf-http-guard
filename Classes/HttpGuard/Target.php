@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\HttpGuard;
 
+/** @internal */
 final readonly class Target
 {
     public function __construct(

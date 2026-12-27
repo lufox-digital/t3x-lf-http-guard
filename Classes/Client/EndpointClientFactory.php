@@ -15,9 +15,12 @@ use Lufox\HttpGuard\EndpointClientFactoryInterface;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
 use Psr\Http\Client\ClientInterface;
 
+/** @internal */
 final readonly class EndpointClientFactory implements EndpointClientFactoryInterface
 {
     /**
+     * An invalid policy refuses the clients, not the construction of a service that needs this object.
+     *
      * @param GuardedClientFactory|(Closure(): GuardedClientFactory) $factory the object itself comes only from a container that TYPO3
      *                                                                        cached with release 0.1.5, see RawRequestGuardTrait
      */

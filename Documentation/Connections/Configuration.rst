@@ -16,12 +16,11 @@ options described in :ref:`configuration-options`.
     :type: map<string, array>
     :default: []
 
-    At most 128 named connection profiles. An ID has 1 to 64 ASCII
-    characters: letters, digits, dots, underscores and hyphens, starting
-    with a letter or digit. An ID such as :literal:`2024` is not accepted,
-    because PHP turns such an array key into an integer.
-    An ID that is also used under :literal:`endpoints` makes the
-    configuration invalid.
+    At most 128 named connection profiles. An ID has 1 to 64 ASCII characters:
+    letters, digits, dots, underscores and hyphens, starting with a letter or
+    digit. An ID such as :literal:`2024` is not accepted, because PHP turns
+    such an array key into an integer. An ID that is also used under
+    :literal:`endpoints` makes the configuration invalid.
 
 .. _connections-configuration-example:
 
@@ -34,6 +33,8 @@ or request headers. The example assigns the key :literal:`connections`
 only. Assigning the whole array of the guard instead would replace the
 mode, the endpoint profiles, :literal:`deniedCidrs` and every other option
 configured elsewhere, and the result would still be a valid configuration.
+Put the lines after the assignment of the whole array: a later assignment of
+the whole array removes the profiles without an error.
 
 .. literalinclude:: _ConnectionPolicy.php
     :language: php
@@ -168,20 +169,31 @@ Fields
     in :literal:`disabled` mode the date has no effect. To revoke a
     connection in every mode, remove the profile; see
     :ref:`connections-operations-changes`.
+    :literal:`http-guard:config-check` and :literal:`http-guard:doctor` warn
+    30 days before, see :ref:`operations-warnings`.
 
 .. _connections-configuration-validation:
 
 Validation
 ==========
 
-The configuration is validated as a whole when it is loaded. An unknown
-field, a wrong type, an unsupported scheme, a missing port for
-:literal:`tcp` or :literal:`tls`, an invalid network, a missing or malformed
-host key, an ID that PHP turns into an integer or an ID shared with an endpoint profile
-produces :literal:`configuration_invalid`. As for the HTTP options, an
-invalid configuration is not replaced by a weaker one:
-:literal:`http-guard:config-check` reports it, and guarded clients are not
-available until it is corrected.
+The configuration is validated as a whole when it is loaded. An unknown field,
+a wrong type, an unsupported scheme, a missing port for :literal:`tcp` or
+:literal:`tls`, an invalid network, a missing or malformed host key, an ID
+that PHP turns into an integer or an ID shared with an endpoint profile
+produces :literal:`configuration_invalid`. As for the HTTP options, an invalid
+configuration is not replaced by a weaker one: an error in one connection
+profile stops TYPO3 during boot. Web requests and almost all commands fail
+until it is corrected; see :ref:`configuration-recovery`.
+:literal:`http-guard:config-check` still starts and names every mistake with
+its field, for example :literal:`connections.erp-files.allowedCidrs#2`. Run it
+before the deployment.
+
+A valid profile can still be useless, for example because its networks do not
+contain the address of its host. :literal:`http-guard:config-check` and
+:literal:`http-guard:doctor` name such a profile under
+:literal:`ineffectiveConnections`, as far as the configuration alone shows it;
+see :ref:`operations-warnings`.
 
 Credentials are not part of a profile. Code passes them to the client at
 run time; see :ref:`connections-usage-credentials`.
@@ -189,8 +201,7 @@ run time; see :ref:`connections-usage-credentials`.
 Connection profiles are part of the policy revision as soon as one exists.
 An installation without profiles keeps the revision it had before. As with
 endpoint profiles, a changed configuration reaches running workers only
-after caches are rebuilt and long-lived workers restarted; see
-:ref:`operations-changes`.
+after their restart; see :ref:`operations-changes`.
 
 .. _connections-configuration-resolution:
 

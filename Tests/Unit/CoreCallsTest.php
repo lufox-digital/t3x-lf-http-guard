@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use ArrayObject;
+use Closure;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -19,20 +20,17 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use LogicException;
-use Lufox\HttpGuard\{AddressClassifier, DecisionEvent, DecisionReporterInterface, PolicyEngine, PolicyException, PolicyRegistry, TargetNormalizer};
-use Lufox\HttpGuard\Client\GuardedConnectionFactory;
-use Lufox\LfHttpGuard\Client\EndpointClientFactory;
-use Lufox\LfHttpGuard\Client\PublicFetchClient;
-use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
-use Lufox\LfHttpGuard\Diagnostics\DiagnosticsService;
-use Lufox\LfHttpGuard\Diagnostics\LegacyConfigurationInventory;
+use Lufox\HttpGuard\{AddressClassifier, DecisionEvent, DecisionReporterInterface, PolicyEngine, PolicyException, PolicyRegistry, TargetNormalizer, TransferCredentials};
+use Lufox\HttpGuard\Client\{GuardedClientFactory, GuardedConnectionFactory};
+use Lufox\LfHttpGuard\Backend\Controller\ControlCenterController;
+use Lufox\LfHttpGuard\Client\{ConnectionClientFactory, EndpointClientFactory, PublicFetchClient};
+use Lufox\LfHttpGuard\Command\StatisticsPruneCommand;
+use Lufox\LfHttpGuard\Configuration\{ConfigurationLoader, GlobalHttpDefaults};
+use Lufox\LfHttpGuard\Diagnostics\{DiagnosticsService, LegacyConfigurationInventory};
 use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
-use Lufox\LfHttpGuard\Http\ContainerClientFactory;
-use Lufox\LfHttpGuard\Http\CoreStackProvider;
-use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
-use Lufox\LfHttpGuard\Http\RawRequestFactoryRegistration;
-use Lufox\LfHttpGuard\Http\RequestFactoryCompatibility;
+use Lufox\LfHttpGuard\Http\{ActivePolicy, ContainerClientFactory, CoreStackProvider, MiddlewareRegistry, RawRequestFactoryRegistration, RegistrationMessage, RequestFactoryCompatibility};
 use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
+use Lufox\LfHttpGuard\Statistics\{DecisionRecorder, FlushStatisticsListener, RecordingDecisionReporter, StatisticsRepository};
 use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -41,8 +39,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\UriInterface;
+use ReflectionClass;
+use ReflectionNamedType;
 use ReflectionProperty;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Core\Event\BootCompletedEvent;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -84,7 +86,7 @@ final class CoreCallsTest extends TestCase
         $this->start();
         $this->provide(new RequestFactory(new GuzzleClientFactory()));
         $this->expectException(PolicyException::class);
-        $this->expectExceptionMessage('configuration_invalid');
+        $this->expectExceptionMessage('configuration_invalid. The service ' . RequestFactory::class . ' is of the type ' . RequestFactory::class . '. It has to be of the type ' . RequestFactoryCompatibility::replacementClass() . ': ');
         GeneralUtility::makeInstance(RequestFactory::class, new GuzzleClientFactory());
     }
 
@@ -95,7 +97,7 @@ final class CoreCallsTest extends TestCase
         $fixture             = $this->start();
         $class               = RequestFactoryCompatibility::replacementClass();
         $clients             = new GuzzleClientFactory();
-        $arguments           = [$clients, $fixture->loader, $fixture->registration, $fixture->engine, $fixture->policy, new RequestFactory($clients)];
+        $arguments           = [$clients, $fixture->loader, self::registration($fixture), $fixture->engine, $fixture->policy, new RequestFactory($clients)];
         $arguments[$missing] = null;
         self::assertSame('address_forbidden', $this->refusal(new $class(...$arguments), 'https://erp.test/'));
     }
@@ -111,9 +113,8 @@ final class CoreCallsTest extends TestCase
     public function testOnlyTheFactoryOfTheCoreMaySendForTheGuard(): void
     {
         $fixture = $this->start();
-        $class   = RequestFactoryCompatibility::replacementClass();
         $this->expectExceptionObject(new PolicyException('configuration_invalid'));
-        new $class(new GuzzleClientFactory(), $fixture->loader, $fixture->registration, $fixture->engine, $fixture->policy, $fixture->guarded);
+        $fixture->requestFactory(new GuzzleClientFactory(), $fixture->guarded);
     }
 
     /** The class of the Core may use its client factory in a method that the guard does not replace. */
@@ -149,6 +150,15 @@ final class CoreCallsTest extends TestCase
         yield 'enforce' => ['enforce', ['deny:configuration_invalid'], 0];
         yield 'observe' => ['observe', ['would_deny:configuration_invalid'], 1];
         yield 'disabled' => ['disabled', [], 1];
+    }
+
+    public function testTheRefusalNamesTheClientFactoryOfAnotherClass(): void
+    {
+        $this->start();
+        $clients = $this->clientFactory(new MockHandler());
+        $this->expectException(PolicyException::class);
+        $this->expectExceptionMessage('configuration_invalid. This request factory was created with a client factory of the type ' . $clients::class . '. ');
+        GeneralUtility::makeInstance(RequestFactory::class, $clients)->request('https://api.example/');
     }
 
     /**
@@ -189,24 +199,53 @@ final class CoreCallsTest extends TestCase
         self::assertCount(1, $handler);
     }
 
+    /** The manual names this limit: "new" always creates the class of the Core, which only the registered handlers guard. */
+    public function testAFactoryFromNewIsGuardedOnlyByTheHandlers(): void
+    {
+        $this->start();
+        $factory = new RequestFactory(new GuzzleClientFactory());
+        self::assertSame('address_forbidden', $this->refusal($factory, 'https://erp.test/'));
+        $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler'] = ['network' => static fn (callable $next): callable => static fn (): PromiseInterface => Create::promiseFor(new Response(204))];
+        self::assertSame(204, $factory->request('https://erp.test/')->getStatusCode());
+        self::assertSame('configuration_invalid', $this->refusal(GeneralUtility::makeInstance(RequestFactory::class, new GuzzleClientFactory()), 'https://erp.test/'));
+    }
+
     /**
      * Without Composer, TYPO3 keeps the service container of the former release after an update until somebody flushes the
-     * caches. These are the arguments that the one of release 0.1.5 passes. If a service does not accept them, every page
-     * that needs it answers with status 500.
+     * caches. These are the arguments that the containers of these releases pass. If a service does not accept them, every
+     * page that needs it answers with status 500.
      */
-    public function testTheContainerOfRelease015StillCreatesTheServices(): void
+    #[DataProvider('formerReleases')]
+    public function testTheContainerOfAFormerReleaseStillCreatesTheServices(string $release): void
     {
-        $fixture = $this->start(['endpoints' => ['erp' => AdapterRuntimeFixture::endpoint()]]);
-        $clients = new GuzzleClientFactory();
-        $class   = RequestFactoryCompatibility::replacementClass();
-        $factory = new $class($clients, $fixture->loader, $fixture->registration, $fixture->engine, $fixture->policy, new RequestFactory($clients));
-        self::assertSame('address_forbidden', $this->refusal($factory, 'https://erp.test/'));
-        $bound = $fixture->library->contextFactory($fixture->engine, $fixture->config, $fixture->policy, new CoreStackProvider($clients, $fixture->middleware));
-        $calls = [
-            'endpoint_mismatch' => static fn (): mixed => (new EndpointClientFactory($bound))->forEndpoint('erp')->sendRequest(new Request('DELETE', 'https://erp.test/')),
-            'address_forbidden' => static fn (): mixed => (new PublicFetchClient($bound))->fetch(new Uri('https://erp.test/')),
+        $fixture  = $this->fixture = new AdapterRuntimeFixture(['endpoints' => ['erp' => AdapterRuntimeFixture::endpoint()]], register: false);
+        $clients  = new GuzzleClientFactory();
+        $raw      = self::registration($fixture);
+        $registry = new MiddlewareRegistry($fixture->factory, $fixture->config, new GlobalHttpDefaults(), $raw);
+        $class    = RequestFactoryCompatibility::replacementClass();
+        $factory  = new $class($clients, $fixture->loader, $raw, $fixture->engine, $fixture->policy, new RequestFactory($clients));
+        $this->provide($factory);
+        (new RegisterGuardListener(static fn (): MiddlewareRegistry => $registry, $fixture->boot))(new BootCompletedEvent(false));
+        $bound     = $fixture->library->contextFactory($fixture->engine, $fixture->config, $fixture->policy, new CoreStackProvider($clients, $registry));
+        $closures  = [static fn (): PolicyEngine => $fixture->engine, static fn (): PolicyRegistry => $fixture->policy];
+        $arguments = $release === '0.1.5' ? [$bound] : [static fn (): GuardedClientFactory => $bound, $fixture->boot];
+        $calls     = [
+            [static fn (): mixed => $factory->request('https://erp.test/'), 'address_forbidden'],
+            [static fn (): mixed => $factory->request('https://erp.test/synthetic\\raw'), 'invalid_target'],
+            [static fn (): mixed => GeneralUtility::makeInstance(RequestFactory::class, new GuzzleClientFactory())->request('https://erp.test/'), 'address_forbidden'],
+            [static fn (): mixed => (new EndpointClientFactory(...$arguments))->forEndpoint('erp')->sendRequest(new Request('DELETE', 'https://erp.test/')), 'endpoint_mismatch'],
+            [static fn (): mixed => (new PublicFetchClient(...$arguments))->fetch(new Uri('https://erp.test/')), 'address_forbidden'],
         ];
-        foreach ($calls as $reason => $call) {
+        if ($release === '0.2.0') {
+            $container   = new ContainerClientFactory($fixture->boot, $fixture->library, $fixture->clock, ...$closures);
+            $connections = new ConnectionClientFactory(new GuardedConnectionFactory($fixture->engine, $fixture->config, $fixture->policy));
+            $calls[]     = [static fn (): mixed => $container->create($clients)->sendRequest(new Request('GET', 'https://erp.test/')), 'address_forbidden'];
+            $calls[]     = [static fn (): mixed => $connections->fileTransfer('missing', new TransferCredentials('guard', 'synthetic')), 'grant_invalid'];
+        }
+        // Such a container has fixed the policy, too: a later change has no effect.
+        $settings                                               = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'];
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = ['mode' => 'disabled'];
+        foreach ($calls as [$call, $reason]) {
             try {
                 $call();
                 self::fail('The policy refuses this request.');
@@ -214,26 +253,28 @@ final class CoreCallsTest extends TestCase
                 self::assertSame($reason, $refused->reasonCode());
             }
         }
-        // The HTTP client of this container has no guard while TYPO3 boots.
-        $doctor = (new DiagnosticsService(
-            $fixture->loader,
-            $fixture->boot,
-            new LegacyConfigurationInventory(),
-            static fn (): MiddlewareRegistry => $fixture->middleware,
-            static fn (): PolicyEngine => $fixture->engine,
-            static fn (): PolicyRegistry => $fixture->policy,
-            $fixture->clock,
-        ))->doctor();
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = $settings;
+        $diagnostics                                            = [$fixture->loader, $fixture->boot, new LegacyConfigurationInventory(), static fn (): MiddlewareRegistry => $registry, ...$closures, $fixture->clock];
+        $doctor                                                 = (new DiagnosticsService(...$diagnostics, ...($release === '0.1.5' ? [] : [$clients])))->doctor();
         self::assertSame([3, false, 'configuration_invalid'], [$doctor->exitCode, $doctor->payload['protected'], $doctor->payload['reasonCode']]);
+        self::assertSame(RegistrationMessage::OUTDATED_CONTAINER, $doctor->payload['message']);
+        self::assertSame(['enabled' => false, 'tableAvailable' => false], $doctor->payload['statistics']);
+    }
+
+    /** @return iterable<string,array{string}> */
+    public static function formerReleases(): iterable
+    {
+        yield 'release 0.1.5' => ['0.1.5'];
+        yield 'release 0.2.0' => ['0.2.0'];
     }
 
     /**
-     * When another extension needs a newer HTTP Guard, the Extension Manager of TYPO3 13 exchanges the files and builds the
-     * new service container in the same process, which still holds the classes of the former release. A factory method or an
-     * argument that these classes do not have stops the update there, and TYPO3 does not start again. The list names what
-     * the classes of release 0.1.5 have.
+     * A process can build the new service container while it still holds the classes of the former release: OPcache keeps
+     * them for a while, and the Extension Manager of TYPO3 13 does it for an extension that needs a newer HTTP Guard. An
+     * argument or a factory method that these classes do not have makes TYPO3 fail there each time. The list names what the
+     * classes of release 0.2.0 have.
      */
-    public function testTheContainerNeedsNothingThatTheClassesOfRelease015Lack(): void
+    public function testTheContainerNeedsNothingThatTheClassesOfRelease020Lack(): void
     {
         $former = [
             ConfigurationLoader::class . '::load'                  => [],
@@ -244,15 +285,19 @@ final class CoreCallsTest extends TestCase
             LibraryServiceFactory::class . '::globalFactory'       => ['$engine', '$config', '$registry'],
             LibraryServiceFactory::class . '::contextFactory'      => ['$engine', '$config', '$registry', '$provider'],
             MiddlewareRegistry::class . '::__construct'            => ['$globalFactory', '$config', '$defaults', '$rawFactory'],
-            CoreStackProvider::class . '::__construct'             => ['$coreFactory', '$registry', '$context'],
+            ContainerClientFactory::class . '::__construct'        => ['$boot', '$services', '$clock', '$policyEngine', '$policyRegistry'],
             RawRequestFactoryRegistration::class . '::__construct' => ['$factory', '$psrFactory'],
             RegisterGuardListener::class . '::__construct'         => ['$registry', '$boot'],
-            DiagnosticsService::class . '::__construct'            => ['$loader', '$boot', '$legacy', '$registry', '$engine', '$policyRegistry', '$clock'],
-            EndpointClientFactory::class . '::__construct'         => ['$factory'],
-            PublicFetchClient::class . '::__construct'             => ['$factory'],
+            DiagnosticsService::class . '::__construct'            => ['$loader', '$boot', '$legacy', '$registry', '$engine', '$policyRegistry', '$clock', '$clientFactory'],
+            EndpointClientFactory::class . '::__construct'         => ['$factory', '$boot'],
+            PublicFetchClient::class . '::__construct'             => ['$factory', '$boot'],
+            ConnectionClientFactory::class . '::__construct'       => ['$factory'],
         ];
-        // The process loads these classes from the new files: release 0.1.5 does not have them.
-        $added = [ContainerClientFactory::class . '::__construct', GuardedConnectionFactory::class . '::__construct'];
+        // The process loads these classes from the new files: release 0.2.0 does not have them.
+        $added = array_map(
+            static fn (string $class): string => $class . '::__construct',
+            [ActivePolicy::class, RecordingDecisionReporter::class, DecisionRecorder::class],
+        );
         $found = [];
         foreach (Yaml::parseFile(dirname(__DIR__, 2) . '/Configuration/Services.yaml', Yaml::PARSE_CUSTOM_TAGS)['services'] as $id => $definition) {
             if (!isset($definition['factory']) && !isset($definition['arguments'])) {
@@ -269,15 +314,30 @@ final class CoreCallsTest extends TestCase
         self::assertEqualsCanonicalizing([...array_keys($former), ...$added], $found);
     }
 
-    /** The manual names this limit: "new" always creates the class of the Core, which only the registered handlers guard. */
-    public function testAFactoryFromNewIsGuardedOnlyByTheHandlers(): void
+    /**
+     * Somebody copies an earlier version over this one, and the files that only this one has stay. TYPO3 then still registers
+     * the command, the listener and the module among them, without the arguments in Services.yaml. If it cannot create one of
+     * them, it builds no service container, and every page answers with status 500.
+     */
+    public function testAnEarlierVersionCanLiveWithTheFilesOfTheControlCenter(): void
     {
-        $this->start();
-        $factory = new RequestFactory(new GuzzleClientFactory());
-        self::assertSame('address_forbidden', $this->refusal($factory, 'https://erp.test/'));
-        $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler'] = ['network' => static fn (callable $next): callable => static fn (): PromiseInterface => Create::promiseFor(new Response(204))];
-        self::assertSame(204, $factory->request('https://erp.test/')->getStatusCode());
-        self::assertSame('configuration_invalid', $this->refusal(GeneralUtility::makeInstance(RequestFactory::class, new GuzzleClientFactory()), 'https://erp.test/'));
+        $classes = [StatisticsPruneCommand::class, FlushStatisticsListener::class, ControlCenterController::class];
+        for ($i = 0; isset($classes[$i]); ++$i) {
+            foreach ((new ReflectionClass($classes[$i]))->getConstructor()?->getParameters() ?? [] as $parameter) {
+                if ($parameter->isOptional() || $parameter->getAttributes(AutowireServiceClosure::class) !== []) {
+                    continue;
+                }
+                $type = $parameter->getType();
+                self::assertInstanceOf(ReflectionNamedType::class, $type);
+                self::assertTrue(!$type->isBuiltin() && $type->getName() !== Closure::class, $classes[$i] . ' $' . $parameter->getName());
+                // The Services.yaml of the earlier version has the arguments of the diagnosis.
+                if (str_starts_with($type->getName(), 'Lufox\LfHttpGuard\\') && $type->getName() !== DiagnosticsService::class && !in_array($type->getName(), $classes, true)) {
+                    $classes[] = $type->getName();
+                }
+            }
+        }
+        self::assertContains(StatisticsRepository::class, $classes);
+        self::assertContains(DecisionRecorder::class, $classes);
     }
 
     public function testTheClientFactoryClassOfTheContainerIsNoForeignOne(): void
@@ -386,9 +446,16 @@ final class CoreCallsTest extends TestCase
         };
         $resolver = $this->createStub(\Lufox\HttpGuard\ResolverInterface::class);
         $engine   = new PolicyEngine(new TargetNormalizer(), new AddressClassifier(), $resolver, $fixture->policy, $fixture->clock, $reporter);
-        $class    = RequestFactoryCompatibility::replacementClass();
 
-        return new $class($clients, $fixture->loader, $fixture->registration, $engine, $fixture->policy, new RequestFactory($clients));
+        return $fixture->requestFactory($clients, registration: self::registration($fixture, $fixture->activePolicy(static fn (): PolicyEngine => $engine)));
+    }
+
+    /** Without a policy, it is the one that the container of a former release creates. */
+    private static function registration(AdapterRuntimeFixture $fixture, ?ActivePolicy $policy = null): RawRequestFactoryRegistration
+    {
+        $service = static fn (): RequestFactory => $fixture->guarded;
+
+        return new RawRequestFactoryRegistration($service, $service, $policy);
     }
 
     private function clientFactory(MockHandler $handler): GuzzleClientFactory

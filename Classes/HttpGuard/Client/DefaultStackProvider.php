@@ -13,6 +13,7 @@ use GuzzleHttp\HandlerStack;
 use Lufox\HttpGuard\Transport\BoundaryMiddleware;
 use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
 
+/** @internal */
 final class DefaultStackProvider implements ClientStackProviderInterface
 {
     public function create(BoundaryMiddleware $boundary, TerminalGuardMiddleware $terminal): ClientStackConfiguration

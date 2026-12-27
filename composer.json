@@ -1,6 +1,6 @@
 {
   "name": "lufox/lf-http-guard",
-  "description": "HTTP Guard - Controlled outbound HTTP protection for qualified TYPO3 client combinations - by Lufox",
+  "description": "HTTP Guard - SSRF protection for outbound HTTP requests of TYPO3 - by Lufox",
   "type": "typo3-cms-extension",
   "license": "GPL-2.0-or-later",
   "require": {
@@ -19,10 +19,13 @@
     "netresearch/nr-http-guard": "*"
   },
   "require-dev": {
+    "ext-pdo_sqlite": "*",
     "netresearch/typo3-ci-workflows": "^1.12 || ^2.0",
     "nyholm/psr7": "^1.8",
     "phpstan/phpstan": "^2.3",
-    "phpunit/phpunit": "^11.5"
+    "phpunit/phpunit": "^11.5",
+    "typo3/cms-backend": "^13.4.12 || ^14.3",
+    "typo3/cms-fluid": "^13.4.12 || ^14.3"
   },
   "autoload": {
     "psr-4": {
@@ -39,7 +42,7 @@
   "extra": {
     "typo3/cms": {
       "extension-key": "lf_http_guard",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "Package": {
         "providesPackages": {}
       }
@@ -53,7 +56,7 @@
   "support": {
     "issues": "https://github.com/lufox-digital/t3x-lf-http-guard/issues",
     "source": "https://github.com/lufox-digital/t3x-lf-http-guard",
-    "docs": "https://github.com/lufox-digital/t3x-lf-http-guard/tree/main/Documentation"
+    "docs": "https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/"
   },
   "authors": [
     {
@@ -92,6 +95,7 @@
     "ci:test:php:phpstan": "bash Build/Scripts/check-static-analysis.sh",
     "ci:test:php:unit": "bash Build/Scripts/runTests.sh -s unit",
     "ci:test:php:functional": "bash Build/Scripts/runTests.sh -s native",
+    "ci:test:php:backend": "@php .Build/vendor/bin/phpunit -c Build/phpunit-backend.xml",
     "ci:test:php:mutation": "bash Build/Scripts/runTests.sh -s mutation",
     "ci:test:php:architecture": "bash Build/Scripts/runTests.sh -s architecture",
     "ci:test:php:fuzz": "bash Build/Scripts/runTests.sh -s fuzz",

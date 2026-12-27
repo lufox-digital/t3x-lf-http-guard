@@ -11,6 +11,7 @@ namespace Lufox\HttpGuard\Transport;
 
 use LogicException;
 
+/** @internal */
 final class InvocationToken
 {
     private function __clone() {}

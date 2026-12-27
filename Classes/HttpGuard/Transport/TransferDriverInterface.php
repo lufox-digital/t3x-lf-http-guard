@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\HttpGuard\Transport;
 
+/** @internal */
 interface TransferDriverInterface
 {
     public function tick(): void;

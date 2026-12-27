@@ -16,9 +16,12 @@ use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticsService;
 use Lufox\LfHttpGuard\Diagnostics\LegacyConfigurationInventory;
+use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
 use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\LfHttpGuard\Tests\Fixtures\KnownStatistics;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 
 final class DiagnosticsServiceTest extends TestCase
 {
@@ -27,8 +30,9 @@ final class DiagnosticsServiceTest extends TestCase
 
     protected function setUp(): void
     {
+        $layer                      = static fn (callable $next): callable => $next;
         $this->original             = $GLOBALS['TYPO3_CONF_VARS'] ?? null;
-        $GLOBALS['TYPO3_CONF_VARS'] = [];
+        $GLOBALS['TYPO3_CONF_VARS'] = ['HTTP' => ['verify' => true, 'handler' => [MiddlewareRegistry::BOUNDARY => $layer, MiddlewareRegistry::TERMINAL => $layer]]];
         foreach (getenv(null, true) ?: [] as $key => $value) {
             if (in_array(strtolower((string) $key), ['http_proxy', 'https_proxy', 'all_proxy', 'no_proxy'], true)) {
                 $this->proxyEnvironment[$key] = $value;
@@ -78,7 +82,9 @@ final class DiagnosticsServiceTest extends TestCase
             static fn () => throw new LogicException('Forbidden raw syntax reached policy engine'),
             static fn () => throw new LogicException('Forbidden raw syntax reached registry'),
             $clock,
-            container: AdapterRuntimeFixture::currentContainer(),
+            new GuzzleClientFactory(),
+            AdapterRuntimeFixture::currentContainer(),
+            static fn (): KnownStatistics => new KnownStatistics(),
         );
     }
 
@@ -156,8 +162,9 @@ final class DiagnosticsServiceTest extends TestCase
         foreach (['configCheck', 'doctor'] as $command) {
             $result = $this->service()->{$command}();
             self::assertSame('configuration_invalid', $result->payload['reasonCode']);
-            self::assertArrayNotHasKey('message', $result->payload);
-            self::assertArrayNotHasKey('problems', $result->payload);
+            self::assertStringStartsWith('The policy of HTTP Guard is invalid: mode must be enforce, observe or disabled. ', $result->payload['message']);
+            self::assertStringNotContainsString('former', $result->payload['message']);
+            self::assertSame(['mode must be enforce, observe or disabled'], $result->payload['problems']);
         }
     }
 

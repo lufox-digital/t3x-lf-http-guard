@@ -18,6 +18,7 @@ use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
 use TYPO3\CMS\Core\Http\Client\AllowedHostsMiddleware;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 
+/** @internal */
 final readonly class CoreStackProvider implements ClientStackProviderInterface
 {
     public function __construct(
@@ -31,12 +32,12 @@ final readonly class CoreStackProvider implements ClientStackProviderInterface
         $registered = $this->registry->binding();
         $client     = $this->coreFactory->getClient($this->context);
         if (!$client instanceof \GuzzleHttp\Client) {
-            throw new PolicyException('configuration_invalid');
+            throw new PolicyException('configuration_invalid', RegistrationMessage::client($client));
         }
         $defaults      = $client->getConfig();
         $originalStack = $defaults['handler'] ?? null;
         if (!$originalStack instanceof HandlerStack) {
-            throw new PolicyException('configuration_invalid');
+            throw new PolicyException('configuration_invalid', RegistrationMessage::client($client));
         }
         $stack = clone $originalStack;
         $stack->before(MiddlewareRegistry::BOUNDARY, $boundary, MiddlewareRegistry::BOUNDARY);

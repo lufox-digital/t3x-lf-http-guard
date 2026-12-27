@@ -21,9 +21,11 @@ use Lufox\HttpGuard\ResolverInterface;
 use Lufox\HttpGuard\StaticThenDnsResolver;
 use Lufox\HttpGuard\TargetNormalizer;
 use Lufox\HttpGuard\WireDnsQuery;
+use Lufox\LfHttpGuard\Configuration\HostKey;
 use Lufox\LfHttpGuard\Http\CoreStackProvider;
 use TYPO3\CMS\Core\Log\LogManager;
 
+/** @internal */
 final readonly class LibraryServiceFactory
 {
     public function __construct(private LogManager $logManager) {}
@@ -37,8 +39,6 @@ final readonly class LibraryServiceFactory
     public function reporter(GuardConfig $config, ClockInterface $clock): DecisionReporterInterface
     {
         $logs = $this->logManager;
-        $env  = $config->data['logging']['hostHmacKeyEnv'];
-        $key  = $env === null ? false : getenv($env, true);
 
         return new DecisionReporter(
             $config,
@@ -52,7 +52,7 @@ final readonly class LibraryServiceFactory
                     $event,
                 );
             },
-            is_string($key) && $key !== '' ? $key : null,
+            HostKey::read($config),
         );
     }
 

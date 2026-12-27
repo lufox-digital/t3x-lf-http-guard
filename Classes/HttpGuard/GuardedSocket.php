@@ -17,6 +17,8 @@ use LogicException;
  * The guard chose the peer address. Everything spoken over the stream is the caller's protocol:
  * the guard does not parse it. A socket of an SSH profile exists only after the server key that
  * the caller's SSH library reported was found among the keys pinned in the profile.
+ *
+ * @api
  */
 final class GuardedSocket
 {
@@ -46,6 +48,8 @@ final class GuardedSocket
      * The open stream. The socket object keeps ownership: call close() when the protocol is done.
      *
      * @return resource
+     *
+     * @throws LogicException after close()
      */
     public function stream()
     {

@@ -12,6 +12,7 @@ namespace Lufox\HttpGuard;
 use DateTimeImmutable;
 use DateTimeZone;
 
+/** @internal */
 final class SystemClock implements ClockInterface
 {
     public function now(): DateTimeImmutable

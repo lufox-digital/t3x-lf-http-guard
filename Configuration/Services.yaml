@@ -12,6 +12,9 @@ services:
       - '../Classes/Diagnostics/DiagnosticResult.php'
       - '../Classes/Http/GuardedRequestFactory13.php'
       - '../Classes/Http/GuardedRequestFactory14.php'
+      # Needs optional Core packages, see Services.php. Everything else in the directory may stay:
+      # the container drops private services that nothing uses.
+      - '../Classes/Backend/'
 
   Lufox\HttpGuard\GuardConfig:
     factory: ['@Lufox\LfHttpGuard\Configuration\ConfigurationLoader', 'load']
@@ -20,9 +23,29 @@ services:
   Lufox\HttpGuard\ClockInterface:
     alias: Lufox\HttpGuard\SystemClock
 
-  Lufox\HttpGuard\DecisionReporterInterface:
+  # The decision log keeps its sampling and rate limits. The recording reporter passes every
+  # event on to it unchanged and counts it for the control center statistics.
+  lf_http_guard.decision_log:
     class: Lufox\HttpGuard\DecisionReporter
     factory: ['@Lufox\LfHttpGuard\Service\LibraryServiceFactory', 'reporter']
+
+  Lufox\LfHttpGuard\Statistics\RecordingDecisionReporter:
+    arguments:
+      $inner: '@lf_http_guard.decision_log'
+
+  Lufox\HttpGuard\DecisionReporterInterface:
+    alias: Lufox\LfHttpGuard\Statistics\RecordingDecisionReporter
+
+  # The recorder creates its logger with the first message.
+  Lufox\LfHttpGuard\Statistics\DecisionRecorder:
+    arguments:
+      $logs: '@TYPO3\CMS\Core\Log\LogManager'
+
+  Lufox\LfHttpGuard\Statistics\CallerResolverInterface:
+    alias: Lufox\LfHttpGuard\Statistics\CallerResolver
+
+  Lufox\LfHttpGuard\Analysis\HealthInterface:
+    alias: Lufox\LfHttpGuard\Analysis\GuardHealth
 
   Lufox\HttpGuard\ResolverInterface:
     class: Lufox\HttpGuard\StaticThenDnsResolver
@@ -37,41 +60,27 @@ services:
   lf_http_guard.global_factory:
     class: Lufox\HttpGuard\Client\GuardedClientFactory
     factory: ['@Lufox\LfHttpGuard\Service\LibraryServiceFactory', 'globalFactory']
-    arguments:
-      $engine: '@Lufox\HttpGuard\PolicyEngine'
-      $config: '@Lufox\HttpGuard\GuardConfig'
-      $registry: '@Lufox\HttpGuard\PolicyRegistry'
 
   lf_http_guard.context_factory:
     class: Lufox\HttpGuard\Client\GuardedClientFactory
     factory: ['@Lufox\LfHttpGuard\Service\LibraryServiceFactory', 'contextFactory']
-    arguments:
-      $engine: '@Lufox\HttpGuard\PolicyEngine'
-      $config: '@Lufox\HttpGuard\GuardConfig'
-      $registry: '@Lufox\HttpGuard\PolicyRegistry'
-      $provider: '@Lufox\LfHttpGuard\Http\CoreStackProvider'
 
-  Lufox\HttpGuard\Client\GuardedClientFactory:
-    alias: lf_http_guard.context_factory
-
-  Lufox\HttpGuard\Client\GuardedConnectionFactory:
-    arguments:
-      $engine: '@Lufox\HttpGuard\PolicyEngine'
-      $config: '@Lufox\HttpGuard\GuardConfig'
-      $registry: '@Lufox\HttpGuard\PolicyRegistry'
+  lf_http_guard.connection_factory:
+    class: Lufox\HttpGuard\Client\GuardedConnectionFactory
 
   Lufox\LfHttpGuard\Http\MiddlewareRegistry:
     arguments:
       $globalFactory: '@lf_http_guard.global_factory'
 
-  Lufox\LfHttpGuard\Http\ContainerClientFactory:
+  Lufox\LfHttpGuard\Http\ActivePolicy:
     arguments:
       $policyEngine: !service_closure '@Lufox\HttpGuard\PolicyEngine'
       $policyRegistry: !service_closure '@Lufox\HttpGuard\PolicyRegistry'
 
-  Lufox\LfHttpGuard\Http\CoreStackProvider:
+  Lufox\LfHttpGuard\Http\ContainerClientFactory:
     arguments:
-      $context: 'lf_http_guard'
+      $policyEngine: !service_closure '@Lufox\HttpGuard\PolicyEngine'
+      $policyRegistry: !service_closure '@Lufox\HttpGuard\PolicyRegistry'
 
   Lufox\LfHttpGuard\Http\RawRequestFactoryRegistration:
     arguments:
@@ -84,6 +93,11 @@ services:
     tags:
       - name: event.listener
         identifier: lf-http-guard/register
+
+  Lufox\LfHttpGuard\EventListener\CacheFlushListener:
+    tags:
+      - name: event.listener
+        identifier: lf-http-guard/cache-flush
 
   Lufox\LfHttpGuard\Diagnostics\DiagnosticsService:
     arguments:
@@ -111,6 +125,8 @@ services:
 
   Lufox\LfHttpGuard\Client\ConnectionClientFactory:
     public: true
+    arguments:
+      $factory: !service_closure '@lf_http_guard.connection_factory'
 
   Lufox\HttpGuard\ConnectionClientFactoryInterface:
     alias: Lufox\LfHttpGuard\Client\ConnectionClientFactory

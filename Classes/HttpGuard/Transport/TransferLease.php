@@ -24,6 +24,7 @@ use Lufox\HttpGuard\NativeOperation;
 use Lufox\HttpGuard\PolicyEngine;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\RequestPolicyContext;
+use Lufox\HttpGuard\Target;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionProperty;
@@ -31,6 +32,8 @@ use Throwable;
 
 /**
  * A lazy, single-attempt owner. No multi handle is shared with another lease.
+ *
+ * @internal
  *
  * @phpstan-type NativeOptions array{curl:array<array-key,mixed>, on_headers:(callable(mixed...):mixed)|null, on_stats:(callable(TransferStats):mixed)|null, ...}
  */
@@ -210,6 +213,14 @@ final class TransferLease
         }
     }
 
+    /** The body of a Public Fetch, which knows the limits of the fetch. */
+    private function limited(): ?LimitedBody
+    {
+        $sink = $this->options['sink'] ?? null;
+
+        return $sink instanceof LimitedBody ? $sink : null;
+    }
+
     /**
      * Marks the frames of a caller callback that the native handler invokes for this attempt.
      *
@@ -236,15 +247,16 @@ final class TransferLease
         if (!$request instanceof RequestInterface) {
             throw new PolicyException('transport_unsupported');
         }
-        $plan       = $this->planRequest($request);
-        $this->plan = $plan;
+        $plan          = $this->planRequest($request);
+        $this->plan    = $plan;
+        $this->options = self::nativeOptions($this->limited()?->shorten($this->options) ?? $this->options);
         $this->engine->assertCurrent($plan, $this->context);
         if ($this->stopCancelled()) {
             return;
         }
         self::assertReachable($plan->addresses);
         $this->request = $plan->target->canonicalRequest;
-        $factory       = new SingleUseCurlFactory(new CurlFactory(0));
+        $factory       = new SingleUseCurlFactory(new CurlFactory(0), $this->limited());
         $this->factory = $factory;
         $handler       = new CurlMultiHandler(
             [
@@ -314,12 +326,14 @@ final class TransferLease
     /** The one way in which an attempt fails. The report comes last: whatever it does, the attempt is settled and released. */
     private function fail(mixed $reason): void
     {
+        // The release drops the plan.
+        $target = $this->plan?->target;
         if ($this->outer->getState() === PromiseInterface::PENDING) {
             $this->outer->reject(self::withItsCause($reason));
         }
         $this->release();
         if ($reason instanceof PolicyException) {
-            $this->reportPolicyFailure($reason);
+            $this->reportPolicyFailure($reason, $target);
         }
     }
 
@@ -463,14 +477,14 @@ final class TransferLease
      * A failure of the report cannot change the settled attempt; it must not leave the tick either, where
      * it would end the wait for another transfer.
      */
-    private function reportPolicyFailure(PolicyException $error): void
+    private function reportPolicyFailure(PolicyException $error, ?Target $target): void
     {
         if ($this->policyFailureReported || $this->startedNetwork && $this->factory?->refusedWith($error) !== true) {
             return;
         }
         $this->policyFailureReported = true;
         try {
-            $this->engine->reportDiagnostic($this->context, 'deny', $error->reasonCode(), correlationId: $this->correlationId);
+            $this->engine->reportDiagnostic($this->context, 'deny', $error->reasonCode(), $target, correlationId: $this->correlationId);
         } catch (Throwable) {
             // The refusal already settled the attempt; see above.
         }
@@ -479,7 +493,7 @@ final class TransferLease
     private array $options;
 
     /**
-     * @param array<string,mixed> $options
+     * @param array<array-key,mixed> $options
      *
      * @return NativeOptions
      */

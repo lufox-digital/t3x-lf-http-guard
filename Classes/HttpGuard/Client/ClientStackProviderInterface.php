@@ -12,6 +12,7 @@ namespace Lufox\HttpGuard\Client;
 use Lufox\HttpGuard\Transport\BoundaryMiddleware;
 use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
 
+/** @internal */
 interface ClientStackProviderInterface
 {
     public function create(BoundaryMiddleware $boundary, TerminalGuardMiddleware $terminal): ClientStackConfiguration;

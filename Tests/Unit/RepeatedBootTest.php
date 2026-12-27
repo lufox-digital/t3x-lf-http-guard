@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use Lufox\HttpGuard\PolicyException;
-use Lufox\LfHttpGuard\Configuration\GlobalHttpDefaults;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
 use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
 use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
@@ -117,6 +117,16 @@ final class RepeatedBootTest extends TestCase
             self::fail('A changed registration or policy was accepted');
         } catch (PolicyException $failure) {
             self::assertSame('configuration_invalid', $failure->reasonCode());
+            self::assertStringContainsString(
+                match ($change) {
+                    'other mode', 'other valid policy' => 'The policy of HTTP Guard changed while TYPO3 booted again in the same process.',
+                    'invalid policy'                   => 'The policy of HTTP Guard is invalid: unknownKey is not an option',
+                    'policy not an array'              => 'The policy of HTTP Guard is invalid: policy must be an array.',
+                    'other request factory'            => "\$GLOBALS['TYPO3_CONF_VARS']['SYS']['Objects']",
+                    default                            => "\$GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']",
+                },
+                $failure->explanation,
+            );
         }
         self::assertSame($before, $GLOBALS['TYPO3_CONF_VARS']);
     }
@@ -179,7 +189,7 @@ final class RepeatedBootTest extends TestCase
         };
         unset($handlers, $settings);
         $before = $GLOBALS['TYPO3_CONF_VARS'];
-        $second = new MiddlewareRegistry($fixture->factory, $fixture->loader->load(), new GlobalHttpDefaults(), $fixture->registration);
+        $second = $fixture->anotherRegistry(new ConfigurationLoader());
         try {
             $this->listener($fixture, $second)(new BootCompletedEvent(false));
             self::fail('A foreign registration was accepted');
@@ -223,7 +233,7 @@ final class RepeatedBootTest extends TestCase
 
     private function registryOfAnotherContainer(AdapterRuntimeFixture $fixture): MiddlewareRegistry
     {
-        return new MiddlewareRegistry($fixture->factory, $fixture->config, new GlobalHttpDefaults(), $fixture->registration);
+        return $fixture->anotherRegistry();
     }
 
     private function bootCompleted(AdapterRuntimeFixture $fixture): void

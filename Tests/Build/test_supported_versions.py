@@ -35,7 +35,7 @@ class SupportedVersionsTest(unittest.TestCase):
             with self.subTest(file=guides):
                 self.assertIn(f'version="{version}" release="{version}"', (ROOT / guides).read_text())
         manual = ROOT / 'Documentation'
-        entry = [ROOT / name for name in ('README.md', 'SECURITY.md')]
+        entry = [ROOT / name for name in ('README.md', 'README.de.md', 'SECURITY.md', 'SECURITY.de.md')]
         required = [*entry, manual / 'Index.rst', manual / 'Localization.de_DE/Index.rst']
         for page in [*entry, *sorted(manual.rglob('*.rst'))]:
             status = set(re.findall(r'(?:Version|HTTP Guard)\s+(\d+\.\d+\.\d+),?\s+(?:is\s+an|an|ist\s+eine|eine)\s+alpha',
@@ -65,6 +65,15 @@ class SupportedVersionsTest(unittest.TestCase):
         conflicts = {'netresearch/nr-http-guard': '*'} if released else {}  # the former name
         self.assertEqual(conflicts, manifest.get('conflict', {}))
         self.assertIn("'conflicts' => ['nr_http_guard' => '']", (ROOT / 'ext_emconf.php').read_text())  # the former name
+
+    def test_no_package_is_suggested(self):
+        """TYPO3 loads an extension after the packages that it suggests.
+
+        With typo3/cms-backend there, a project with the dashboard loads HTTP Guard before the extensions whose key is ahead
+        of lf. What these do in ext_localconf.php or Services.yaml can then replace its services and stop TYPO3.
+        """
+        self.assertNotIn('suggest', json.loads((ROOT / 'composer.json').read_text()))
+        self.assertIn("'suggests' => [],", (ROOT / 'ext_emconf.php').read_text())
 
 
 if __name__ == '__main__':

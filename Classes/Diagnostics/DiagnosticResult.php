@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\LfHttpGuard\Diagnostics;
 
+/** @internal */
 final readonly class DiagnosticResult
 {
     /** @param array<string, mixed> $payload */

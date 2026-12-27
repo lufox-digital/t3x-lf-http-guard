@@ -12,6 +12,7 @@ namespace Lufox\HttpGuard\Transport;
 use GuzzleHttp\HandlerStack;
 use LogicException;
 
+/** @internal */
 final readonly class RequestEnvelope
 {
     /** Request options that only the guard may set, between its two handlers. */

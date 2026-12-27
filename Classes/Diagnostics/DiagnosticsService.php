@@ -13,25 +13,38 @@ use Closure;
 use Composer\InstalledVersions;
 use DateTimeImmutable;
 use GuzzleHttp\Psr7\Request;
+use Lufox\HttpGuard\AddressClassifier;
 use Lufox\HttpGuard\ConnectionProfile;
 use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyDecision;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\SshHostKey;
 use Lufox\HttpGuard\TargetNormalizer;
 use Lufox\HttpGuard\Transport\ConnectionRuntime;
 use Lufox\HttpGuard\Transport\FtpReplyCheck;
 use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\Configuration\HostKey;
 use Lufox\LfHttpGuard\Http\MiddlewareRegistry;
+use Lufox\LfHttpGuard\Http\RegistrationMessage;
+use Lufox\LfHttpGuard\Statistics\StatisticsStatus;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Throwable;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 
+/** @internal */
 final readonly class DiagnosticsService
 {
     /**
+     * The container of a former release, which TYPO3 can still use after an update, does not pass the last arguments.
+     *
+     * The attribute stands for an argument in Services.yaml. While OPcache holds the class of a former release, TYPO3 could
+     * not build its new container with an argument that this class does not have.
+     *
      * @param Closure(): MiddlewareRegistry              $registry
      * @param Closure(): \Lufox\HttpGuard\PolicyEngine   $engine
      * @param Closure(): \Lufox\HttpGuard\PolicyRegistry $policyRegistry
+     * @param (Closure(): StatisticsStatus)|null         $statistics
      */
     public function __construct(
         private ConfigurationLoader $loader,
@@ -43,6 +56,8 @@ final readonly class DiagnosticsService
         private \Lufox\HttpGuard\ClockInterface $clock,
         private ?GuzzleClientFactory $clientFactory = null,
         private ?ContainerInterface $container = null,
+        #[AutowireServiceClosure(StatisticsStatus::class)]
+        private ?Closure $statistics = null,
     ) {}
 
     public function doctor(): DiagnosticResult
@@ -73,37 +88,25 @@ final readonly class DiagnosticsService
                 'streamHandlerSupported'              => false,
                 'earlyBootstrapCallsCovered'          => false,
             ],
+            // The container of a former release counts no decisions.
+            'statistics' => $this->statistics instanceof Closure ? ($this->statistics)()->report() : ['enabled' => false, 'tableAvailable' => false],
         ];
         try {
             $config = $this->configuration();
             ($this->registry)()->assertValid();
             $protected = $config->mode === 'enforce';
-            $httpProxy = $this->httpConfiguration()['proxy'] ?? null;
-            $hasProxy  = $variables !== [] || !in_array($httpProxy, [null, '', false, []], true);
-            $supported = true;
-            try {
-                \Lufox\HttpGuard\Transport\RuntimeSupport::assertSupported();
-                \Lufox\LfHttpGuard\Http\RequestFactoryCompatibility::assertSupported();
-            } catch (PolicyException) {
-                $supported = false;
-            }
-            $bypassed = $this->bypassed();
-            $code     = !$supported || $hasProxy || $bypassed ? 3 : ($protected ? 0 : 2);
+            $obstacle  = $this->obstacle($config, $variables);
+            $code      = $obstacle['reasonCode'] !== null ? 3 : ($protected ? 0 : 2);
 
             return new DiagnosticResult(
                 $base + [
                     'mode'           => $config->mode,
                     'policyRevision' => $config->revision,
                     'registryValid'  => true,
-                    'warnings'       => $this->warnings($config),
-                    'protected'      => $protected && $supported && !$hasProxy && !$bypassed,
-                    'reasonCode'     => match (true) {
-                        !$supported => 'transport_unsupported',
-                        $hasProxy   => 'proxy_unsupported',
-                        $bypassed   => 'configuration_invalid',
-                        default     => null,
-                    },
-                ],
+                    'warnings'       => $this->warnings($config) + ['refusedHttpSettings' => $obstacle['refusedHttpSettings']],
+                    'protected'      => $code === 0,
+                    'reasonCode'     => $obstacle['reasonCode'],
+                ] + ($obstacle['message'] === '' ? [] : ['message' => $obstacle['message']]),
                 $code,
             );
         } catch (PolicyException $exception) {
@@ -114,14 +117,55 @@ final readonly class DiagnosticsService
         }
     }
 
-    /** Whether the request factory or the HTTP client in the container may send a request that nothing judges. */
-    private function bypassed(): bool
+    /**
+     * What stops every request, or lets it pass without the guard, although the policy and the handlers are valid. The modes that
+     * send a request anyway only get the refused settings as a warning, except for a proxy.
+     *
+     * @param list<string> $proxyVariables
+     *
+     * @return array{reasonCode: ?string, message: string, refusedHttpSettings: list<string>|null} null if the settings are not checked
+     */
+    private function obstacle(GuardConfig $config, array $proxyVariables): array
     {
-        // TYPO3 built the container from the files of an earlier version, so its client may send without the guard while TYPO3 boots.
-        $outdated = $this->container?->has('lf_http_guard.guarded_clients') !== true;
+        try {
+            \Lufox\HttpGuard\Transport\RuntimeSupport::assertSupported();
+            \Lufox\LfHttpGuard\Http\RequestFactoryCompatibility::assertSupported();
+        } catch (PolicyException) {
+            return ['reasonCode' => 'transport_unsupported', 'message' => '', 'refusedHttpSettings' => null];
+        }
+        if ($proxyVariables !== []) {
+            return [
+                'reasonCode' => 'proxy_unsupported',
+                'message'    => 'The environment of this process names a proxy in ' . implode(', ', $proxyVariables)
+                    . ', and HTTP Guard supports no proxy. The HTTP settings of TYPO3 are only checked without it.',
+                'refusedHttpSettings' => null,
+            ];
+        }
+        $refusal  = (new HttpSettingsReview($config))->refusal(MiddlewareRegistry::httpConfiguration());
+        $settings = $refusal['settings'] ?? [];
+        $enforced = $config->mode === 'enforce';
+        $named    = implode('; ', $settings) . ". They are in \$GLOBALS['TYPO3_CONF_VARS']['HTTP'], usually in settings.php or additional.php in config/system, without Composer in typo3conf/system.";
+        if ($refusal !== null && ($enforced || $refusal['proxy'])) {
+            return [
+                'reasonCode'          => $enforced ? $refusal['reasonCode'] : 'proxy_unsupported',
+                'message'             => 'No request can pass ' . ($enforced ? '' : 'in enforce mode ') . 'with these HTTP settings of TYPO3: ' . $named,
+                'refusedHttpSettings' => $settings,
+            ];
+        }
+        // The container of a former release does not have this name: its HTTP client may send without the guard while TYPO3 boots.
+        $clients = $this->container?->has('lf_http_guard.guarded_clients') === true ? $this->clientFactory : null;
+        try {
+            $message = match (true) {
+                !$clients instanceof GuzzleClientFactory => RegistrationMessage::OUTDATED_CONTAINER,
+                // The request factory and the container take their clients from this service, which a project can replace.
+                !MiddlewareRegistry::guards($clients->getClient()) => RegistrationMessage::clients($clients::class),
+                default                                            => '',
+            };
+        } catch (Throwable) {
+            $message = 'TYPO3 cannot create an HTTP client, so every request fails in every mode.' . ($settings === [] ? '' : ' Correct these HTTP settings of TYPO3: ' . $named);
+        }
 
-        // The request factory and the container take their clients from this service.
-        return $outdated || $this->clientFactory instanceof GuzzleClientFactory && !MiddlewareRegistry::guardsClientsOf($this->clientFactory);
+        return ['reasonCode' => $message === '' ? null : 'configuration_invalid', 'message' => $message, 'refusedHttpSettings' => $settings];
     }
 
     public function configCheck(): DiagnosticResult
@@ -131,13 +175,15 @@ final readonly class DiagnosticsService
 
             return new DiagnosticResult(
                 [
-                    'schemaVersion'   => 1,
-                    'mode'            => $config->mode,
-                    'policyRevision'  => $config->revision,
-                    'endpointCount'   => count($config->data['endpoints']),
-                    'connectionCount' => count($config->connections),
-                    'warnings'        => $this->warnings($config),
-                    'httpSent'        => false,
+                    'schemaVersion'      => 1,
+                    'mode'               => $config->mode,
+                    'policySource'       => $this->loader->source(),
+                    'policyRevision'     => $config->revision,
+                    'hostKeyFingerprint' => HostKey::fingerprint($config),
+                    'endpointCount'      => count($config->data['endpoints']),
+                    'connectionCount'    => count($config->connections),
+                    'warnings'           => $this->warnings($config),
+                    'httpSent'           => false,
                 ],
                 0,
             );
@@ -149,10 +195,12 @@ final readonly class DiagnosticsService
     public function legacyReport(): DiagnosticResult
     {
         try {
-            $report = $this->legacy->inspect($this->httpConfiguration());
+            $report = $this->legacy->inspect(MiddlewareRegistry::httpConfiguration());
+
+            $explanation = $this->boot->failureExplanation === '' ? [] : ['message' => $this->boot->failureExplanation];
 
             return new DiagnosticResult(
-                $report + ['httpSent' => false, 'reasonCode' => $this->boot->failureReason],
+                $report + ['httpSent' => false, 'reasonCode' => $this->boot->failureReason] + $explanation,
                 $this->boot->failureReason === null ? 0 : 3,
             );
         } catch (PolicyException $exception) {
@@ -163,43 +211,65 @@ final readonly class DiagnosticsService
     public function policyCheck(string $url, ?string $endpointId = null, bool $noDns = false): DiagnosticResult
     {
         try {
-            $config     = $this->configuration();
-            $normalizer = new TargetNormalizer();
-            $url        = TargetNormalizer::withoutFragment($url);
-            $normalizer->assertRawUri($url);
-            try {
-                $request = new Request('GET', $url);
-            } catch (Throwable) {
-                throw new PolicyException('invalid_target');
-            }
-            $target = $normalizer->normalize($request);
-            if ($noDns && $target->literalIp === null && !array_key_exists($target->host, $config->data['resolver']['staticHosts'])) {
-                throw new PolicyException('resolution_unverified');
-            }
-            $context = ($this->policyRegistry)()->newContext($endpointId);
-            // TYPO3 applies this setting to every request, and it decides which of the approved addresses are left.
-            $decision = ($this->engine)()->evaluate($request, $context, \Lufox\HttpGuard\Transport\OptionSanitizer::addressFamily($this->httpConfiguration()));
-            $code     = match ($decision->reasonCode) {
-                'configuration_invalid', 'transport_unsupported', 'proxy_unsupported' => 3,
-                'resolution_unverified'                                               => 4,
-                default                                                               => $decision->decision === 'allow' ? 0 : 2,
-            };
-
-            return new DiagnosticResult(
-                [
-                    'mode'           => $decision->mode,
-                    'decision'       => $decision->decision,
-                    'reasonCode'     => $decision->reasonCode,
-                    'profileId'      => $decision->profileId,
-                    'policyRevision' => $decision->policyRevision,
-                    'httpSent'       => false,
-                    'diagnosticOnly' => true,
-                ],
-                $code,
-            );
+            $config = $this->configuration();
         } catch (PolicyException $exception) {
             return $this->failure($exception);
         }
+        $explanation = '';
+        try {
+            $decision = $this->evaluate($config, $url, $endpointId, $noDns);
+        } catch (PolicyException $exception) {
+            $reason = $exception->reasonCode();
+            if ($reason === 'configuration_invalid') {
+                return $this->failure($exception);
+            }
+            $explanation = $exception->explanation;
+            $missing     = $endpointId !== null && !isset($config->data['endpoints'][$endpointId]);
+            $decision    = new PolicyDecision(
+                $config->mode,
+                // No mode creates a client for a profile that is missing. Every other refusal means what the mode makes of it.
+                $missing ? 'deny' : PolicyDecision::refusal($config->mode, $reason),
+                $reason,
+                $missing ? null : $endpointId,
+                $config->revision,
+            );
+        }
+
+        return new DiagnosticResult(
+            [
+                'mode'           => $decision->mode,
+                'decision'       => $decision->decision,
+                'reasonCode'     => $decision->reasonCode,
+                'profileId'      => $decision->profileId,
+                'policyRevision' => $decision->policyRevision,
+                'httpSent'       => false,
+                'diagnosticOnly' => true,
+            ] + ($explanation === '' ? [] : ['message' => $explanation]),
+            $decision->reasonCode === null ? 0 : $this->exitCode($decision->reasonCode),
+        );
+    }
+
+    private function evaluate(GuardConfig $config, string $url, ?string $endpointId, bool $noDns): PolicyDecision
+    {
+        $normalizer = new TargetNormalizer();
+        $url        = TargetNormalizer::withoutFragment($url);
+        $normalizer->assertRawUri($url);
+        try {
+            $request = new Request('GET', $url);
+        } catch (Throwable) {
+            throw new PolicyException('invalid_target');
+        }
+        $target   = $normalizer->normalize($request);
+        $registry = ($this->policyRegistry)();
+        $context  = $registry->newContext($endpointId);
+        // An expired profile refuses every address, so there is nothing to look up. The decision would not name it.
+        $registry->validateContext($context);
+        if ($noDns && $target->literalIp === null && !array_key_exists($target->host, $config->data['resolver']['staticHosts'])) {
+            throw new PolicyException('resolution_unverified');
+        }
+
+        // TYPO3 applies this setting to every request, and it decides which of the approved addresses are left.
+        return ($this->engine)()->evaluate($request, $context, \Lufox\HttpGuard\Transport\OptionSanitizer::addressFamily(MiddlewareRegistry::httpConfiguration()));
     }
 
     /**
@@ -262,11 +332,6 @@ final readonly class DiagnosticsService
                     $verdict = 'unverifiable';
                 }
             }
-            $code = match ($reason) {
-                'transport_unsupported', 'proxy_unsupported' => 3,
-                'resolution_unverified'                      => 4,
-                default                                      => $verdict === 'allow' ? 0 : 2,
-            };
 
             return new DiagnosticResult(
                 [
@@ -279,7 +344,7 @@ final readonly class DiagnosticsService
                     'connectionOpened' => false,
                     'diagnosticOnly'   => true,
                 ],
-                $code,
+                $reason === null ? 0 : $this->exitCode($reason),
             );
         } catch (PolicyException $exception) {
             $failure = $this->failure($exception);
@@ -331,7 +396,7 @@ final readonly class DiagnosticsService
     private function configuration(): GuardConfig
     {
         if ($this->boot->failureReason !== null) {
-            throw new PolicyException($this->boot->failureReason);
+            throw new PolicyException($this->boot->failureReason, $this->boot->failureExplanation);
         }
 
         return $this->loader->load();
@@ -339,12 +404,6 @@ final readonly class DiagnosticsService
 
     private function failure(PolicyException $exception): DiagnosticResult
     {
-        $code = match ($exception->reasonCode()) {
-            'configuration_invalid', 'transport_unsupported', 'proxy_unsupported' => 3,
-            'resolution_unverified'                                               => 4,
-            default                                                               => 2,
-        };
-
         return new DiagnosticResult(
             [
                 'decision'       => 'deny',
@@ -352,69 +411,35 @@ final readonly class DiagnosticsService
                 'httpSent'       => false,
                 'diagnosticOnly' => true,
             ] + $this->explanation($exception),
-            $code,
+            $this->exitCode($exception->reasonCode()),
         );
     }
 
+    private function exitCode(string $reasonCode): int
+    {
+        return match ($reasonCode) {
+            'configuration_invalid', 'transport_unsupported', 'proxy_unsupported' => 3,
+            'resolution_unverified'                                               => 4,
+            default                                                               => 2,
+        };
+    }
+
     /**
-     * What a policy that stands under the former key of the extension, or a key without a value, adds to a refusal.
+     * The message names the cause. The problems are everything that is wrong with the policy: an empty list
+     * says that the policy is valid and something else is not, such as a handler of another extension.
      *
      * @return array{message?: string, problems?: list<string>}
      */
     private function explanation(PolicyException $exception): array
     {
-        $message = $exception->reasonCode() === 'configuration_invalid' ? $this->loader->explanation() : '';
-
-        return $message === '' ? [] : ['message' => $message, 'problems' => $this->loader->problems()];
+        return ($exception->explanation === '' ? [] : ['message' => $exception->explanation])
+            + ($exception->reasonCode() === 'configuration_invalid' ? ['problems' => $this->loader->problems()] : []);
     }
 
-    /** @return array{overdueEndpointReviews: list<string>, overdueConnectionReviews: list<string>, tlsVerificationPolicyNotRequired: bool} */
+    /** @return array<string, bool|list<string>> */
     private function warnings(GuardConfig $config): array
     {
-        return [
-            'overdueEndpointReviews'           => $this->overdueReviews($config->data['endpoints']),
-            'overdueConnectionReviews'         => $this->overdueReviews($config->connections),
-            'tlsVerificationPolicyNotRequired' => $config->data['tls']['requireVerification'] === false,
-        ];
-    }
-
-    /**
-     * @param array<string, array{reviewAfter: ?string, ...}> $profiles
-     *
-     * @return list<string> Identifiers of the profiles whose review date has passed
-     */
-    private function overdueReviews(array $profiles): array
-    {
-        $overdue = [];
-        $today   = $this->clock->now()->format('Y-m-d');
-        foreach ($profiles as $id => $profile) {
-            if ($profile['reviewAfter'] !== null && $profile['reviewAfter'] < $today) {
-                $overdue[] = $id;
-            }
-        }
-
-        return $overdue;
-    }
-
-    /** @return array<string, mixed> */
-    private function httpConfiguration(): array
-    {
-        $configuration = $GLOBALS['TYPO3_CONF_VARS'] ?? [];
-        if (!is_array($configuration)) {
-            throw new PolicyException('configuration_invalid');
-        }
-        $http = $configuration['HTTP'] ?? [];
-        if (!is_array($http)) {
-            throw new PolicyException('configuration_invalid');
-        }
-        $validated = [];
-        foreach ($http as $key => $value) {
-            if (!is_string($key)) {
-                throw new PolicyException('configuration_invalid');
-            }
-            $validated[$key] = $value;
-        }
-
-        return $validated;
+        return (new PolicyReview($config, new AddressClassifier(), $this->clock->now()))->warnings()
+            + ['misplacedPolicies' => $this->loader->misplacedPolicies()];
     }
 }

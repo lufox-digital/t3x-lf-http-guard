@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\LfHttpGuard\Diagnostics;
 
+/** @internal */
 final class LegacyConfigurationInventory
 {
     /** @param array<string, mixed> $http

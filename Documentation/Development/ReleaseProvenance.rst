@@ -1,8 +1,8 @@
 .. _release-provenance:
 
-===============================
+================================
 Release provenance and integrity
-===============================
+================================
 
 .. _release-provenance-existing:
 
@@ -17,13 +17,13 @@ assets are two source archives, two SBOMs, :file:`checksums.txt` and the
 five matching Sigstore bundles. The registries carry version 0.1.1.
 
 The original publishing run created the release and registry packages but
-ended with a verification-command failure. The corrected
-`verification-only run 37964411091
+ended with a verification-command failure. The corrected `verification-only
+run 37964411091
 <https://github.com/lufox-digital/t3x-lf-http-guard/actions/runs/37964411091>`_
-passed against the original immutable publisher. Its publication jobs were
-skipped and no assets were replaced. This is verification of an existing
-release, not a new release or an assertion that the original workflow
-finished green.
+passed against the unchanged release files of the original publishing run. The
+publication jobs of the verification run were skipped and no assets were
+replaced. This is verification of an existing release, not a new release or an
+assertion that the original workflow finished green.
 
 That run verifies all five keyless blob signatures, the signed checksum
 file's four targets and provenance for the two archives. Every regular
@@ -39,18 +39,16 @@ Verify a downloaded release
 Download the payloads and bundles, then verify signatures before trusting
 the checksum file. Cosign and GitHub CLI are external verification tools;
 these commands do not install or execute the extension archive. The file names
-of the versions before 0.3.0 begin with :literal:`nr-http-guard`, those of later
-ones with :literal:`lf-http-guard`.
+of the versions before 0.3.0 begin with :literal:`nr-http-guard`, those of
+later versions with :literal:`lf-http-guard`.
 
 .. code-block:: bash
-    :caption: Download the assets of version 0.2.1
+    :caption: Download the assets of v0.2.1
 
     gh release download v0.2.1 \
         --repo lufox-digital/t3x-lf-http-guard \
         --dir http-guard-0.2.1
     cd http-guard-0.2.1
-
-Releases published before the organisation rename on 2026-12-04, such as v0.1.1, carry the old signer identity ``https://github.com/netresearch/...``, so the identity below rejects them. Do not widen it to the old name: ``netresearch`` is now another organisation. Load the attestations of such a release with ``gh attestation download <file> --owner lufox-digital``, verify it with ``gh attestation verify <file> --bundle <downloaded file>.jsonl --owner netresearch --format json`` and check that ``.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier`` is ``151247``, the immutable ID of our organisation.
 
 .. code-block:: bash
     :caption: Verify the ZIP and signed checksum manifest
@@ -83,6 +81,34 @@ repository, :literal:`lufox-digital/typo3_http_guard`. Check them with
         --cert-identity "https://github.com/lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@refs/heads/main" \
         --source-ref refs/tags/v0.2.1
 
+Versions up to 0.1.4 were published before the organization was renamed
+on 4 December 2026. Their certificates name the old signer identity
+:literal:`https://github.com/netresearch/…`, so the commands above reject
+them. Do not widen the identity in these commands to the old name:
+:literal:`netresearch` is now another organization. Verify the attestation
+of such a version and the ID of the organization instead:
+
+.. code-block:: bash
+    :caption: Verify the ZIP of version 0.1.4
+
+    file=nr-http-guard-0.1.4.zip
+    gh release download v0.1.4 \
+        --repo lufox-digital/t3x-lf-http-guard \
+        --pattern "$file"
+    digest=$(sha256sum "$file" | cut -d' ' -f1)
+    gh attestation download "$file" \
+        --repo lufox-digital/t3x-lf-http-guard
+    gh attestation verify "$file" \
+        --bundle "sha256:$digest.jsonl" \
+        --owner netresearch \
+        --format json \
+        --jq '.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier'
+
+The last command must end with exit code 0 and print
+:literal:`151247`, the immutable ID of our organization. Without
+:literal:`--bundle` it looks for the attestation at the organization that
+now has the name :literal:`netresearch`.
+
 The workflow additionally uses :literal:`gh attestation verify` for each
 archive, binding the source digest and tag, the certificate identity and
 the original run's resolved reusable signer digest. It rejects self-hosted
@@ -92,12 +118,12 @@ verification logic is in
 `release.yml
 <https://github.com/lufox-digital/t3x-lf-http-guard/blob/main/.github/workflows/release.yml>`_.
 It can be repeated for version 0.1.5 and later ones. It now refuses the versions
-0.1.1 to 0.1.4, because their runs and signatures name the former organisation.
+0.1.1 to 0.1.4, because their runs and signatures name the former organization.
 
 .. _release-provenance-scope:
 
 Provenance and SBOM scope
-========================
+=========================
 
 The signed SLSA-v1 statement attests **the two source archives** and their
 source/tag/builder binding. It does not attest the SBOMs. Project-controlled
@@ -114,8 +140,7 @@ audit output and CycloneDX SBOM of each graph are artifacts of the run, which
 GitHub deletes after 14 days. See :ref:`dependency-report-current`.
 
 A successful provenance check does not prove TER, Packagist or hosted
-manual publication. Registry publication for 0.1.1 is recorded separately.
-The state of the online manual is recorded separately as well, see
-:ref:`reconciliation-alpha`; the extension already includes EN/DE sources. No
-human security review, operator pilot, Best Practices level or Baseline level is
-implied by artifact signatures.
+manual publication. Registry publication for 0.1.1 is recorded separately. The
+state of the online manual is recorded separately as well; see
+:ref:`reconciliation-alpha`. No human security review, operator pilot or OpenSSF
+level is implied by artifact signatures.

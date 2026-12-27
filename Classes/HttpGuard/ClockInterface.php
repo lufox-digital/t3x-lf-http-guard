@@ -11,6 +11,7 @@ namespace Lufox\HttpGuard;
 
 use DateTimeImmutable;
 
+/** @internal */
 interface ClockInterface
 {
     public function now(): DateTimeImmutable;

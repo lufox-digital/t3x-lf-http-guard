@@ -18,10 +18,13 @@ use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
 use Lufox\LfHttpGuard\Diagnostics\DiagnosticsService;
 use Lufox\LfHttpGuard\Diagnostics\LegacyConfigurationInventory;
+use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
+use Lufox\LfHttpGuard\Tests\Fixtures\KnownStatistics;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Tester\CommandTester;
+use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 
 final class AdapterInputShapeTest extends TestCase
 {
@@ -137,6 +140,9 @@ final class AdapterInputShapeTest extends TestCase
             $forbidden,
             $forbidden,
             $clock,
+            new GuzzleClientFactory(),
+            AdapterRuntimeFixture::currentContainer(),
+            static fn (): KnownStatistics => new KnownStatistics(),
         );
     }
 

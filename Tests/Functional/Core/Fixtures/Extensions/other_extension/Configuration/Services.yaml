@@ -1,0 +1,25 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Lufox\LfHttpGuard\Tests\Functional\Core\Fixtures\OwnRequestFactory: ~
+
+  Psr\Http\Message\RequestFactoryInterface:
+    alias: Lufox\LfHttpGuard\Tests\Functional\Core\Fixtures\OwnRequestFactory
+    public: true
+
+  Lufox\LfHttpGuard\Tests\Functional\Core\Fixtures\RequestAfterTheBoot:
+    tags:
+      - name: event.listener
+        identifier: other-extension/request-after-the-boot
+        after: 'lf-http-guard/register'
+
+  # A bound client as the manual defines it.
+  other_extension.orders:
+    class: Psr\Http\Client\ClientInterface
+    lazy: Psr\Http\Client\ClientInterface
+    factory: ['@Lufox\HttpGuard\EndpointClientFactoryInterface', 'forEndpoint']
+    arguments: ['orders']
+    public: true

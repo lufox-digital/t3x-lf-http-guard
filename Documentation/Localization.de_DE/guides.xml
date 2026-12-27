@@ -5,12 +5,12 @@
                typo3-core-preferred="14"
                interlink-shortcode="lufox/lf-http-guard"
                project-home="https://github.com/lufox-digital/t3x-lf-http-guard"
-               project-contact="https://github.com/lufox-digital/t3x-lf-http-guard/security/advisories/new"
+               project-contact="https://github.com/lufox-digital/t3x-lf-http-guard/issues"
                project-repository="https://github.com/lufox-digital/t3x-lf-http-guard"
                project-issues="https://github.com/lufox-digital/t3x-lf-http-guard/issues"
                edit-on-github="lufox-digital/t3x-lf-http-guard"
                edit-on-github-branch="main"
                edit-on-github-directory="Documentation/Localization.de_DE"/>
-    <project title="HTTP Guard" version="0.3.1" release="0.3.1"
+    <project title="HTTP Guard" version="0.4.0" release="0.4.0"
              copyright="2026 by Lufox Digital GmbH"/>
 </guides>

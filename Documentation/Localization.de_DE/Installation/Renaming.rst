@@ -20,7 +20,7 @@ Packagist führt das frühere Paket als aufgegeben und nennt das neue als Ersatz
 Diesem Hinweis nicht mit :literal:`composer require lufox/lf-http-guard` allein
 folgen: Neben dem früheren Paket installiert Composer dann Version 0.2.1 des neuen,
 die noch die alten Namen hat, und endet mit einem Fehler.
-:literal:`composer remove lufox/lf-http-guard` nimmt das zurück. Zu Version 0.3
+:literal:`composer remove lufox/lf-http-guard` nimmt das zurück. Zu Version 0.4
 führen die Schritte unten.
 
 Wegen derselben Markierung endet :literal:`composer audit` nach einem Update auf
@@ -96,10 +96,9 @@ Eine Installation umstellen
 
 Ein späteres Release kann sich auch anders verhalten. Zuerst das
 :ref:`changelog` ab der eigenen Version lesen und ein Staging-System vor dem
-Live-System umstellen. In einer klassischen Installation
-werden die Befehle meist mit :file:`typo3/sysext/core/bin/typo3` aufgerufen.
-Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
-:ref:`rename-lufox-buttons` lesen.
+Live-System umstellen. In einer klassischen Installation werden die Befehle meist
+mit :file:`typo3/sysext/core/bin/typo3` aufgerufen. Ohne Kommandozeile oder ohne
+Zugriff auf PHP-FPM auch :ref:`rename-lufox-buttons` lesen.
 
 1.  Die :literal:`policyRevision` notieren, die die alte Version auf dem
     Staging-System und auf dem Live-System meldet:
@@ -292,8 +291,8 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     beiden Versionen.
 
     Eine Abhängigkeit vom alten Paket in den eigenen Extensions ebenfalls ändern,
-    in :file:`composer.json` zu :literal:`"lufox/lf-http-guard": "^0.3"` und in
-    :file:`ext_emconf.php` zu :literal:`'lf_http_guard' => '0.3.0-0.3.99'`. Mit
+    in :file:`composer.json` zu :literal:`"lufox/lf-http-guard": "^0.4"` und in
+    :file:`ext_emconf.php` zu :literal:`'lf_http_guard' => '0.4.0-0.4.99'`. Mit
     dem alten Namen meldet Composer einen Konflikt, und der Extension Manager
     aktiviert wieder die alte Version. Mit dem neuen Namen und :literal:`^0.2`
     kann Composer den alten Code installieren, der die Policy unter dem neuen
@@ -315,7 +314,7 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         :caption: Das Paket in einem Composer-Projekt austauschen
 
         composer remove --no-update netresearch/nr-http-guard
-        composer require --no-update lufox/lf-http-guard:^0.3.1
+        composer require --no-update lufox/lf-http-guard:^0.4
         composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush
@@ -393,23 +392,25 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :literal:`policyRevision` muss den Wert aus Schritt 1 haben oder den, der nach
     den Korrekturen in Schritt 5 notiert wurde. Bei einem anderen Wert ändert noch
     eine Datei die Policy nur unter dem alten Schlüssel, zum Beispiel indem sie ein
-    Profil entfernt, oder ein Listener aus Schritt 5 oder eine
-    :file:`ext_localconf.php` ändert sie zu spät, oder die Optionen innerhalb eines
-    Endpoint-Profils stehen in einer anderen Reihenfolge, was die Regeln nicht
-    ändert.
+    Profil entfernt, oder ein Listener aus Schritt 5 ändert sie zu spät, oder die
+    Optionen innerhalb eines Endpoint-Profils stehen in einer anderen Reihenfolge,
+    was die Regeln nicht ändert.
 
     :literal:`doctor` muss im Modus :literal:`enforce` mit dem Exitcode 0 enden und
     darf in keinem Modus :literal:`configuration_invalid` melden. Der Exitcode 2 in
-    den Modi :literal:`observe` und :literal:`disabled` und der Ursachencode
-    :literal:`proxy_unsupported` kommen nicht vom Umstieg: Die alte Version meldet
-    sie auch. Startet TYPO3 nicht oder schlägt :literal:`doctor` auf andere Weise
-    fehl, und keine Meldung nennt eine Option der Policy, die Einträge für den
-    Event-Listener und die vier Stellen aus Schritt 5 prüfen, auch in Extensions
-    anderer Anbieter.
+    den Modi :literal:`observe` und :literal:`disabled` kommt nicht vom Umstieg, der
+    Ursachencode :literal:`proxy_unsupported` wegen eines Proxys auch nicht: Die alte
+    Version meldet beides ebenfalls. Gibt es keinen Proxy und nennt
+    :literal:`message` eine HTTP-Einstellung von TYPO3, diese Einstellung
+    korrigieren. Mit ihr scheiterten Anfragen auch vorher, die alte Version nannte
+    sie aber nicht; siehe :ref:`operations-http-settings`. Startet TYPO3 nicht oder
+    schlägt :literal:`doctor` auf andere Weise fehl, und keine Meldung nennt eine
+    Option der Policy, die Einträge für den Event-Listener und die vier Stellen aus
+    Schritt 5 prüfen, auch in Extensions anderer Anbieter.
 
     Danach zwei echte Anfragen senden, eine erlaubte und eine verbotene, und die
-    verbotene im Entscheidungsprotokoll suchen. :ref:`installation-check` beschreibt
-    einen Weg ohne PHP-Code und das erwartete Ergebnis je Modus. Im Modus
+    verbotene im Entscheidungsprotokoll suchen. :ref:`installation-check-request`
+    beschreibt einen Weg ohne PHP-Code und das erwartete Ergebnis je Modus. Im Modus
     :literal:`disabled` beurteilt HTTP Guard keine Anfrage. Dort nur prüfen, ob die
     erlaubte ihr Ziel erreicht. Die Suche aus Schritt 2 wiederholen: Im eigenen Code und
     in den eigenen Einstellungen dürfen nur die Einstellungen aus den Schritten 3 und
@@ -430,7 +431,10 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
     :literal:`http-guard:config-check` noch einmal. :literal:`policyRevision` muss
     weiterhin denselben Wert haben wie in Schritt 7. Bei einem anderen Wert stand
     ein Teil der Policy nur unter dem alten Schlüssel, oder der neue Schlüssel
-    enthält einen Tippfehler. Im eigenen Code und in den eigenen Einstellungen darf
+    enthält einen Tippfehler. Die Warnung :literal:`misplacedPolicies`, die bisher
+    den alten Schlüssel nannte, muss leer sein, und :literal:`policySource` muss
+    :literal:`EXTCONF.lf_http_guard` sein oder :literal:`default` in einem Projekt
+    ohne eigene Policy. Im eigenen Code und in den eigenen Einstellungen darf
     die Suche aus Schritt 2 nur noch Einstellungen solcher anderen Extensions
     finden. Eine Extension eines anderen Anbieters darf die alte Version noch neben
     der neuen nennen, zum Beispiel in einem Eintrag mit beiden Identifiern oder in
@@ -506,7 +510,8 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM
 
 Das Backend und das Install Tool ersetzen die TYPO3-Befehle dieser Seite, auch
 auf dem Rückweg. :ref:`installation-update` zeigt, wie sich das Install Tool
-öffnen lässt, selbst wenn jede Seite mit dem Status 500 endet.
+öffnen lässt, selbst wenn jede Seite mit dem Status 500 endet, und was zu tun ist,
+wenn eine seiner Schaltflächen mit einem Fehler endet.
 
 .. list-table:: Ersatz für die Befehle
     :header-rows: 1
@@ -535,21 +540,23 @@ auf dem Rückweg. :ref:`installation-update` zeigt, wie sich das Install Tool
         Entscheidungsprotokoll, das neuer ist als die letzte Änderung und das Leeren
         der Caches danach. Ohne eigenen Log-Writer enthält das Log unter
         :file:`typo3temp/var/log/` nur abgelehnte Anfragen. Gibt es kein solches
-        Ereignis, eine abgelehnte Anfrage auslösen, wie :ref:`installation-check`
-        beschreibt. Im Modus :literal:`disabled` beurteilt HTTP Guard keine Anfrage,
+        Ereignis, eine abgelehnte Anfrage auslösen, wie
+        :ref:`installation-check-request` beschreibt. Im Modus :literal:`disabled` beurteilt HTTP Guard keine Anfrage,
         deshalb gibt es normalerweise kein Ereignis für den Vergleich. Dann in allen
         Extensions nach den Listenern aus Schritt 5 suchen. Ein Ereignis mit dem
         Ursachencode :literal:`configuration_invalid` weist auf einen Handler hinter
         HTTP Guard hin.
     * - :literal:`http-guard:config-check` mit der neuen Version
-      - Dasselbe Feld eines Ereignisses der neuen Version, ebenfalls neuer als die
-        letzte Änderung und das Leeren der Caches danach. Ein solches Ereignis hat
-        die Komponente :literal:`Lufox.HttpGuard`.
+      - :guilabel:`Policyrevision` in der :ref:`control-center` oder dasselbe Feld
+        eines Ereignisses der neuen Version, ebenfalls neuer als die letzte Änderung
+        und das Leeren der Caches danach. Ein solches Ereignis hat die Komponente
+        :literal:`Lufox.HttpGuard`.
     * - :literal:`http-guard:doctor`
-      - Eine erlaubte und eine abgelehnte Anfrage mit der RequestFactory, wie in
-        Schritt 7. Die erlaubte muss ihr Ziel erreichen. Die abgelehnte hat im Modus
-        :literal:`enforce` im Entscheidungsprotokoll die :literal:`decision`
-        :literal:`deny` und erreicht ihr Ziel nicht.
+      - Der Kasten oben in der :ref:`control-center`, der sagt, ob Anfragen geschützt
+        sind, und eine erlaubte und eine abgelehnte Anfrage mit der RequestFactory,
+        wie in Schritt 7. Die erlaubte muss ihr Ziel erreichen. Die abgelehnte hat
+        im Modus :literal:`enforce` im Entscheidungsprotokoll die
+        :literal:`decision` :literal:`deny` und erreicht ihr Ziel nicht.
 
 .. _rename-lufox-back:
 
@@ -633,25 +640,16 @@ fehlt, und nur die :literal:`policyRevision` zeigt es:
     geben.
 
 Auch eine :file:`ext_localconf.php` kann die Policy zu spät ändern: wenn TYPO3 sie
-nach der einer anderen Extension lädt, die HTTP Guard dort schon verwendet. Steht
-die Option nur unter dem alten Schlüssel, startet TYPO3 nicht. Steht sie unter
-beiden, startet TYPO3 ohne sie. Die :literal:`policyRevision` zeigt den Verlust
-dann nur, wenn die frühere Version die Option noch angewendet hat; sonst zeigen
-Schritt 1 und Schritt 7 denselben Wert. Die Option in :file:`additional.php`
-setzen.
+nach der einer anderen Extension lädt, die dort schon einen Service von HTTP Guard
+benutzt hat, zum Beispiel einen Verbindungsclient. TYPO3 startet dann nicht, auch
+wenn die Option unter beiden Schlüsseln steht, und die Meldung nennt diesen Grund.
+Die Option in :file:`additional.php` setzen.
 
 Die Meldung steht im TYPO3-Log, und die Befehle zeigen sie an. Sie nennt die
 ersten drei Optionen mit ihrem Pfad, zum Beispiel
 :literal:`endpoints.acme-feed`; :literal:`http-guard:config-check` listet alle
 auf. Hostnamen enthält sie nicht: Für einen statischen Host steht seine Position
 unter dem alten Schlüssel, :literal:`resolver.staticHosts#2` ist also der zweite.
-
-Benötigt eine Extension den HTTP-Client, während TYPO3 noch startet, erscheint
-unter Umständen nur :literal:`configuration_invalid`. Läuft ihr Listener nach
-der Registrierung von HTTP Guard, betrifft das die Befehle
-:literal:`http-guard:*`: eine Seite öffnen und das Log lesen. Bei einem früheren
-Listener oder einer :file:`ext_localconf.php` fehlt die Meldung überall: die
-beiden Schlüssel von Hand vergleichen.
 
 HTTP Guard startet weder mit dem Rest der Policy noch mit der Standardpolicy: Es
 fehlten Profile, :literal:`deniedCidrs` oder andere Regeln des Projekts, und
@@ -660,15 +658,15 @@ niemand würde es bemerken.
 Die genannten Optionen auch unter dem neuen Schlüssel eintragen, und zwar in der
 Datei, die sie setzt: :file:`config/system/additional.php`, ohne Composer
 :file:`typo3conf/system/additional.php`, oder die :file:`ext_localconf.php` einer
-Extension. Verwendet eine andere Extension HTTP Guard schon in ihrer
-:file:`ext_localconf.php`, die Optionen in :file:`additional.php` eintragen: Eine
-Datei, die TYPO3 später lädt, wirkt nicht, auch nicht mit beiden Schlüsseln. Ist
-die Policy unter dem neuen Schlüssel schon vollständig, stattdessen den alten
-Schlüssel entfernen, aber erst, wenn jedes System, das diese Datei erhält, die neue
-Version hat: Die alte liest nur den alten Schlüssel. Bis dahin beide Schlüssel
-angleichen. Nach einer Änderung an :file:`additional.php` PHP-FPM neu
-laden, nach einer Änderung an einer :file:`ext_localconf.php`
-:literal:`cache:flush` ausführen.
+Extension. Benutzt eine andere Extension schon in ihrer
+:file:`ext_localconf.php` einen Service von HTTP Guard, die Optionen in
+:file:`additional.php` eintragen: TYPO3 startet nicht, wenn eine Datei, die es
+später lädt, die Policy ändert. Ist die Policy unter dem neuen Schlüssel schon
+vollständig, stattdessen den alten Schlüssel entfernen, aber erst, wenn jedes
+System, das diese Datei erhält, die neue Version hat: Die alte liest nur den
+alten Schlüssel. Bis dahin beide Schlüssel angleichen. Nach einer Änderung an
+:file:`additional.php` PHP-FPM neu laden, nach einer Änderung an einer
+:file:`ext_localconf.php` :literal:`cache:flush` ausführen.
 
 Muss TYPO3 wieder starten, bevor die Ursache gefunden ist, am Ende
 derselben :file:`additional.php` die ganze Policy durch eine leere ersetzen:

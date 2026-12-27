@@ -73,13 +73,13 @@ bash Build/Scripts/runTests.sh -s update
 bash Build/Scripts/runTests.sh -s update -- v0.3.0
 ```
 
-At each step the website and the backend login have to answer 200, and
-`site:list` and `http-guard:doctor` have to end with exit code 0. The route fails as well when TYPO3 did not keep
-the service container of the release until the flush, because the step without a
-flush then proves nothing. It needs host PHP with
-PDO SQLite, Python 3.12 or later and the network for the Core archives, but no wire
-target. The sites stay under `.Build/runtime/update.*`. An update through the
-Extension Manager, which runs in a process with the old classes, is not covered.
+At each step the website and the backend login have to answer 200, and `site:list`
+and `http-guard:doctor` have to end with exit code 0. The route fails as well when
+TYPO3 did not keep the service container of the release until the flush, because the
+step without a flush then proves nothing. It needs host PHP with PDO SQLite, Python
+3.12 or later and the network for the Core archives, but no wire target. The sites
+stay under `.Build/runtime/update.*`. An update through the Extension Manager, which
+runs in a process with the old classes, is not covered.
 
 The route starts from 0.3.0 or later. It refuses 0.1.x and 0.2.x: they have the
 extension key `nr_http_guard`, so the present files cannot take the place of theirs.

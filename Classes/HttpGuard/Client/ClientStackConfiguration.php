@@ -12,6 +12,7 @@ namespace Lufox\HttpGuard\Client;
 use Closure;
 use GuzzleHttp\HandlerStack;
 
+/** @internal */
 final readonly class ClientStackConfiguration
 {
     /**

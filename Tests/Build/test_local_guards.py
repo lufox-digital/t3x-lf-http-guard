@@ -188,7 +188,8 @@ class HarnessBindingTest(unittest.TestCase):
         shutil.copytree(SOURCE / 'Build/Scripts', self.root / 'Build/Scripts')
         for name in ('AGENTS.md', '.github/copilot-instructions.md', '.github/instructions/php.instructions.md',
                      '.github/instructions/tests.instructions.md', '.github/CODEOWNERS', 'Build/captainhook.json',
-                     'README.md', 'Documentation/Localization.de_DE/Development/Index.rst',
+                     'README.md', 'README.de.md', 'CONTRIBUTING.de.md',
+                     'Documentation/Localization.de_DE/Development/Index.rst',
                      'Build/Fixtures/prepare.py', 'Build/Fixtures/prepare-wire.sh', 'Build/Fixtures/run-matrix.py'):
             self.copy(name)
         # The Makefile includes a file of a development package.
@@ -208,7 +209,8 @@ class HarnessBindingTest(unittest.TestCase):
                     self.copy(target)
         manifest = json.loads((SOURCE / 'composer.json').read_text())
         manifest['scripts'] = {name: 'true' for name in (
-            'ci:test:php:cgl', 'ci:test:php:phpstan', 'ci:test:php:unit', 'ci:test:php:functional')}
+            'ci:test:php:cgl', 'ci:test:php:phpstan', 'ci:test:php:unit', 'ci:test:php:functional',
+            'ci:test:php:backend')}
         manifest['scripts'].update({
             'check:harness': 'python3 Build/Scripts/verify-harness.py',
             'check:secrets': 'python3 Build/Scripts/check-staged-secrets.py',
@@ -220,7 +222,9 @@ class HarnessBindingTest(unittest.TestCase):
         self.save_manifest()
         self.workflow = self.root / '.github/workflows/ci.yml'
         self.workflow.parent.mkdir(parents=True)
-        self.workflow.write_text('jobs:\n  quality:\n    steps:\n      - run: |\n          composer check:harness\n')
+        self.workflow.write_text(
+            'jobs:\n  php:\n    with:\n      phpunit-cmd: composer ci:test:php:unit && composer ci:test:php:backend\n'
+            '  quality:\n    steps:\n      - run: |\n          composer check:harness\n')
 
     def copy(self, name):
         target = self.root / name
@@ -248,7 +252,15 @@ class HarnessBindingTest(unittest.TestCase):
         self.scan(0)
 
     def test_comment_does_not_count_as_ci_execution(self):
-        self.workflow.write_text('# composer check:harness\njobs: {}\n')
+        text = self.workflow.read_text()
+        self.assertEqual(1, text.count('          composer check:harness'))
+        self.workflow.write_text(text.replace('          composer check:harness', '          # composer check:harness'))
+        self.scan(1)
+
+    def test_ci_without_the_suite_that_boots_typo3_rejected(self):
+        text = self.workflow.read_text()
+        self.assertEqual(1, text.count(' && composer ci:test:php:backend'))
+        self.workflow.write_text(text.replace(' && composer ci:test:php:backend', ''))
         self.scan(1)
 
     def test_composer_command_drift_rejected(self):
