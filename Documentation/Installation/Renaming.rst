@@ -298,7 +298,7 @@ read :ref:`rename-lufox-buttons` as well.
         :caption: Exchange the package in a Composer project
 
         composer remove --no-update netresearch/nr-http-guard
-        composer require --no-update lufox/lf-http-guard:^0.3
+        composer require --no-update lufox/lf-http-guard:^0.3.1
         composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush

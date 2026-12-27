@@ -108,6 +108,27 @@ fails with an exception of Guzzle that names this cause, as it does with a newer
 Guzzle, and is still sent once. In observe and disabled mode, Guzzle repeats it
 as before.
 
+.. _changelog-031:
+
+Version 0.3.1 (2026-12-27)
+==========================
+
+The page about the switch from :literal:`nr_http_guard` is corrected. With the steps
+of 0.3.0, a live system that has another policy or other active extensions than the
+staging system can lose a rule of its policy, and nothing reports it. If you have
+already switched such a system, compare the :literal:`policyRevision` that
+:literal:`http-guard:config-check` shows now with the value from before your first
+change for the switch, from your notes or an old event of the decision log. A later
+value of the old version, such as the one noted in step 5, is not enough: the rule can
+already be missing there. If the values differ and you did not change the policy on
+purpose, steps 3, 5 and 7 of the page name possible causes. The page also says what the
+commands and the decision log show in each mode, and when the old key can go. See
+:ref:`rename-lufox`.
+
+After an update, reload PHP-FPM first and then run :literal:`cache:flush`. See
+:ref:`installation-update` for every step, also without access to PHP-FPM or a command
+line.
+
 Names behind traffic managers and content networks now resolve, such as
 :literal:`login.microsoftonline.com`, :literal:`graph.microsoft.com` and
 :literal:`www.paypal.com`. The resolver asked for A, AAAA and CNAME records of
@@ -127,13 +148,14 @@ quarter and after three quarters of the second that each name server has, on
 the same socket. A single loss cost this second and, with one name server, the
 request. A signal that the process handles, such as SIGTERM in a queue worker
 with :php:`pcntl_async_signals(true)`, no longer ends the wait for a DNS
-answer. Names inside DNS records may contain an underscore, such as an alias
-to :literal:`_edge.provider.example`, and a DNAME record is accepted beside
-the alias that follows from it. The signal and such answers had the request
-refused with :literal:`resolution_unverified`. The host of a URL must still
-not contain an underscore. See :ref:`security-dns`.
+answer; with one name server, it also cost the request. Names inside DNS
+records may contain an underscore, such as an alias to
+:literal:`_edge.provider.example`, and a DNAME record is accepted beside the
+alias that follows from it. Requests with such answers were refused with
+:literal:`resolution_unverified`. The host of a URL must still not contain an
+underscore. See :ref:`security-dns`.
 
-A long list of :literal:`deniedCidrs` no longer slows down every request. TYPO3
+A long list of :literal:`deniedCidrs` costs far less time in every request. TYPO3
 reads the policy in every request, and the guard compared each network with every
 other one: 1,000 networks took about 100 ms, and 5,000 networks 2.4 seconds. They
 now take about 4 and 24 ms. The policy and its revision stay the same.

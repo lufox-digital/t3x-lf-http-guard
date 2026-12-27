@@ -20,11 +20,6 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 - Report the redirect default of TYPO3 and Guzzle in observe mode only for a request that enforce mode would not send. With `redirects.max` from 1 to 4, every request caused an additional `unverifiable` event with `redirect_forbidden`, although enforce mode lowers that default itself and sends the request. Observe mode now reports only the requests beyond the maximum.
 - Report the same reason and the same address class for every order of the addresses in a DNS answer. The check stopped at the first refused address, so the same name was reported once as `private_ipv4` and once as `mixed`, and with an endpoint profile once as `endpoint_mismatch` and once as `address_forbidden`. The decision itself did not depend on the order.
 - Let a request whose server breaks off its answer within the headers fail with an exception of Guzzle that names this cause. Guzzle before 7.17.3 and 8.6.3 repeats such a request itself. The guard permits one attempt for each decision, so in enforce mode the request failed with `transport_unsupported`, although the policy allows the server. It is still sent once. In observe and disabled mode, Guzzle repeats it as before.
-- Resolve names behind traffic managers and content networks, such as `login.microsoftonline.com`, `graph.microsoft.com` and `www.paypal.com`. The resolver asked for A, AAAA and CNAME records of every name in an alias chain and required the answers to agree. These services can name another server in every answer, so their names were refused with `resolution_unverified`, often or every time. The resolver now asks for A and AAAA once each, judges every answer on its own and asks again only for an alias that the answer leaves without an address. As before, every address is checked, one forbidden address or one question without a valid answer refuses the request, and only checked addresses are used for the connection. The longest possible resolution falls from 81 to 54 seconds. An implementation of `DnsQueryInterface` of your own must name the aliases in its answers for A and AAAA, as a name server does.
-- Send a DNS question again when its datagram or the answer is lost: after a quarter and after three quarters of the second that each name server has, on the same socket. A single loss cost this second and, with one name server, the request, which was refused with `resolution_unverified`.
-- Keep waiting for a DNS answer when a signal arrives that the process handles, such as SIGTERM in a queue worker with `pcntl_async_signals(true)`. The request was refused with `resolution_unverified`.
-- Accept an underscore in names inside DNS records, such as an alias to `_edge.provider.example`, and a DNAME record beside the alias that follows from it. Such answers were refused with `resolution_unverified`. The host of a URL must still not contain an underscore.
-- Read a long list of `deniedCidrs` in time in proportion to its length. TYPO3 reads the policy in every request, and the guard compared each network with every other one: 1,000 networks took about 100 ms in every request, and 5,000 networks 2.4 seconds. They now take about 4 and 24 ms. The policy and its revision stay the same.
 
 ### Changed
 
@@ -36,9 +31,29 @@ All notable changes to HTTP Guard for TYPO3 are recorded here.
 
 - `PolicyEngine::hostAllowed()`, `OutboundPolicyEvaluatorInterface` and `GuardedClientFactory::publicClient()`. Nothing used them, and no page of the manual named them. `PolicyEngine::evaluate()` answers the question of the first for a complete request, and `new Psr18Client($factory->createTransport())` is what the last returned.
 
+## [0.3.1] - 2026-12-27
+
+This release corrects the page about the switch from `nr_http_guard`, resolves names behind traffic managers and content networks, and reads long lists of denied networks faster. Options, commands, reason codes and policy revisions stay the same. The extension remains an alpha for evaluation.
+
+**If you still have to switch from `nr_http_guard`, follow [the page of this version](https://github.com/lufox-digital/t3x-lf-http-guard/blob/v0.3.1/Documentation/Installation/Renaming.rst).** With the steps of 0.3.0, a live system that has another policy or other active extensions than the staging system can lose a rule of its policy, and nothing reports it. If you have already switched such a system, compare the `policyRevision` that `http-guard:config-check` shows now with the value from before your first change for the switch, from your notes or an old event of the decision log. A later value of the old version, such as the one noted in step 5, is not enough: the rule can already be missing there. If the values differ and you did not change the policy on purpose, steps 3, 5 and 7 of the page name possible causes.
+
+After an update, reload PHP-FPM first, then run `cache:flush`. The manual also says what to do without access to PHP-FPM or the command line.
+
+### Changed
+
+- The manual says how to switch a live system that differs from the staging system, what the commands and the decision log show in each mode, when the old key can go, and how to send a permitted and a forbidden request without PHP code.
+
+### Fixed
+
+- Resolve names behind traffic managers and content networks, such as `login.microsoftonline.com` and `www.paypal.com`. The resolver asked for A, AAAA and CNAME records of every name in an alias chain and required the answers to agree. These services can name another server in every answer, so their names were refused with `resolution_unverified`, often or every time. The resolver now asks for A and AAAA once each, judges every answer on its own and asks again only for an alias that the answer leaves without an address. As before, every address is checked, one forbidden address or one question without a valid answer refuses the request, and only checked addresses are used for the connection. The longest possible resolution falls from 81 to 54 seconds. An implementation of `DnsQueryInterface` of your own must name the aliases in its answers for A and AAAA, as a name server does.
+- Send a DNS question again when its datagram or the answer is lost: after a quarter and after three quarters of the second that each name server has, on the same socket. A single loss cost this second and, with one name server, the request, which was refused with `resolution_unverified`.
+- Keep waiting for a DNS answer when a signal arrives that the process handles, such as SIGTERM in a queue worker with `pcntl_async_signals(true)`. The signal ended the wait, and with only one name server the request was refused with `resolution_unverified`.
+- Accept an underscore in names inside DNS records, such as an alias to `_edge.provider.example`, and a DNAME record beside the alias that follows from it. Such answers were refused with `resolution_unverified`. The host of a URL must still not contain an underscore.
+- Read a long list of `deniedCidrs` in time in proportion to its length. TYPO3 reads the policy in every request, and the guard compared each network with every other one: 1,000 networks took about 100 ms in every request, and 5,000 networks 2.4 seconds. They now take about 4 and 24 ms. The policy and its revision stay the same.
+
 ## [0.3.0] - 2026-12-27
 
-**Breaking changes:** HTTP Guard has a new name: the extension key is now `lf_http_guard` and the Composer package `lufox/lf-http-guard`. An installation of `nr_http_guard` is not updated to this version. Replace the package or the extension, and move the policy, the log settings and a host list for HTTP Guard to the new names. Code that uses the PHP interfaces needs the new namespaces. [The manual](https://github.com/lufox-digital/t3x-lf-http-guard/blob/v0.3.0/Documentation/Installation/Renaming.rst) describes the switch.
+**Breaking changes:** HTTP Guard has a new name: the extension key is now `lf_http_guard` and the Composer package `lufox/lf-http-guard`. An installation of `nr_http_guard` is not updated to this version. Replace the package or the extension, and move the policy, the log settings and a host list for HTTP Guard to the new names. Code that uses the PHP interfaces needs the new namespaces. [The manual](https://github.com/lufox-digital/t3x-lf-http-guard/blob/v0.3.1/Documentation/Installation/Renaming.rst) describes the switch.
 
 Without Composer, the policy belongs in `typo3conf/system/additional.php`. Up to 0.2.1 the manual named `typo3conf/AdditionalConfiguration.php`, which TYPO3 ignores when the other file exists. If a policy stands there, move its lines to `typo3conf/system/additional.php`.
 
@@ -246,7 +261,8 @@ Initial alpha for evaluation, distributed as one complete TYPO3 extension.
 
 Independent human security review and a representative operator pilot remain outstanding for production acceptance. This alpha publication does not establish enterprise certification or SLSA level 3. The release workflow verifies artifacts and publication separately; registering the documentation webhook does not by itself confirm that an online manual has been approved and rendered.
 
-[Unreleased]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/lufox-digital/t3x-lf-http-guard/compare/v0.1.5...v0.2.0
