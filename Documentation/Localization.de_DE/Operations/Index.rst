@@ -190,12 +190,12 @@ Befehle von oben und :ref:`http-guard:connection-check
 
     The policy of HTTP Guard is invalid: mode must be enforce, observe or
     disabled. The policy is in
-    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'], usually in
+    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'], usually in
     config/system/additional.php.
 
 Auf Deutsch: Die Policy von HTTP Guard ist ungültig: mode muss enforce, observe
 oder disabled sein. Die Policy steht in
-:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']`, meist in
+:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`, meist in
 :file:`config/system/additional.php`.
 
 Die Meldung nennt bis zu drei Fehler einer Policy. Alle diese Befehle außer
@@ -263,7 +263,7 @@ Standardwerte, und Anfragen an öffentliche Ziele bleiben möglich und geschütz
 .. code-block:: php
     :caption: Notfall-Policy ohne jede Option
 
-    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard'] = [];
+    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard'] = [];
 
 Auch mit der Policy :php:`['mode' => 'disabled']` startet TYPO3, sie schützt
 aber nichts. Keine der beiden enthält ein Profil, deshalb scheitert jeder
@@ -321,7 +321,7 @@ Entscheidungsprotokolle
 =======================
 
 Die TYPO3-Integration schreibt über den Loggerkanal
-:literal:`Netresearch.HttpGuard`. Der Reporter verwendet Ereignisversion 1
+:literal:`Lufox.HttpGuard`. Der Reporter verwendet Ereignisversion 1
 mit Zeitpunkt, Modus, Entscheidung, festem Reason-Code, Profil-ID,
 Policyrevision, Adressklasse, Scheme, Port, Resolverquelle und einer
 intern erzeugten Korrelations-ID. Ein Host kann gemäß

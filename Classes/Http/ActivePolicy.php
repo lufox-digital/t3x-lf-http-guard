@@ -7,19 +7,19 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Http;
+namespace Lufox\LfHttpGuard\Http;
 
 use Closure;
-use Netresearch\HttpGuard\ClockInterface;
-use Netresearch\HttpGuard\GuardConfig;
-use Netresearch\HttpGuard\PolicyEngine;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\PolicyRegistry;
-use Netresearch\HttpGuard\SystemClock;
-use Netresearch\HttpGuard\Target;
-use Netresearch\NrHttpGuard\Configuration\ConfigurationLoader;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticBootState;
-use Netresearch\NrHttpGuard\Service\LibraryServiceFactory;
+use Lufox\HttpGuard\ClockInterface;
+use Lufox\HttpGuard\GuardConfig;
+use Lufox\HttpGuard\PolicyEngine;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PolicyRegistry;
+use Lufox\HttpGuard\SystemClock;
+use Lufox\HttpGuard\Target;
+use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
+use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 

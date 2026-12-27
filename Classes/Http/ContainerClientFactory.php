@@ -7,22 +7,22 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Http;
+namespace Lufox\LfHttpGuard\Http;
 
 use Closure;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
-use Netresearch\HttpGuard\ClockInterface;
-use Netresearch\HttpGuard\PolicyEngine;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\HttpGuard\PolicyRegistry;
-use Netresearch\HttpGuard\TargetNormalizer;
-use Netresearch\HttpGuard\Transport\BoundaryMiddleware;
-use Netresearch\HttpGuard\Transport\TerminalGuardMiddleware;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticBootState;
-use Netresearch\NrHttpGuard\Service\LibraryServiceFactory;
+use Lufox\HttpGuard\ClockInterface;
+use Lufox\HttpGuard\PolicyEngine;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\HttpGuard\PolicyRegistry;
+use Lufox\HttpGuard\TargetNormalizer;
+use Lufox\HttpGuard\Transport\BoundaryMiddleware;
+use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
+use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
@@ -72,7 +72,7 @@ final readonly class ContainerClientFactory
         $stack->push($terminal, MiddlewareRegistry::TERMINAL);
         $default = $client->getConfig('allow_redirects');
         $former  = self::setting('allow_redirects');
-        $stack->unshift(fn (callable $next): Closure => $this->redirects($next, $default, $former), 'nr/http-guard-redirects');
+        $stack->unshift(fn (callable $next): Closure => $this->redirects($next, $default, $former), 'lf/http-guard-redirects');
 
         return $client;
     }

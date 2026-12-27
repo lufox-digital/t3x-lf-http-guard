@@ -7,12 +7,12 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Tests\Unit;
+namespace Lufox\LfHttpGuard\Tests\Unit;
 
 use GuzzleHttp\Promise\FulfilledPromise;
 use GuzzleHttp\Psr7\Response;
-use Netresearch\HttpGuard\PolicyException;
-use Netresearch\NrHttpGuard\Tests\Fixtures\ExtensionContainer;
+use Lufox\HttpGuard\PolicyException;
+use Lufox\LfHttpGuard\Tests\Fixtures\ExtensionContainer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\FileLocator;
@@ -81,7 +81,7 @@ final class DocumentedWiringTest extends TestCase
         require_once self::manual() . '/Api/_ErpClient.php';
         $answer          = static fn (callable $next): callable => static fn (): FulfilledPromise => new FulfilledPromise(new Response(204));
         $this->container = (new ExtensionContainer(
-            ['EXTCONF' => ['nr_http_guard' => $policy], 'HTTP' => ['handler' => ['project/answer' => $answer]]],
+            ['EXTCONF' => ['lf_http_guard' => $policy], 'HTTP' => ['handler' => ['project/answer' => $answer]]],
             static function (ContainerBuilder $container): void {
                 (new YamlFileLoader($container, new FileLocator(self::manual() . '/Api')))->load('_Services.yaml');
                 $container->getDefinition(ErpClient::class)->setPublic(true);

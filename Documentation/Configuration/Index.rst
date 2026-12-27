@@ -5,7 +5,7 @@ Configuration
 =============
 
 The policy is configured exclusively in
-:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['nr_http_guard']`.
+:php:`$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`.
 It is loaded as an immutable snapshot. Changes to
 :literal:`HTTP.allowed_hosts` or Vault's legacy host lists do not
 create an HTTP Guard endpoint permission.
@@ -17,9 +17,9 @@ Add the examples to the project configuration in
 Guard does not provide a backend editor for security permissions.
 
 :literal:`http-guard:config-check` names in :literal:`policySource` where the
-policy comes from: :literal:`EXTCONF.nr_http_guard`, or :literal:`default` if
+policy comes from: :literal:`EXTCONF.lf_http_guard`, or :literal:`default` if
 this array does not exist. A policy in another place, for example
-:literal:`EXTENSIONS.nr_http_guard`, or under a key with a typing error has no
+:literal:`EXTENSIONS.lf_http_guard`, or under a key with a typing error has no
 effect. Without a policy in the right place, HTTP Guard uses the default policy.
 :literal:`config-check` and :literal:`doctor` name the wrong place in the
 warning :literal:`misplacedPolicies`.

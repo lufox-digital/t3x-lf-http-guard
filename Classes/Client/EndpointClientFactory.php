@@ -7,12 +7,12 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Client;
+namespace Lufox\LfHttpGuard\Client;
 
 use Closure;
-use Netresearch\HttpGuard\Client\GuardedClientFactory;
-use Netresearch\HttpGuard\EndpointClientFactoryInterface;
-use Netresearch\NrHttpGuard\Diagnostics\DiagnosticBootState;
+use Lufox\HttpGuard\Client\GuardedClientFactory;
+use Lufox\HttpGuard\EndpointClientFactoryInterface;
+use Lufox\LfHttpGuard\Diagnostics\DiagnosticBootState;
 use Psr\Http\Client\ClientInterface;
 
 final readonly class EndpointClientFactory implements EndpointClientFactoryInterface

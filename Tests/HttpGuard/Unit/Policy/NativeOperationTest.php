@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\HttpGuard\Tests\Unit\Policy;
+namespace Lufox\HttpGuard\Tests\Unit\Policy;
 
 use ErrorException;
-use Netresearch\HttpGuard\NativeOperation;
+use Lufox\HttpGuard\NativeOperation;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ValueError;
