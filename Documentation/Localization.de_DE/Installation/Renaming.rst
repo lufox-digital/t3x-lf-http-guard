@@ -315,7 +315,7 @@ Ohne Kommandozeile oder ohne Zugriff auf PHP-FPM auch
         :caption: Das Paket in einem Composer-Projekt austauschen
 
         composer remove --no-update netresearch/nr-http-guard
-        composer require --no-update lufox/lf-http-guard:^0.3
+        composer require --no-update lufox/lf-http-guard:^0.3.1
         composer update lufox/lf-http-guard
         vendor/bin/typo3 extension:setup
         vendor/bin/typo3 cache:flush

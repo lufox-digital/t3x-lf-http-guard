@@ -4,10 +4,27 @@
 Changelog
 =========
 
-.. _changelog-unreleased:
+.. _changelog-031:
 
-Unveröffentlicht
-================
+Version 0.3.1 (2026-12-27)
+==========================
+
+Die Seite zum Umstieg von :literal:`nr_http_guard` ist korrigiert. Mit den Schritten aus
+0.3.0 kann ein Live-System, das eine andere Policy oder andere aktive Extensions hat als
+das Staging-System, eine Regel seiner Policy verlieren, und nichts meldet das. Ist ein
+solches System schon umgestellt, die :literal:`policyRevision`, die
+:literal:`http-guard:config-check` jetzt ausgibt, mit dem Wert aus der Zeit vor der ersten
+Änderung für den Umstieg vergleichen. Er steht in eigenen Notizen oder in einem alten
+Ereignis des Entscheidungsprotokolls. Die letzten Ereignisse der alten Version genügen
+nicht: Dort kann die Regel schon fehlen. Weichen die Werte voneinander ab, obwohl die
+Policy nicht absichtlich geändert wurde, nennen die Schritte 5 und 7 der Seite mögliche
+Ursachen. Die Seite sagt jetzt auch, was die Befehle und das Entscheidungsprotokoll in
+jedem Modus zeigen und wann sich der alte Schlüssel entfernen lässt. Siehe
+:ref:`rename-lufox`.
+
+Nach einem Update zuerst PHP-FPM neu laden, dann :literal:`cache:flush` ausführen. Alle
+Schritte, auch ohne Zugriff auf PHP-FPM oder ohne Kommandozeile:
+:ref:`installation-update`.
 
 Namen hinter Traffic-Managern und Content-Netzwerken werden jetzt aufgelöst,
 etwa :literal:`login.microsoftonline.com`, :literal:`graph.microsoft.com` und
@@ -30,14 +47,15 @@ Nameserver hat, über denselben Socket. Ein einzelner Verlust kostete diese
 Sekunde und bei nur einem Nameserver die Anfrage. Ein Signal, das der Prozess
 behandelt, etwa SIGTERM in einem Queue-Worker mit
 :php:`pcntl_async_signals(true)`, beendet das Warten auf eine DNS-Antwort nicht
-mehr. Namen in DNS-Records dürfen einen Unterstrich enthalten, etwa bei einem
-Alias auf :literal:`_edge.provider.example`, und ein DNAME-Record wird neben dem
-Alias akzeptiert, der aus ihm folgt. Das Signal und solche Antworten führten zur
-Ablehnung der Anfrage mit :literal:`resolution_unverified`. Der Host einer URL
-darf weiterhin keinen Unterstrich enthalten. Siehe :ref:`security-dns`.
+mehr. Bisher kostete es bei nur einem Nameserver ebenfalls die Anfrage. Namen in
+DNS-Records dürfen einen Unterstrich enthalten, etwa bei einem Alias auf
+:literal:`_edge.provider.example`, und ein DNAME-Record wird neben dem Alias
+akzeptiert, der aus ihm folgt. Anfragen mit solchen Antworten wurden mit
+:literal:`resolution_unverified` abgelehnt. Der Host einer URL darf weiterhin
+keinen Unterstrich enthalten. Siehe :ref:`security-dns`.
 
-Eine lange Liste in :literal:`deniedCidrs` verlangsamt nicht mehr jede Anfrage.
-TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
+Eine lange Liste in :literal:`deniedCidrs` kostet bei jeder Anfrage viel weniger
+Zeit. TYPO3 liest die Policy bei jeder Anfrage, und HTTP Guard verglich dabei jedes Netz
 mit jedem anderen: 1.000 Netze kosteten etwa 100 ms, 5.000 Netze 2,4 Sekunden.
 Jetzt sind es etwa 4 und 24 ms. Die Policy und ihre Revision bleiben gleich.
 

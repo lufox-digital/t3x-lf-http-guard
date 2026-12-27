@@ -28,7 +28,7 @@
 
 <!-- Row 3: Supported ranges, license and release state -->
 <p align="center">
-  <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/status-0.3.0%20alpha-orange.svg" alt="Status: 0.3.0 alpha"></a>
+  <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/status-0.3.1%20alpha-orange.svg" alt="Status: 0.3.1 alpha"></a>
   <a href="Documentation/Development/Index.rst"><img src="https://img.shields.io/badge/PHP-%5E8.2-blue.svg?logo=php" alt="PHP constraint: ^8.2"></a>
   <a href="Documentation/Installation/Index.rst"><img src="https://img.shields.io/badge/TYPO3-13%20%7C%2014-orange.svg?logo=typo3" alt="Supported TYPO3 majors: 13 and 14"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg" alt="License: GPL-2.0-or-later"></a>
@@ -85,13 +85,13 @@ Install the extension from
 [Packagist](https://packagist.org/packages/lufox/lf-http-guard):
 
 ```bash
-composer require lufox/lf-http-guard:^0.3
+composer require lufox/lf-http-guard:^0.3.1
 ```
 
 Composer registers the extension automatically. If it refuses the command because
 the lock file holds an older Guzzle, use the two commands in
 [the installation guide](Documentation/Installation/Index.rst), which also names
-the supported Core and transport requirements. Version 0.3.0 is an alpha for
+the supported Core and transport requirements. Version 0.3.1 is an alpha for
 evaluation. An installation of `nr_http_guard` is not updated to the new name.
 
 ### Classic TYPO3
@@ -233,7 +233,7 @@ and the extension ZIP.
 
 ## Security and release status
 
-Version 0.3.0 is an alpha for evaluation. Alpha development and merging
+Version 0.3.1 is an alpha for evaluation. Alpha development and merging
 proceed after independent agent review, resolved findings and green applicable
 checks; no additional human approval or operator-pilot gate applies at this
 stage. Neither a human security review nor a representative operator pilot is
