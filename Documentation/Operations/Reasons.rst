@@ -72,7 +72,9 @@ investigation; it does not permit an automatic replacement transport.
         :file:`ext_localconf.php` does not tolerate running twice, for
         example because it assigns the whole array :literal:`HTTP.handler`
         instead of adding a key, or changes the policy on the second run
-        with :php:`array_merge_recursive()`. If it occurs right after an
+        with :php:`array_merge_recursive()`, or whether a listener for the
+        :php:`BootCompletedEvent` changes the policy without the entry
+        :literal:`before: 'lf-http-guard/register'`. If it occurs right after an
         extension was activated, either the new extension added a handler
         behind the guard, which works from the next request on, or an active
         extension replaces the whole array :literal:`HTTP.handler`. That
