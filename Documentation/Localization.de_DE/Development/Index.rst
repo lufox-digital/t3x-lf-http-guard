@@ -102,8 +102,10 @@ Wire-Tests benötigen eigene Ziele und TCP-/HTTP-Zähler. Läufe mit denselben
 Zählern müssen nacheinander ausgeführt werden. Die gewöhnlichen Unit-Tests
 bleiben offline und benötigen keine Datenbank. Feste Fixtures bewahren
 exakte Quellstände; vier frei aufgelöste Core-13/14- und Guzzle-7/8-Zellen
-prüfen kompatible Updates bei Pull Requests und wöchentlich. Die sechs
-nativen Zellen und 18 festen PHP-CI-Zellen sind getrennte Matrizen.
+prüfen kompatible Updates bei Pull Requests und wöchentlich. Sie laufen mit
+PHP 8.2, 8.3, 8.4 und 8.6, die zwei festen nativen Zellen mit PHP 8.5. Die 20
+festen PHP-CI-Zellen sind eine eigene Matrix: Jede PHP-Version von 8.2 bis 8.6
+läuft mit jeder der vier Core-/SDK-Kombinationen.
 
 Ausgeführte Versionen und historische Mengen stehen unter
 :ref:`verification-report`. Die aktuellen Maßnahmen und ihre Nachweise
@@ -164,6 +166,11 @@ zuvor. In einer Klasse mit :literal:`@infection-ignore-all` oder
 :literal:`@codeCoverageIgnore` zählen auch Kommentare und Layout.
 MSI und Covered MSI behalten jeweils 90 %; Standardmutatoren, nicht
 abgedeckte Mutanten und gemessene Fehler bleiben im Prüfumfang.
+
+Die Zusammenfassung des Jobs nennt jeden Mutanten, den kein Test bemerkt hat,
+zuerst die auf geänderten Zeilen. Bis zu zehn geänderte Zeilen erhalten im
+Pull Request eine Anmerkung. Die Liste entscheidet nichts; ein Mutant, der
+nichts ändert, braucht keinen Test.
 
 Bleibt keine produktive PHP-Datei zu messen, wird die
 Mutationsmessung ausdrücklich als übersprungen dokumentiert. Unit-Tests und
