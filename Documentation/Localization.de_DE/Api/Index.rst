@@ -4,7 +4,7 @@
 Clients verwenden
 =================
 
-Die öffentlichen Interfaces stehen unter :php:`Netresearch\HttpGuard` und
+Die öffentlichen Interfaces stehen unter :php:`Lufox\HttpGuard` und
 werden durch TYPO3-Services bereitgestellt. Anwendungen sollen gebundene
 PSR-18-Clients oder Public Fetch injizieren. Der interne Guzzle-Client und
 sein Fortschritts-/Abbruchtreiber gehören zusammen und bilden keine
@@ -54,7 +54,7 @@ des Guards weglassen. Der Modus :literal:`observe` meldet
 Gebundene Integrationsclients
 =============================
 
-.. php:class:: Netresearch\HttpGuard\EndpointClientFactoryInterface
+.. php:class:: Lufox\HttpGuard\EndpointClientFactoryInterface
 
     .. php:method:: forEndpoint(string $configuredEndpointId)
         :returntype: Psr\Http\Client\ClientInterface
@@ -82,7 +82,7 @@ einen ungeschützten Ersatzclient umgangen werden.
 Public Fetch
 ============
 
-.. php:class:: Netresearch\HttpGuard\PublicFetchClientInterface
+.. php:class:: Lufox\HttpGuard\PublicFetchClientInterface
 
     .. php:method:: fetch(Psr\Http\Message\UriInterface $uri, string $method = 'GET')
         :returntype: Psr\Http\Message\ResponseInterface
@@ -236,7 +236,7 @@ Deshalb sind die Exceptions beider Aufrufe zu fangen:
     namespace Vendor\SitePackage\Log;
 
     use GuzzleHttp\Psr7\Request;
-    use Netresearch\HttpGuard\EndpointClientFactoryInterface;
+    use Lufox\HttpGuard\EndpointClientFactoryInterface;
     use Psr\Http\Client\ClientInterface;
     use Throwable;
     use TYPO3\CMS\Core\Log\LogRecord;
@@ -371,7 +371,7 @@ gegebenenfalls eigene Profile. Eine private Token-Origin erbt weder eine
 Secret-Abruf, Audit, Maskierung, Größenlimits und Vaults bestehende
 Cancel-/Streaming-Semantik bleiben Aufgaben des Vault-Adapters. Dessen
 konkrete `Referenzmigration samt Nachweisen
-<https://github.com/lufox-digital/typo3_http_guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/integrations/nr-vault/EVIDENCE.md>`_
+<https://github.com/lufox-digital/t3x-lf-http-guard/blob/3f929ae8794ca04ab3dd25627e94d601a2db23e0/integrations/nr-vault/EVIDENCE.md>`_
 bleibt an diesen historischen Stand gebunden. Die Extension liefert kein
 Vault-Overlay und übernimmt weder Deployment noch eine neue vollständige
 Vault-Prüfung. Der reguläre TYPO3-RequestFactory-Schutz benötigt keine

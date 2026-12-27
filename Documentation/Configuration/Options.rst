@@ -4,7 +4,7 @@
 General options
 ===============
 
-All paths are relative to :literal:`EXTCONF.nr_http_guard`.
+All paths are relative to :literal:`EXTCONF.lf_http_guard`.
 Missing fields use the defaults below.
 
 .. _configuration-mode:

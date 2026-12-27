@@ -17,12 +17,12 @@ With Composer
 =============
 
 Install the published 0.2 series from
-`Packagist <https://packagist.org/packages/netresearch/nr-http-guard>`_:
+`Packagist <https://packagist.org/packages/lufox/lf-http-guard>`_:
 
 .. code-block:: bash
     :caption: Installation in a TYPO3 project
 
-    composer require netresearch/nr-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.2.1
     vendor/bin/typo3 cache:flush
     vendor/bin/typo3 http-guard:config-check
     vendor/bin/typo3 http-guard:doctor
@@ -33,8 +33,8 @@ Guzzle 8.5.4, Composer refuses the first command. Then let it update both as wel
 .. code-block:: bash
     :caption: With an older Guzzle in the lock file
 
-    composer require --no-update netresearch/nr-http-guard:^0.2.1
-    composer update netresearch/nr-http-guard "guzzlehttp/*" symfony/console
+    composer require --no-update lufox/lf-http-guard:^0.2.1
+    composer update lufox/lf-http-guard "guzzlehttp/*" symfony/console
 
 Do not use the option :literal:`--with-all-dependencies`, which Composer suggests.
 It also releases the TYPO3 Core, and Composer 2.9 or later then fails if the
@@ -53,16 +53,16 @@ does not require an additional :literal:`netresearch/http-guard` package.
 Classic installation without Composer
 =====================================
 
-Install :literal:`nr_http_guard` from the
+Install :literal:`lf_http_guard` from the
 `TYPO3 Extension Repository
-<https://extensions.typo3.org/extension/nr_http_guard>`_.
+<https://extensions.typo3.org/extension/lf_http_guard>`_.
 Activate it in the Extension Manager and rebuild caches. This enables
 default protection without a custom policy.
 
 The TER package contains extension files directly at its root.
 The source archives from
-`GitHub releases <https://github.com/lufox-digital/typo3_http_guard/releases>`_
-contain one :file:`nr-http-guard/` directory. Neither archive includes an
+`GitHub releases <https://github.com/lufox-digital/t3x-lf-http-guard/releases>`_
+contain one :file:`lf-http-guard/` directory. Neither archive includes an
 additional vendor directory. The official TYPO3 installation supplies
 Guzzle, PSR components and Symfony.
 
@@ -75,8 +75,8 @@ Guzzle, PSR components and Symfony.
 2. Install from TER or import its extension ZIP using the Extension
    Manager's upload function. For a manual installation from a GitHub
    release, extract the source archive and copy the **contents** of its
-   :file:`nr-http-guard/` directory into
-   :file:`typo3conf/ext/nr_http_guard/`. The extension's
+   :file:`lf-http-guard/` directory into
+   :file:`typo3conf/ext/lf_http_guard/`. The extension's
    :file:`composer.json` must be directly inside that target directory.
    Activate the extension in the Extension Manager.
 3. Rebuild the system and dependency injection caches. Retain the supplied
@@ -190,16 +190,16 @@ Updates and removal
 The constraint decides which versions of the extension Composer installs. With
 :literal:`^0.1`, which the manual named up to version 0.1.5,
 :literal:`composer update` stays on that version and does not name a later one;
-:literal:`composer outdated netresearch/nr-http-guard` does. Read the
+:literal:`composer outdated lufox/lf-http-guard` does. Read the
 :ref:`changelog` first and then change the constraint:
 
 .. code-block:: bash
     :caption: Change from 0.1.x or 0.2.0 to 0.2.1
 
-    composer require netresearch/nr-http-guard:^0.2.1
+    composer require lufox/lf-http-guard:^0.2.1
 
 Version 0.2.1 needs Guzzle 8.5.5 or later on the 8.x line. When the lock file
-holds Guzzle 8.2.0 to 8.5.4, :literal:`composer update netresearch/nr-http-guard`
+holds Guzzle 8.2.0 to 8.5.4, :literal:`composer update lufox/lf-http-guard`
 stays on 0.2.0 and does not say so. The command above ends with an error instead.
 Then use the two commands in :ref:`installation-composer` that also update
 Guzzle.
@@ -249,7 +249,7 @@ Without access to PHP-FPM or without a command line, replace the steps:
     again. With :literal:`opcache.validate_timestamps=0`, only a reload of PHP
     helps then.
 
-If you replace the folder :file:`typo3conf/ext/nr_http_guard` by hand, stop the
+If you replace the folder :file:`typo3conf/ext/lf_http_guard` by hand, stop the
 cron job of the TYPO3 scheduler first. If you have just flushed the caches, open
 a page before you remove the old folder. Run no command and do not use the
 Install Tool until the new folder is complete. Otherwise TYPO3 can remove the

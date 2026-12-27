@@ -7,14 +7,14 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrHttpGuard\Client;
+namespace Lufox\LfHttpGuard\Client;
 
 use Closure;
-use Netresearch\HttpGuard\Client\GuardedConnectionFactory;
-use Netresearch\HttpGuard\ConnectionClientFactoryInterface;
-use Netresearch\HttpGuard\FileTransferClientInterface;
-use Netresearch\HttpGuard\GuardedSocket;
-use Netresearch\HttpGuard\TransferCredentials;
+use Lufox\HttpGuard\Client\GuardedConnectionFactory;
+use Lufox\HttpGuard\ConnectionClientFactoryInterface;
+use Lufox\HttpGuard\FileTransferClientInterface;
+use Lufox\HttpGuard\GuardedSocket;
+use Lufox\HttpGuard\TransferCredentials;
 use SensitiveParameter;
 
 /** Public service for outbound connections that are not HTTP; every one is bound to a connection profile. */

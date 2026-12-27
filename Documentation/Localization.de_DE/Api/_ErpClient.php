@@ -4,7 +4,7 @@ declare (strict_types=1);
 namespace Vendor\SitePackage\Service;
 
 use GuzzleHttp\Psr7\Request;
-use Netresearch\HttpGuard\EndpointClientFactoryInterface;
+use Lufox\HttpGuard\EndpointClientFactoryInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\ResponseInterface;
 final readonly class ErpClient
