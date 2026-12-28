@@ -11,8 +11,8 @@
 [![CI](https://github.com/lufox-digital/t3x-lf-http-guard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lufox-digital/t3x-lf-http-guard/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/lufox-digital/t3x-lf-http-guard/graph/badge.svg)](https://app.codecov.io/gh/lufox-digital/t3x-lf-http-guard)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/lufox-digital/t3x-lf-http-guard/badge)](https://securityscorecards.dev/viewer/?uri=github.com/lufox-digital/t3x-lf-http-guard)
-[![PHP ^8.2](https://img.shields.io/badge/PHP-%5E8.2-2563EB?style=flat&logo=php&logoColor=white)](Documentation/Localization.de_DE/Installation/Compatibility.rst)
-[![TYPO3 13 | 14](https://img.shields.io/badge/TYPO3-13%20%7C%2014-2563EB?style=flat&logo=typo3&logoColor=white)](Documentation/Localization.de_DE/Installation/Compatibility.rst)
+[![PHP ^8.2](https://img.shields.io/badge/PHP-%5E8.2-2563EB?style=flat&logo=php&logoColor=white)](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Compatibility.html)
+[![TYPO3 13 | 14](https://img.shields.io/badge/TYPO3-13%20%7C%2014-2563EB?style=flat&logo=typo3&logoColor=white)](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Compatibility.html)
 [![TER version](https://typo3-badges.dev/badge/lf_http_guard/version/shields.svg)](https://extensions.typo3.org/extension/lf_http_guard)
 [![TER stability](https://typo3-badges.dev/badge/lf_http_guard/stability/shields.svg)](https://extensions.typo3.org/extension/lf_http_guard)
 [![TER downloads](https://typo3-badges.dev/badge/lf_http_guard/downloads/shields.svg)](https://extensions.typo3.org/extension/lf_http_guard)
@@ -81,10 +81,10 @@ ab:
    Egress-Filter erfasst auch Code, der den HTTP-Client von TYPO3 nicht
    verwendet.
 
-Die [FAQ des Handbuchs](Documentation/Localization.de_DE/Faq/Index.rst) vergleicht
+Die [FAQ des Handbuchs](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Faq/Index.html) vergleicht
 die drei und beantwortet weitere Fragen, zum Beispiel zu Proxys, zum Testen und
 zum Produktivbetrieb. Das
-[Kapitel zur Sicherheit](Documentation/Localization.de_DE/Security/Index.rst)
+[Kapitel zur Sicherheit](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Security/Index.html)
 nennt die Angriffe, die HTTP Guard verhindert, und beschreibt den Ablauf der
 Prüfung.
 
@@ -94,13 +94,13 @@ Prüfung.
 | --- | --- |
 | Zweck | Egress-Kontrolle und SSRF-Schutz für ausgehende HTTP- und HTTPS-Anfragen einer TYPO3-Installation; gebundene Clients für FTP, SSH, TCP und TLS |
 | Extension-Schlüssel und Paket | `lf_http_guard`, Composer-Paket `lufox/lf-http-guard` |
-| Früherer Name | `nr_http_guard`, Composer-Paket `netresearch/nr-http-guard`, für die Releases der Reihen 0.1 und 0.2; siehe [Umstieg](Documentation/Localization.de_DE/Installation/Renaming.rst) |
-| Release-Status | Version 0.4.0, eine Alpha-Version zur Evaluierung. Diese Seite beschreibt den aktuellen Stand des Repositorys; [was bis 0.3.1 anders ist](Documentation/Localization.de_DE/Security/Index.rst#security-versions), steht im Handbuch |
+| Früherer Name | `nr_http_guard`, Composer-Paket `netresearch/nr-http-guard`, für die Releases der Reihen 0.1 und 0.2; siehe [Umstieg](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Renaming.html) |
+| Release-Status | Version 0.4.0, eine Alpha-Version zur Evaluierung. Diese Seite beschreibt den aktuellen Stand des Repositorys; [was bis 0.3.1 anders ist](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Security/Index.html#security-versions), steht im Handbuch |
 | Unterstützte Versionen | TYPO3 13.4 LTS und 14.3 LTS, PHP 8.2 oder neuer, Guzzle 7 und 8; siehe [Voraussetzungen](#voraussetzungen) |
 | Geschützte Pfade | Die `RequestFactory` von TYPO3 nach der Registrierung, gebundene PSR-18-Clients, Public Fetch und die Clients der Verbindungsprofile |
 | Modi | `enforce` (Standard, blockiert), `observe` (meldet, sendet abgelehnte Anfragen trotzdem) und `disabled` |
 | Konfiguration | `$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`; für öffentliche Anfragen optional, für interne Endpunkte und für Verbindungen außerhalb von HTTP erforderlich |
-| Öffentliche PHP-API | `EndpointClientFactoryInterface`, `PublicFetchClientInterface`, `ConnectionClientFactoryInterface` und `OutboundPolicyExceptionInterface` im Namespace `Lufox\HttpGuard`; für Roh-URLs `TargetNormalizer::assertRawUri()`. Der Code kennzeichnet jeden öffentlichen Typ mit `@api`; [das Handbuch listet sie auf](Documentation/Localization.de_DE/Api/Index.rst) |
+| Öffentliche PHP-API | `EndpointClientFactoryInterface`, `PublicFetchClientInterface`, `ConnectionClientFactoryInterface` und `OutboundPolicyExceptionInterface` im Namespace `Lufox\HttpGuard`; für Roh-URLs `TargetNormalizer::assertRawUri()`. Der Code kennzeichnet jeden öffentlichen Typ mit `@api`; [das Handbuch listet sie auf](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Api/Index.html) |
 | Kommandozeile | `http-guard:doctor`, `http-guard:config-check`, `http-guard:policy-check`, `http-guard:connection-check`, `http-guard:legacy-report`, `http-guard:statistics-prune` |
 | Backend-Modul | System > HTTP Guard, für Administratoren; es zeichnet erst auf, wenn das eingeschaltet wurde, siehe [Schaltzentrale](#schaltzentrale) |
 | Entscheidungsprotokoll | Logging-Framework von TYPO3, Komponente `Lufox.HttpGuard`, mit stabilen Ursachencodes |
@@ -115,7 +115,7 @@ Prüfung.
 > anderen Origin folgen, einen HTTP-Proxy benötigen oder nicht unterstützte
 > Anfrageoptionen verwenden, funktionieren dann nicht mehr: Der Guard lehnt ihre
 > Anfragen ab. Zuerst auf einem Staging-System installieren; die
-> [Anleitung zur Einführung](Documentation/Localization.de_DE/AdministratorGuide/Setup.rst)
+> [Anleitung zur Einführung](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Setup.html)
 > beschreibt eine Beobachtungsphase.
 
 ### Composer-Projekte
@@ -130,10 +130,10 @@ composer require lufox/lf-http-guard:^0.4
 
 Composer registriert die Extension automatisch. Lehnt es den Befehl ab, weil die
 Lock-Datei ein älteres Guzzle enthält, helfen die beiden Befehle in der
-[Installationsanleitung](Documentation/Localization.de_DE/Installation/Index.rst).
+[Installationsanleitung](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Index.html).
 Eine Installation von `nr_http_guard`, so der frühere Name der Reihen 0.1 und
 0.2, erhält kein Update auf den neuen Namen: [Umstieg von nr_http_guard auf
-lf_http_guard](Documentation/Localization.de_DE/Installation/Renaming.rst).
+lf_http_guard](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Renaming.html).
 
 ### Klassisches TYPO3
 
@@ -186,7 +186,7 @@ Policy.
 
 Keiner dieser Befehle sendet eine Anfrage an ein Ziel. Wie der Guard echte
 Anfragen behandelt, zeigt das
-[Skript mit zwei Anfragen](Documentation/Localization.de_DE/Installation/Index.rst#installation-check-request)
+[Skript mit zwei Anfragen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Index.html#installation-check-request)
 aus der Installationsanleitung.
 
 ## Schaltzentrale
@@ -213,12 +213,12 @@ Versionen bis 0.3.1 enthalten das Modul nicht.
 
 Einrichtung, Ansichten, Einstufungen, gespeicherte Daten und Grenzen
 beschreibt das [Kapitel zur
-Schaltzentrale](Documentation/Localization.de_DE/ControlCenter/Index.rst).
+Schaltzentrale](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/ControlCenter/Index.html).
 
 ## Beispiel für Entwicklerinnen und Entwickler
 
-Der [Entwicklerleitfaden](Documentation/Localization.de_DE/DeveloperGuide/Index.rst)
-und seine [Rezepte](Documentation/Localization.de_DE/DeveloperGuide/HowTo.rst)
+Der [Entwicklerleitfaden](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/Index.html)
+und seine [Rezepte](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/HowTo.html)
 erklären diese Beispiele ausführlich. Sie wurden zuletzt am 27. Dezember 2026
 mit dem Code des Commits `40c1974` ausgeführt, mit TYPO3 13.4 und Guzzle 7 und
 mit TYPO3 14.3 und Guzzle 8.
@@ -266,7 +266,7 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']['endpoints']['erp-orders
 ];
 ```
 
-Das [Kapitel zur Konfiguration](Documentation/Localization.de_DE/Configuration/Index.rst)
+Das [Kapitel zur Konfiguration](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Configuration/Index.html)
 zeigt eine vollständige Policy mit statischem Hosteintrag, verpflichtender
 TLS-Prüfung und Reviewdatum.
 
@@ -306,7 +306,7 @@ Cookies oder eigene Header, und darf Redirects auf andere öffentliche Origins
 folgen. Standardmäßig endet ein Abruf bei 10 MiB oder nach 30 Sekunden. Ein
 Fragment vom URL-String entfernen und den Rest prüfen, bevor ein
 PSR-7-URI-Objekt erzeugt wird; die
-[Rezepte](Documentation/Localization.de_DE/DeveloperGuide/HowTo.rst)
+[Rezepte](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/HowTo.html)
 zeigen die vollständige Klasse.
 
 ### FTP, SSH und Sockets: Verbindungsprofil
@@ -329,7 +329,7 @@ erlaubten Netze. Ohne ein solches Profil ändert sich nichts.
 
 `http-guard:connection-check` listet die Profile auf und bewertet eines, ohne
 eine Verbindung zu öffnen. Das Kapitel
-[Weitere ausgehende Verbindungen](Documentation/Localization.de_DE/Connections/Index.rst)
+[Weitere ausgehende Verbindungen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Connections/Index.html)
 enthält die Konfiguration, vollständige Klassen und die Grenzen.
 
 ## Dokumentation
@@ -344,17 +344,17 @@ enthalten.
 
 | Ziel | Kapitel |
 | --- | --- |
-| Die Extension installieren und unterstützte Versionen prüfen | [Installation](Documentation/Localization.de_DE/Installation/Index.rst), [Kompatibilität](Documentation/Localization.de_DE/Installation/Compatibility.rst) |
-| Die Konzepte verstehen und eine Extension integrieren | [Entwicklerleitfaden](Documentation/Localization.de_DE/DeveloperGuide/Index.rst), [Rezepte](Documentation/Localization.de_DE/DeveloperGuide/HowTo.rst), [Tests](Documentation/Localization.de_DE/DeveloperGuide/Testing.rst), [Fehlersuche](Documentation/Localization.de_DE/DeveloperGuide/Troubleshooting.rst) |
-| Einführen, sicher konfigurieren und auditieren | [Administrationsleitfaden](Documentation/Localization.de_DE/AdministratorGuide/Index.rst), [Einführung](Documentation/Localization.de_DE/AdministratorGuide/Setup.rst), [sichere Konfiguration](Documentation/Localization.de_DE/AdministratorGuide/SecureConfiguration.rst), [Auditing](Documentation/Localization.de_DE/AdministratorGuide/Auditing.rst), [Stolperfallen](Documentation/Localization.de_DE/AdministratorGuide/Pitfalls.rst), [Vorfallsbehandlung](Documentation/Localization.de_DE/AdministratorGuide/IncidentResponse.rst) |
-| Eine Option oder ein Feld eines Endpunktprofils nachschlagen | [Policy-Konfiguration](Documentation/Localization.de_DE/Configuration/Index.rst), [Optionen](Documentation/Localization.de_DE/Configuration/Options.rst), [Endpunktprofile](Documentation/Localization.de_DE/Configuration/Endpoints.rst) |
-| Einen Befehl, ein Ereignisfeld oder einen Ursachencode nachschlagen | [Befehle](Documentation/Localization.de_DE/Operations/Cli.rst), [Entscheidungsereignisse](Documentation/Localization.de_DE/Operations/DecisionEvents.rst), [Ursachencodes](Documentation/Localization.de_DE/Operations/Reasons.rst) |
-| Sehen, welche Extension welches Ziel kontaktiert | [Schaltzentrale](Documentation/Localization.de_DE/ControlCenter/Index.rst), [Ansichten](Documentation/Localization.de_DE/ControlCenter/Views.rst), [Einstufung](Documentation/Localization.de_DE/ControlCenter/Levels.rst), [aufgezeichnete Daten und Einstellungen](Documentation/Localization.de_DE/ControlCenter/Statistics.rst) |
-| Ein Interface oder eine Anfrageoption nachschlagen | [Client-API](Documentation/Localization.de_DE/Api/Index.rst) |
-| Über FTP, FTPS, SFTP, SSH, TCP oder TLS verbinden | [Weitere ausgehende Verbindungen](Documentation/Localization.de_DE/Connections/Index.rst), [Verbindungsprofile](Documentation/Localization.de_DE/Connections/Configuration.rst), [Verwendung](Documentation/Localization.de_DE/Connections/Usage.rst), [SFTP und SSH](Documentation/Localization.de_DE/Connections/Ssh.rst), [Betrieb](Documentation/Localization.de_DE/Connections/Operations.rst) |
-| Wissen, was geschützt ist und was nicht | [Sicherheit](Documentation/Localization.de_DE/Security/Index.rst) |
-| Eine kurze Antwort oder einen Begriff finden | [FAQ](Documentation/Localization.de_DE/Faq/Index.rst), [Glossar](Documentation/Localization.de_DE/Glossary/Index.rst) |
-| An der Extension selbst arbeiten | [Entwicklung und Tests](Documentation/Localization.de_DE/Development/Index.rst), [Architekturentscheidungen](Documentation/Localization.de_DE/Adr/Index.rst) |
+| Die Extension installieren und unterstützte Versionen prüfen | [Installation](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Index.html), [Kompatibilität](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Compatibility.html) |
+| Die Konzepte verstehen und eine Extension integrieren | [Entwicklerleitfaden](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/Index.html), [Rezepte](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/HowTo.html), [Tests](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/Testing.html), [Fehlersuche](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/Troubleshooting.html) |
+| Einführen, sicher konfigurieren und auditieren | [Administrationsleitfaden](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Index.html), [Einführung](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Setup.html), [sichere Konfiguration](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/SecureConfiguration.html), [Auditing](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Auditing.html), [Stolperfallen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Pitfalls.html), [Vorfallsbehandlung](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/IncidentResponse.html) |
+| Eine Option oder ein Feld eines Endpunktprofils nachschlagen | [Policy-Konfiguration](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Configuration/Index.html), [Optionen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Configuration/Options.html), [Endpunktprofile](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Configuration/Endpoints.html) |
+| Einen Befehl, ein Ereignisfeld oder einen Ursachencode nachschlagen | [Befehle](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Operations/Cli.html), [Entscheidungsereignisse](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Operations/DecisionEvents.html), [Ursachencodes](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Operations/Reasons.html) |
+| Sehen, welche Extension welches Ziel kontaktiert | [Schaltzentrale](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/ControlCenter/Index.html), [Ansichten](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/ControlCenter/Views.html), [Einstufung](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/ControlCenter/Levels.html), [aufgezeichnete Daten und Einstellungen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/ControlCenter/Statistics.html) |
+| Ein Interface oder eine Anfrageoption nachschlagen | [Client-API](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Api/Index.html) |
+| Über FTP, FTPS, SFTP, SSH, TCP oder TLS verbinden | [Weitere ausgehende Verbindungen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Connections/Index.html), [Verbindungsprofile](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Connections/Configuration.html), [Verwendung](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Connections/Usage.html), [SFTP und SSH](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Connections/Ssh.html), [Betrieb](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Connections/Operations.html) |
+| Wissen, was geschützt ist und was nicht | [Sicherheit](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Security/Index.html) |
+| Eine kurze Antwort oder einen Begriff finden | [FAQ](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Faq/Index.html), [Glossar](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Glossary/Index.html) |
+| An der Extension selbst arbeiten | [Entwicklung und Tests](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Development/Index.html), [Architekturentscheidungen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Adr/Index.html) |
 
 ## Grenzen
 
@@ -367,7 +367,7 @@ enthalten.
   `new \GuzzleHttp\Client()` erzeugte Clients, andere Clients, die Code während
   des Starts erzeugt, direkte cURL- oder Socket-Aufrufe
   und SDKs von Drittanbietern mit eigenem HTTP-Stack erfasst er nicht; ein
-  [Rezept](Documentation/Localization.de_DE/DeveloperGuide/HowTo.rst#developer-howto-migrate)
+  [Rezept](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/HowTo.html#developer-howto-migrate)
   beschreibt die Umstellung eines eigenen Guzzle-Clients. Übergibt eine Anfrage
   mit Guzzle 7 eine eigene Anfrageoption `handler`, ersetzt sie damit den
   Handler-Stack und ist ebenfalls nicht geschützt.
@@ -393,7 +393,7 @@ enthalten.
   Guzzle 7 nur bei den Statuscodes 301, 302, 303, 307 und 308 durch; jeder
   anderen 3xx-Antwort mit `Location` folgen sie auch zu einem anderen Origin.
   Die wichtigsten Unterschiede der früheren Versionen nennt das
-  [Kapitel zur Sicherheit](Documentation/Localization.de_DE/Security/Index.rst).
+  [Kapitel zur Sicherheit](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Security/Index.html).
 - **Eigene DNS-Auflösung.** Hostnamen, die nur in `/etc/hosts` stehen oder eine
   Suchdomäne benötigen, werden nicht aufgelöst. Sie gehören in
   `resolver.staticHosts`.
@@ -408,7 +408,7 @@ enthalten.
   Caches neu aufbauen und langlebige Worker neu starten.
 
 Die vollständige Liste steht im
-[Kapitel zur Sicherheit](Documentation/Localization.de_DE/Security/Index.rst).
+[Kapitel zur Sicherheit](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Security/Index.html).
 
 ## Voraussetzungen
 
@@ -425,7 +425,7 @@ Die vollständige Liste steht im
 Versionen bis 0.1.4 benötigen mindestens TYPO3 13.4.36 oder 14.3.8. Die genauen
 Versionsbereiche, die Prüfungen zur Laufzeit und die getesteten Kombinationen
 nennt die
-[Kompatibilitätsmatrix](Documentation/Localization.de_DE/Installation/Compatibility.rst).
+[Kompatibilitätsmatrix](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Compatibility.html).
 
 ## Sicherheit und Release-Status
 
@@ -435,9 +435,9 @@ beide werden vor einem Produktivbetrieb empfohlen. Wie Änderungen in der
 Alpha-Phase geprüft werden, beschreibt [SECURITY.de.md](SECURITY.de.md).
 
 Test- und Releasenachweise:
-[Entwicklung und Tests](Documentation/Localization.de_DE/Development/Index.rst). Die
+[Entwicklung und Tests](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Development/Index.html). Die
 Seite
-[Release-Herkunft](Documentation/Localization.de_DE/Development/ReleaseProvenance.rst)
+[Release-Herkunft](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Development/ReleaseProvenance.html)
 nennt die Befehle, mit denen sich die Signaturen, Attestationen, SBOMs und Prüfsummen eines
 Releases prüfen lassen.
 
@@ -464,7 +464,7 @@ Repository-Prüfungen aus. Maßgeblich für Merges bleibt die CI.
 Der TYPO3-Adapter liegt unter `Classes/`, sein eingebetteter Sicherheitskern
 unter `Classes/HttpGuard/`. Beide Namespaces gehören zu dieser einen Extension.
 Das Kapitel
-[Entwicklung und Tests](Documentation/Localization.de_DE/Development/Index.rst)
+[Entwicklung und Tests](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Development/Index.html)
 beschreibt die Testsuiten, die Architektur und die aufgezeichneten Ergebnisse.
 
 [GitHub-Issues](https://github.com/lufox-digital/t3x-lf-http-guard/issues) für

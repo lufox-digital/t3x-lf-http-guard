@@ -11,8 +11,8 @@ are published only as `lf_http_guard` on
 [TER](https://extensions.typo3.org/extension/lf_http_guard) and as
 `lufox/lf-http-guard` on
 [Packagist](https://packagist.org/packages/lufox/lf-http-guard); the manual
-describes [how to switch](Documentation/Installation/Renaming.rst). The
-[compatibility matrix](Documentation/Installation/Compatibility.rst) lists the
+describes [how to switch](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Renaming.html). The
+[compatibility matrix](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Compatibility.html) lists the
 supported versions of PHP, TYPO3 and Guzzle. Compatible patch and minor
 versions can run without a new extension release when all installed
 dependencies fit together and the checks of TYPO3, Guzzle and cURL at runtime
@@ -23,9 +23,9 @@ and guard-created clients are protected. While TYPO3 boots, enforce mode refuses
 the requests of the first two, apart from a few exceptions. Direct cURL/socket
 calls, clients of other SDKs and other clients that code creates while TYPO3 boots
 require their own integration. The
-[security boundaries](Documentation/Security/Index.rst) name the exceptions and
+[security boundaries](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Security/Index.html) name the exceptions and
 gaps.
-The [administrator guide](Documentation/AdministratorGuide/Index.rst) describes
+The [administrator guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Index.html) describes
 rollout, secure configuration, auditing and incident response.
 
 During the alpha phase, development and merging require independent agent review,
@@ -33,7 +33,7 @@ resolved findings and green applicable checks. No additional human approval or
 operator pilot is required. Neither a human security review nor a representative
 operator pilot has been completed; both are recommended for assessing production
 use, together with the
-[checklists for operation](Documentation/AdministratorGuide/Pitfalls.rst).
+[checklists for operation](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Pitfalls.html).
 
 ## Reporting a vulnerability
 
@@ -58,7 +58,7 @@ on any vulnerability advisory or an unavailable audit service. Core 13's upstrea
 abandoned `doctrine/annotations` warning is reported separately under the explicit
 `--abandoned=report` policy; it is not an advisory ignore. Historical fixture locks
 and their recorded exceptions live in byte-preserving archives and are never
-current installation inputs. See [Dependencies](Documentation/Development/Dependencies.rst).
+current installation inputs. See [Dependencies](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Development/Dependencies.html).
 
 Known exploitable findings block release. Any justified exception must identify
 the exact rule/advisory, affected scope, exploitability, owner and review date.

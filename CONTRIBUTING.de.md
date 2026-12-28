@@ -11,8 +11,8 @@ HTTP Guard ist eine TYPO3-Extension mit einem eingebetteten Sicherheitskern.
 
 | Ziel | Einstieg |
 | --- | --- |
-| HTTP Guard in einem Projekt oder einer Extension verwenden | [Entwicklerleitfaden](Documentation/Localization.de_DE/DeveloperGuide/Index.rst) |
-| HTTP Guard einführen und betreiben | [Administrationsleitfaden](Documentation/Localization.de_DE/AdministratorGuide/Index.rst) |
+| HTTP Guard in einem Projekt oder einer Extension verwenden | [Entwicklerleitfaden](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/DeveloperGuide/Index.html) |
+| HTTP Guard einführen und betreiben | [Administrationsleitfaden](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Index.html) |
 | Die Extension selbst ändern | Dieses Dokument und das Kapitel [Entwicklung](Documentation/Localization.de_DE/Development/Index.rst) |
 | Eine Schwachstelle melden | [SECURITY.de.md](SECURITY.de.md), ausschließlich über den vertraulichen Meldeweg |
 

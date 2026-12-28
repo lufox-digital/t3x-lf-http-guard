@@ -8,8 +8,8 @@ HTTP Guard is one TYPO3 extension with an embedded security kernel.
 
 | Goal | Start here |
 | --- | --- |
-| Use HTTP Guard in a project or an extension | [Developer guide](Documentation/DeveloperGuide/Index.rst) |
-| Roll out and operate HTTP Guard | [Administrator guide](Documentation/AdministratorGuide/Index.rst) |
+| Use HTTP Guard in a project or an extension | [Developer guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/Index.html) |
+| Roll out and operate HTTP Guard | [Administrator guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Index.html) |
 | Change the extension itself | This document and the [Development](Documentation/Development/Index.rst) chapter |
 | Report a vulnerability | [SECURITY.md](SECURITY.md), through the private reporting channel only |
 
