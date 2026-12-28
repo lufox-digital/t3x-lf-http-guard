@@ -14,9 +14,9 @@ mit Sicherheitskorrekturen, nur als `lf_http_guard` im
 [TER](https://extensions.typo3.org/extension/lf_http_guard) und als
 `lufox/lf-http-guard` auf
 [Packagist](https://packagist.org/packages/lufox/lf-http-guard); den
-[Umstieg](Documentation/Localization.de_DE/Installation/Renaming.rst) beschreibt
+[Umstieg](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Renaming.html) beschreibt
 das Handbuch. Die unterstützten Versionen von PHP, TYPO3 und Guzzle nennt die
-[Kompatibilitätsmatrix](Documentation/Localization.de_DE/Installation/Compatibility.rst).
+[Kompatibilitätsmatrix](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Installation/Compatibility.html).
 Kompatible Patch- und Minor-Versionen können ohne neues Extension-Release
 laufen, wenn alle installierten Dependencies zueinander passen und die Prüfungen
 von TYPO3, Guzzle und cURL zur Laufzeit erfolgreich sind.
@@ -27,17 +27,17 @@ lehnt der Durchsetzungsmodus die Anfragen der ersten beiden ab, bis auf wenige
 Ausnahmen. Direkte cURL- und Socket-Aufrufe, Clients anderer SDKs und andere
 Clients, die Code während des Starts erzeugt, benötigen eine eigene Integration.
 Die Ausnahmen und Lücken nennt das Kapitel
-[Schutzmodell und Grenzen](Documentation/Localization.de_DE/Security/Index.rst).
+[Schutzmodell und Grenzen](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Security/Index.html).
 Einführung, sichere Konfiguration, Auditing und Vorfallsbehandlung beschreibt
 der
-[Administrationsleitfaden](Documentation/Localization.de_DE/AdministratorGuide/Index.rst).
+[Administrationsleitfaden](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Index.html).
 
 In der Alpha-Phase erfordern Entwicklung und Merges ein unabhängiges
 Agentenreview, behobene Befunde und erfolgreiche einschlägige Prüfungen. Eine
 zusätzliche menschliche Freigabe oder ein Pilotbetrieb bei einem Betreiber ist
 dafür nicht erforderlich. Weder eine menschliche Sicherheitsprüfung noch ein
 repräsentativer Pilotbetrieb ist abgeschlossen; beide werden zusammen mit den
-[Checklisten für den Betrieb](Documentation/Localization.de_DE/AdministratorGuide/Pitfalls.rst)
+[Checklisten für den Betrieb](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/AdministratorGuide/Pitfalls.html)
 für die Bewertung eines Produktivbetriebs empfohlen.
 
 ## Schwachstelle melden
@@ -67,7 +67,7 @@ mit der ausdrücklich gesetzten Option `--abandoned=report` getrennt gemeldet; s
 ist kein ignoriertes Advisory. Historische Fixture-Locks und ihre aufgezeichneten
 Ausnahmen liegen in bytegenau erhaltenen Archiven und werden nie für aktuelle
 Installationen verwendet. Siehe
-[Abhängigkeiten und Sicherheitsstand](Documentation/Localization.de_DE/Development/Dependencies.rst).
+[Abhängigkeiten und Sicherheitsstand](https://docs.typo3.org/p/lufox/lf-http-guard/main/de-de/Development/Dependencies.html).
 
 Bekannte ausnutzbare Schwachstellen blockieren ein Release. Jede begründete
 Ausnahme muss die exakte Regel oder das Advisory, den betroffenen Umfang, die

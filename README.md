@@ -11,8 +11,8 @@
 [![CI](https://github.com/lufox-digital/t3x-lf-http-guard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lufox-digital/t3x-lf-http-guard/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/lufox-digital/t3x-lf-http-guard/graph/badge.svg)](https://app.codecov.io/gh/lufox-digital/t3x-lf-http-guard)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/lufox-digital/t3x-lf-http-guard/badge)](https://securityscorecards.dev/viewer/?uri=github.com/lufox-digital/t3x-lf-http-guard)
-[![PHP ^8.2](https://img.shields.io/badge/PHP-%5E8.2-2563EB?style=flat&logo=php&logoColor=white)](Documentation/Installation/Compatibility.rst)
-[![TYPO3 13 | 14](https://img.shields.io/badge/TYPO3-13%20%7C%2014-2563EB?style=flat&logo=typo3&logoColor=white)](Documentation/Installation/Compatibility.rst)
+[![PHP ^8.2](https://img.shields.io/badge/PHP-%5E8.2-2563EB?style=flat&logo=php&logoColor=white)](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Compatibility.html)
+[![TYPO3 13 | 14](https://img.shields.io/badge/TYPO3-13%20%7C%2014-2563EB?style=flat&logo=typo3&logoColor=white)](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Compatibility.html)
 [![TER version](https://typo3-badges.dev/badge/lf_http_guard/version/shields.svg)](https://extensions.typo3.org/extension/lf_http_guard)
 [![TER stability](https://typo3-badges.dev/badge/lf_http_guard/stability/shields.svg)](https://extensions.typo3.org/extension/lf_http_guard)
 [![TER downloads](https://typo3-badges.dev/badge/lf_http_guard/downloads/shields.svg)](https://extensions.typo3.org/extension/lf_http_guard)
@@ -75,9 +75,9 @@ Three measures together protect the outbound HTTP requests of TYPO3:
 3. **Filter outbound connections in the network.** Only a firewall or an egress
    filter also covers code that does not use TYPO3's HTTP client.
 
-The [FAQ of the manual](Documentation/Faq/Index.rst) compares the three and
+The [FAQ of the manual](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Faq/Index.html) compares the three and
 answers further questions, for example on proxies, tests and production use. The
-[security chapter](Documentation/Security/Index.rst) lists the attacks that HTTP
+[security chapter](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Security/Index.html) lists the attacks that HTTP
 Guard stops and describes how it checks a request.
 
 ## Key facts
@@ -86,13 +86,13 @@ Guard stops and describes how it checks a request.
 | --- | --- |
 | Purpose | Egress control and SSRF protection for outbound HTTP and HTTPS requests of a TYPO3 installation; bound clients for FTP, SSH, TCP and TLS |
 | Extension key and package | `lf_http_guard`, Composer package `lufox/lf-http-guard` |
-| Former name | `nr_http_guard`, Composer package `netresearch/nr-http-guard`, for the 0.1 and 0.2 releases; see [how to switch](Documentation/Installation/Renaming.rst) |
-| Release status | Version 0.4.0, an alpha for evaluation. This page describes the current state of the repository; the manual says [what is different up to 0.3.1](Documentation/Security/Index.rst#security-versions) |
+| Former name | `nr_http_guard`, Composer package `netresearch/nr-http-guard`, for the 0.1 and 0.2 releases; see [how to switch](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Renaming.html) |
+| Release status | Version 0.4.0, an alpha for evaluation. This page describes the current state of the repository; the manual says [what is different up to 0.3.1](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Security/Index.html#security-versions) |
 | Supported versions | TYPO3 13.4 LTS and 14.3 LTS, PHP 8.2 or newer, Guzzle 7 and 8; see [Requirements](#requirements) |
 | Protected paths | TYPO3's `RequestFactory` after registration, bound PSR-18 clients, Public Fetch and the clients of connection profiles |
 | Modes | `enforce` (default, blocks), `observe` (reports, sends denied requests anyway) and `disabled` |
 | Configuration | `$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']`; optional for public requests, required for internal endpoints and for connections that are not HTTP |
-| Public PHP API | `EndpointClientFactoryInterface`, `PublicFetchClientInterface`, `ConnectionClientFactoryInterface` and `OutboundPolicyExceptionInterface` in the namespace `Lufox\HttpGuard`; for raw URLs `TargetNormalizer::assertRawUri()`. The code marks every public type with `@api`; [the manual lists them](Documentation/Api/Index.rst) |
+| Public PHP API | `EndpointClientFactoryInterface`, `PublicFetchClientInterface`, `ConnectionClientFactoryInterface` and `OutboundPolicyExceptionInterface` in the namespace `Lufox\HttpGuard`; for raw URLs `TargetNormalizer::assertRawUri()`. The code marks every public type with `@api`; [the manual lists them](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Api/Index.html) |
 | Command line | `http-guard:doctor`, `http-guard:config-check`, `http-guard:policy-check`, `http-guard:connection-check`, `http-guard:legacy-report`, `http-guard:statistics-prune` |
 | Backend module | System > HTTP Guard, for administrators; it records nothing until that is switched on, see [Control center](#control-center) |
 | Decision log | TYPO3 logging framework, component `Lufox.HttpGuard`, with stable reason codes |
@@ -106,7 +106,7 @@ Guard stops and describes how it checks a request.
 > Existing integrations that call internal hosts, follow redirects to another
 > origin, need an HTTP proxy or use unsupported request options are then denied.
 > Install on a staging system first; the
-> [rollout guide](Documentation/AdministratorGuide/Setup.rst) describes an
+> [rollout guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Setup.html) describes an
 > observation phase.
 
 ### Composer projects
@@ -120,10 +120,10 @@ composer require lufox/lf-http-guard:^0.4
 
 Composer registers the extension automatically. If it refuses the command because
 the lock file holds an older Guzzle, use the two commands in the
-[installation guide](Documentation/Installation/Index.rst). An installation of
+[installation guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Index.html). An installation of
 `nr_http_guard`, the former name of the 0.1 and 0.2 releases, is not updated to
 the new name: [Switch from nr_http_guard to
-lf_http_guard](Documentation/Installation/Renaming.rst).
+lf_http_guard](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Renaming.html).
 
 ### Classic TYPO3
 
@@ -172,7 +172,7 @@ The command exits with code 2 for a denial. The output above belongs to the
 default policy; the value of `policyRevision` changes with the policy.
 
 None of these commands sends a request to a target. The
-[script with two requests](Documentation/Installation/Index.rst#installation-check-request)
+[script with two requests](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Index.html#installation-check-request)
 from the installation guide shows how the guard treats real requests.
 
 ## Control center
@@ -195,13 +195,13 @@ contain the module.
 - **Only what passes the guard.** Code that bypasses the guarded clients leaves
   no decision, so the module cannot show unguarded connections.
 
-The [control center chapter](Documentation/ControlCenter/Index.rst) describes
+The [control center chapter](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/ControlCenter/Index.html) describes
 the setup, the views, the risk levels, the stored data and the limits.
 
 ## Developer example
 
-The [developer guide](Documentation/DeveloperGuide/Index.rst) and its
-[how-to recipes](Documentation/DeveloperGuide/HowTo.rst) explain these examples
+The [developer guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/Index.html) and its
+[how-to recipes](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/HowTo.html) explain these examples
 in full. They were last run on 2026-12-27 with the code of commit `40c1974`, on
 TYPO3 13.4 with Guzzle 7 and on TYPO3 14.3 with Guzzle 8. GitHub's preview of
 the manual shows only the file names of the complete classes:
@@ -252,7 +252,7 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['lf_http_guard']['endpoints']['erp-orders
 ];
 ```
 
-The [configuration chapter](Documentation/Configuration/Index.rst) shows a
+The [configuration chapter](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Configuration/Index.html) shows a
 complete policy with a static host entry, required TLS verification and a review
 date.
 
@@ -312,7 +312,7 @@ networks. Without such a profile nothing changes. Inject
 
 `http-guard:connection-check` lists the profiles and evaluates one without
 opening a connection. The chapter
-[Other outbound connections](Documentation/Connections/Index.rst) contains the
+[Other outbound connections](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Connections/Index.html) contains the
 configuration, complete classes and the limits.
 
 ## Documentation
@@ -326,17 +326,17 @@ and the extension ZIP.
 
 | Goal | Chapter |
 | --- | --- |
-| Install the extension and check supported versions | [Installation](Documentation/Installation/Index.rst), [compatibility](Documentation/Installation/Compatibility.rst) |
-| Understand the concepts and integrate an extension | [Developer guide](Documentation/DeveloperGuide/Index.rst), [how-to recipes](Documentation/DeveloperGuide/HowTo.rst), [testing](Documentation/DeveloperGuide/Testing.rst), [troubleshooting](Documentation/DeveloperGuide/Troubleshooting.rst) |
-| Roll out, configure securely and audit | [Administrator guide](Documentation/AdministratorGuide/Index.rst), [rollout](Documentation/AdministratorGuide/Setup.rst), [secure configuration](Documentation/AdministratorGuide/SecureConfiguration.rst), [auditing](Documentation/AdministratorGuide/Auditing.rst), [pitfalls](Documentation/AdministratorGuide/Pitfalls.rst), [incident response](Documentation/AdministratorGuide/IncidentResponse.rst) |
-| Look up an option or an endpoint profile field | [Policy configuration](Documentation/Configuration/Index.rst), [options](Documentation/Configuration/Options.rst), [endpoint profiles](Documentation/Configuration/Endpoints.rst) |
-| Look up a command, an event field or a reason code | [Commands](Documentation/Operations/Cli.rst), [decision events](Documentation/Operations/DecisionEvents.rst), [reason codes](Documentation/Operations/Reasons.rst) |
-| See which extension contacts which destination | [Control center](Documentation/ControlCenter/Index.rst), [views](Documentation/ControlCenter/Views.rst), [risk levels](Documentation/ControlCenter/Levels.rst), [recorded data and settings](Documentation/ControlCenter/Statistics.rst) |
-| Look up an interface or a request option | [Client API](Documentation/Api/Index.rst) |
-| Connect over FTP, FTPS, SFTP, SSH, TCP or TLS | [Other outbound connections](Documentation/Connections/Index.rst), [connection profiles](Documentation/Connections/Configuration.rst), [usage](Documentation/Connections/Usage.rst), [SFTP and SSH](Documentation/Connections/Ssh.rst), [operation](Documentation/Connections/Operations.rst) |
-| Know what is protected and what is not | [Security](Documentation/Security/Index.rst) |
-| Find a short answer or a term | [FAQ](Documentation/Faq/Index.rst), [glossary](Documentation/Glossary/Index.rst) |
-| Work on the extension itself | [Development and tests](Documentation/Development/Index.rst), [architecture decision records](Documentation/Adr/Index.rst) |
+| Install the extension and check supported versions | [Installation](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Index.html), [compatibility](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Compatibility.html) |
+| Understand the concepts and integrate an extension | [Developer guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/Index.html), [how-to recipes](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/HowTo.html), [testing](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/Testing.html), [troubleshooting](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/Troubleshooting.html) |
+| Roll out, configure securely and audit | [Administrator guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Index.html), [rollout](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Setup.html), [secure configuration](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/SecureConfiguration.html), [auditing](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Auditing.html), [pitfalls](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/Pitfalls.html), [incident response](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/AdministratorGuide/IncidentResponse.html) |
+| Look up an option or an endpoint profile field | [Policy configuration](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Configuration/Index.html), [options](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Configuration/Options.html), [endpoint profiles](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Configuration/Endpoints.html) |
+| Look up a command, an event field or a reason code | [Commands](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Operations/Cli.html), [decision events](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Operations/DecisionEvents.html), [reason codes](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Operations/Reasons.html) |
+| See which extension contacts which destination | [Control center](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/ControlCenter/Index.html), [views](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/ControlCenter/Views.html), [risk levels](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/ControlCenter/Levels.html), [recorded data and settings](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/ControlCenter/Statistics.html) |
+| Look up an interface or a request option | [Client API](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Api/Index.html) |
+| Connect over FTP, FTPS, SFTP, SSH, TCP or TLS | [Other outbound connections](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Connections/Index.html), [connection profiles](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Connections/Configuration.html), [usage](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Connections/Usage.html), [SFTP and SSH](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Connections/Ssh.html), [operation](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Connections/Operations.html) |
+| Know what is protected and what is not | [Security](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Security/Index.html) |
+| Find a short answer or a term | [FAQ](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Faq/Index.html), [glossary](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Glossary/Index.html) |
+| Work on the extension itself | [Development and tests](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Development/Index.html), [architecture decision records](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Adr/Index.html) |
 
 ## Limitations
 
@@ -349,7 +349,7 @@ and the extension ZIP.
   other clients that code creates while TYPO3 boots,
   direct cURL or socket calls and third-party SDKs with their own HTTP stack are
   outside the guard; a
-  [recipe](Documentation/DeveloperGuide/HowTo.rst#developer-howto-migrate)
+  [recipe](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/HowTo.html#developer-howto-migrate)
   describes how to bring an existing Guzzle client under the guard. With
   Guzzle 7, a request that passes its own `handler` request option replaces the
   handler stack and is not covered.
@@ -374,7 +374,7 @@ and the extension ZIP.
   up to 0.1.5 enforce the limit for ordinary requests with Guzzle 7 only for
   the status codes 301, 302, 303, 307 and 308; they follow any other 3xx
   response with `Location` to another origin too. The [security
-  chapter](Documentation/Security/Index.rst) lists the most important
+  chapter](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Security/Index.html) lists the most important
   differences of the earlier versions.
 - **Own DNS resolution.** Host names that exist only in `/etc/hosts` or need a
   search domain are not resolved. Add them to `resolver.staticHosts`.
@@ -388,7 +388,7 @@ and the extension ZIP.
 - **A running process keeps its policy.** After a policy change, rebuild the
   caches and restart long-running workers.
 
-The [security chapter](Documentation/Security/Index.rst) has the complete list.
+The [security chapter](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Security/Index.html) has the complete list.
 
 ## Requirements
 
@@ -403,7 +403,7 @@ The [security chapter](Documentation/Security/Index.rst) has the complete list.
 | HTTP proxy | not supported; no proxy variables in the environment of PHP |
 
 Versions up to 0.1.4 need at least TYPO3 13.4.36 or 14.3.8. The
-[compatibility matrix](Documentation/Installation/Compatibility.rst) lists the
+[compatibility matrix](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Installation/Compatibility.html) lists the
 exact version ranges, the checks at runtime and the tested combinations.
 
 ## Security and release status
@@ -414,8 +414,8 @@ operator pilot has been completed; both are recommended before production use.
 phase.
 
 Test and release records:
-[Development and tests](Documentation/Development/Index.rst). The page
-[Release provenance](Documentation/Development/ReleaseProvenance.rst) has the
+[Development and tests](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Development/Index.html). The page
+[Release provenance](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Development/ReleaseProvenance.html) has the
 commands that check the signatures, attestations, SBOMs and checksums of a
 release.
 
@@ -439,7 +439,7 @@ authoritative merge gate.
 
 The TYPO3 adapter is under `Classes/`, its embedded security core under
 `Classes/HttpGuard/`. Both namespaces belong to this one extension. The chapter
-[Development and tests](Documentation/Development/Index.rst) describes the test
+[Development and tests](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/Development/Index.html) describes the test
 suites, the architecture and the recorded results.
 
 Use [GitHub issues](https://github.com/lufox-digital/t3x-lf-http-guard/issues) for bugs
