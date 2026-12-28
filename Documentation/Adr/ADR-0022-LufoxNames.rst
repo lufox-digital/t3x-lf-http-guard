@@ -194,7 +194,7 @@ The first release therefore needs these steps, which no workflow does:
     former package after every later change there, and "Fetch advisories" after an
     advisory.
 6.  After the upload to TER, request the approval of the manual on
-    docs.typo3.org. Until then, the links to it in :file:`README.md` and
-    :file:`SECURITY.md` lead nowhere.
+    docs.typo3.org; done on 27 December 2026. Until then, the links to it in
+    :file:`README.md` and :file:`SECURITY.md` led nowhere.
 7.  Then change the links to package and manual in :file:`.bestpractices.json`,
-    which lead to a release with the former names.
+    which led to a release with the former names; done on 28 December 2026.

@@ -202,7 +202,8 @@ Das erste Release benötigt deshalb diese Schritte, die kein Workflow ausführt:
     nach jeder späteren Änderung dort „Update“ und nach einem Advisory „Fetch
     advisories“ wählen.
 6.  Nach dem Upload ins TER die Freigabe des Handbuchs auf docs.typo3.org
-    anfordern. Bis dahin führen die Links darauf in :file:`README.md` und
-    :file:`SECURITY.md` ins Leere.
+    anfordern; am 27. Dezember 2026 erledigt. Bis dahin führten die Links darauf
+    in :file:`README.md` und :file:`SECURITY.md` ins Leere.
 7.  Danach die Links auf Paket und Handbuch in :file:`.bestpractices.json` ändern,
-    die zu einem Release mit den früheren Namen führen.
+    die zu einem Release mit den früheren Namen führten; am 28. Dezember 2026
+    erledigt.
