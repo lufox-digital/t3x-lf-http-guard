@@ -12,8 +12,9 @@ ENGLISH = [page for page in SOURCES['en-us'].rglob('*.rst') if SOURCES['de-de'] 
 PACKAGE = json.loads((ROOT / 'composer.json').read_text())['name']
 PUBLISHED = f'https://docs.typo3.org/p/{PACKAGE}/'
 PERMANENT = f'https://docs.typo3.org/permalink/{PACKAGE}:'
-ADDRESS = r'([^\s)>"`]*)'
-TARGET = re.compile(r'main/(en-us|de-de)/(?:([\w/-]+)\.html(?:#([\w-]+))?)?')
+# An apostrophe ends an address only where it closes a quotation, as in href='...'.
+ADDRESS = r'((?:[^\s)>"\'`]|\'(?=[^\s>]))*)'
+TARGET = re.compile(r'main/(en-us|de-de)/(?:([\w/-]+)\.html)?(?:#([\w-]+))?')
 
 
 def anchors(page):
@@ -60,14 +61,18 @@ class ManualLinksTest(unittest.TestCase):
                 self.assertLessEqual(set(sources), {'Documentation/Index.rst', 'Documentation/Localization.de_DE/Index.rst'})
 
     def test_a_dead_link_is_found(self):
-        good = ('main/en-us/', 'main/de-de/', 'main/de-de/Index.html', 'main/en-us/Security/Index.html', 'main/en-us/Security/Index.html#security-versions',
-                'main/en-us/Security/Index.html#security', 'main/en-us/Adr/ADR-0022-LufoxNames.html#adr-0022-consequences',
-                'main/en-us/Configuration/Options.html#confval-resolver-statichosts')
-        dead = ('', 'main/', 'main/en-us/Security/', 'main/en-us/Security/Index.rst', 'main/en-us/Security/Former.html',
+        good = ('main/en-us/', 'main/en-us/#http-guard-start', 'main/de-de/', 'main/de-de/Index.html', 'main/en-us/Security/Index.html',
+                'main/en-us/Security/Index.html#security-versions', 'main/en-us/Security/Index.html#security',
+                'main/en-us/Adr/ADR-0022-LufoxNames.html#adr-0022-consequences', 'main/en-us/Configuration/Options.html#confval-resolver-statichosts')
+        dead = ('', 'main/', 'main/en-us/#former-label', 'main/en-us/Security/', 'main/en-us/Security/Index.rst', 'main/en-us/Security/Former.html',
                 'main/en-us/Security/Index.html#former-label', "main/en-us/Security/Index.html#security-versions'",
                 'main/en-us/Configuration/Options.html#confval-former',
                 'main/de-de/Security/Index.html', '0.3/en-us/Security/Index.html')
         self.assertEqual(list(dead), dead_links(' '.join(f'[page]({PUBLISHED}{link}).' for link in (*good, *dead)), 'en-us'))
+        for quote in ('"', "'"):
+            with self.subTest(quote=quote):
+                text = ' '.join(f'<a href={quote}{PUBLISHED}main/en-us/Security/{page}.html{quote}>page</a>' for page in ('Index', 'Former'))
+                self.assertEqual(['main/en-us/Security/Former.html'], dead_links(text, 'en-us'))
 
     def test_a_dead_permanent_link_is_found(self):
         text = ' '.join(f'[page]({PERMANENT}{label}).' for label in ('security-versions', 'confval-mode', 'former-label'))
