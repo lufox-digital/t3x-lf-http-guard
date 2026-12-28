@@ -203,8 +203,8 @@ the setup, the views, the risk levels, the stored data and the limits.
 The [developer guide](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/Index.html) and its
 [how-to recipes](https://docs.typo3.org/p/lufox/lf-http-guard/main/en-us/DeveloperGuide/HowTo.html) explain these examples
 in full. They were last run on 2026-12-27 with the code of commit `40c1974`, on
-TYPO3 13.4 with Guzzle 7 and on TYPO3 14.3 with Guzzle 8. GitHub's preview of
-the manual shows only the file names of the complete classes:
+TYPO3 13.4 with Guzzle 7 and on TYPO3 14.3 with Guzzle 8. The complete classes
+are also files in the repository:
 [`_PublicApiClient.php`](Documentation/DeveloperGuide/_PublicApiClient.php),
 [`_ErpOrderService.php`](Documentation/DeveloperGuide/_ErpOrderService.php) and
 [`_RemoteDocumentFetcher.php`](Documentation/DeveloperGuide/_RemoteDocumentFetcher.php).
