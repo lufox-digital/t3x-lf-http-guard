@@ -86,9 +86,8 @@ Die Versionen bis 0.1.4 wurden veröffentlicht, bevor die Organisation am
 4. Dezember 2026 umbenannt wurde. Ihre Zertifikate nennen die alte
 Signatur-Identität :literal:`https://github.com/netresearch/…`; die Befehle
 oben lehnen sie deshalb ab. Die Identität in diesen Befehlen nicht um den
-alten Namen erweitern: :literal:`netresearch` ist jetzt eine andere
-Organisation. Bei einer solchen Version stattdessen die Attestation und die
-ID der Organisation prüfen:
+alten Namen erweitern. Bei einer solchen Version stattdessen die Attestation
+und die ID der Organisation prüfen:
 
 .. code-block:: bash
     :caption: Das ZIP von Version 0.1.4 prüfen
@@ -103,13 +102,13 @@ ID der Organisation prüfen:
     gh attestation verify "$file" \
         --bundle "sha256:$digest.jsonl" \
         --owner netresearch \
+        --signer-workflow netresearch/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml \
         --format json \
         --jq '.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier'
 
 Der letzte Befehl muss mit dem Exitcode 0 enden und :literal:`151247`
 ausgeben, die unveränderliche ID unserer Organisation. Ohne
-:literal:`--bundle` sucht er die Attestation bei der Organisation, die jetzt
-:literal:`netresearch` heißt.
+:literal:`--bundle` findet er die Attestation nicht.
 
 Der Workflow prüft zusätzlich jedes Archiv mit
 :literal:`gh attestation verify`. Dabei müssen Quelldigest, Tag,

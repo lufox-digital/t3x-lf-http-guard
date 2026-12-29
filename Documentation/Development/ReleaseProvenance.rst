@@ -84,9 +84,8 @@ repository, :literal:`lufox-digital/typo3_http_guard`. Check them with
 Versions up to 0.1.4 were published before the organization was renamed
 on 4 December 2026. Their certificates name the old signer identity
 :literal:`https://github.com/netresearch/…`, so the commands above reject
-them. Do not widen the identity in these commands to the old name:
-:literal:`netresearch` is now another organization. Verify the attestation
-of such a version and the ID of the organization instead:
+them. Do not widen the identity in these commands to the old name. Verify
+the attestation of such a version and the ID of the organization instead:
 
 .. code-block:: bash
     :caption: Verify the ZIP of version 0.1.4
@@ -101,13 +100,13 @@ of such a version and the ID of the organization instead:
     gh attestation verify "$file" \
         --bundle "sha256:$digest.jsonl" \
         --owner netresearch \
+        --signer-workflow netresearch/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml \
         --format json \
         --jq '.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier'
 
 The last command must end with exit code 0 and print
 :literal:`151247`, the immutable ID of our organization. Without
-:literal:`--bundle` it looks for the attestation at the organization that
-now has the name :literal:`netresearch`.
+:literal:`--bundle` the command does not find the attestation.
 
 The workflow additionally uses :literal:`gh attestation verify` for each
 archive, binding the source digest and tag, the certificate identity and
