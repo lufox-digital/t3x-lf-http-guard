@@ -14,7 +14,6 @@ use Composer\InstalledVersions;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Transport\RuntimeSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -30,7 +29,6 @@ final class RuntimeSupportTest extends TestCase
     /** @param array<string, string|null> $versions */
     #[DataProvider('dependencyVersions')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testSemanticDependencyCompatibility(array $versions, bool $supported): void
     {
         $actualMajor = RuntimeSupport::major();

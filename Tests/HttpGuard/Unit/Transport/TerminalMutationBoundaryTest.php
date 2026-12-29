@@ -17,12 +17,11 @@ use GuzzleHttp\Psr7\{Request, Response};
 use Lufox\HttpGuard\{AddressClassifier, GuardConfig, PolicyEngine, PolicyException, PolicyRegistry, SystemClock, TargetNormalizer};
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\{LifecycleReporter, LifecycleResolver};
 use Lufox\HttpGuard\Transport\{GuardedTransferFactory, InvocationRegistry, ObservedRequest, TerminalGuardMiddleware, TransferDriver};
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class TerminalMutationBoundaryTest extends TestCase
 {
     private array $proxies = [];

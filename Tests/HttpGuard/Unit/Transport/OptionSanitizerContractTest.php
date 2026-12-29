@@ -18,7 +18,6 @@ use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Transport\OptionSanitizer;
 use Lufox\HttpGuard\Transport\RequestEnvironmentProbe;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -480,7 +479,6 @@ final class OptionSanitizerContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAVariableOfTheRequestIsNotAProxyVariableOfTheProcess(): void
     {
         require_once __DIR__ . '/Fixtures/RequestEnvironment.php';
@@ -492,7 +490,6 @@ final class OptionSanitizerContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testTheRequestListAnswersLikePhpForEveryPrefixOfHttpProxy(): void
     {
         require_once __DIR__ . '/Fixtures/RequestEnvironment.php';
@@ -518,7 +515,6 @@ final class OptionSanitizerContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAProxyVariableOfTheProcessCountsWhateverTheListSays(): void
     {
         require_once __DIR__ . '/Fixtures/RequestEnvironment.php';
@@ -548,7 +544,6 @@ final class OptionSanitizerContractTest extends TestCase
      * of the process spells it, and the spellings the guard proposes besides add no name of their own.
      */
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testOnWindowsEachProxyVariableIsNamedOnce(): void
     {
         require_once __DIR__ . '/Fixtures/RequestEnvironment.php';

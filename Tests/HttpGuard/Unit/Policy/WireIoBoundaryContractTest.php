@@ -13,12 +13,10 @@ use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Tests\Unit\Policy\Fixtures\WireIoBoundaryState as State;
 use Lufox\HttpGuard\WireDnsQuery;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class WireIoBoundaryContractTest extends TestCase
 {
     #[DataProvider('nativeFailures')]

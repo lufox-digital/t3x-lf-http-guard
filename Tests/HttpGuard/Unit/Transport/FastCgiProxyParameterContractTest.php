@@ -16,7 +16,7 @@ use Lufox\HttpGuard\DecisionEvent;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\{LifecyclePolicy, OfflineCurlMultiHandler};
 use Lufox\HttpGuard\Transport\{OptionSanitizer, RequestEnvironmentProbe};
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
  * no effect. Each test runs in a process of its own, with the offline leaf in place of the native one.
  */
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class FastCgiProxyParameterContractTest extends TestCase
 {
     /** @var array<array-key,string> */

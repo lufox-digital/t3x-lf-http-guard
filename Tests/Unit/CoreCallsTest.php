@@ -33,7 +33,6 @@ use Lufox\LfHttpGuard\Service\LibraryServiceFactory;
 use Lufox\LfHttpGuard\Statistics\{DecisionRecorder, FlushStatisticsListener, RecordingDecisionReporter, StatisticsRepository};
 use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -186,7 +185,6 @@ final class CoreCallsTest extends TestCase
 
     /** TYPO3 loads extensions that do not depend on each other in the order of their keys, and it keeps the class that it found first for a name. */
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAFactoryFromBeforeTheStartOfTheGuardLeavesNoLaterOneUnguarded(): void
     {
         $this->start();

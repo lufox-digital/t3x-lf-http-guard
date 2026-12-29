@@ -11,11 +11,10 @@ namespace Lufox\HttpGuard\Tests\Unit\Policy;
 
 use Lufox\HttpGuard\{AddressClassifier, PolicyException};
 use Lufox\HttpGuard\Tests\Unit\Policy\Fixtures\AddressRulesBoundaryState as State;
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class AddressRulesBoundaryContractTest extends TestCase
 {
     #[DataProvider('malformedRuleBundles')]

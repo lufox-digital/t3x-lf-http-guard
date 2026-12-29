@@ -12,13 +12,11 @@ namespace Lufox\HttpGuard\Tests\Unit\Policy;
 use Lufox\HttpGuard\Cidr;
 use Lufox\HttpGuard\Tests\Unit\Policy\Fixtures\CidrNativeFormatProbe as Probe;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
 /** Public CIDR portability contracts. The formatter model is local to each PHPUnit child. */
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class CidrNativeFormatContractTest extends TestCase
 {
     #[DataProvider('equivalentNativeFormats')]

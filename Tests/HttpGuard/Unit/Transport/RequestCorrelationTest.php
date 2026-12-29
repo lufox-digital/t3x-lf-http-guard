@@ -24,7 +24,6 @@ use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\OfflineCurlMultiHandler;
 use Lufox\HttpGuard\Transport\ObservedRequest;
 use Lufox\HttpGuard\Transport\RequestEnvelope;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
@@ -38,7 +37,6 @@ final class RequestCorrelationTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testTheEventsOfARequestInEnforceModeShareAnIdentifier(): void
     {
         self::assertTrue(class_alias(OfflineCurlMultiHandler::class, CurlMultiHandler::class));
@@ -93,7 +91,6 @@ final class RequestCorrelationTest extends TestCase
      * @param list<string>        $events
      */
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     #[DataProvider('refusals')]
     public function testARefusalKeepsItsReasonWhenAHandlerRepeatsTheRequest(string $resolved, string $connected, array $options, string $reason, array $events): void
     {

@@ -13,7 +13,6 @@ use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures as Shapes;
 use Lufox\HttpGuard\Transport\RuntimeSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -22,7 +21,6 @@ final class RuntimeContractIsolationTest extends TestCase
     /** PHPUnit forwards its Infection bootstrap into the isolated process. These doubles test only ABI rejection, not a real SDK. */
     #[DataProvider('runtimeApiShapes')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testRuntimeApiDiscriminatorsFailClosedBeforeNativeConstruction(
         array $replacements,
         bool $supported,

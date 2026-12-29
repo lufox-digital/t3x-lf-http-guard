@@ -22,14 +22,13 @@ use LogicException;
 use Lufox\HttpGuard\{DecisionEvent, PolicyException};
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\{LifecyclePolicy, OfflineCurlMultiHandler};
 use Lufox\HttpGuard\Transport\{RuntimeCapabilityProbe, RuntimeSupport, SingleUseCurlFactory, TransferDriver, TransferLease};
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 use ReflectionFunction;
 use RuntimeException;
 use WeakReference;
 
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class TransferLeaseLifecycleContractTest extends TestCase
 {
     private array $proxies = [];

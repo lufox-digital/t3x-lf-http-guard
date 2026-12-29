@@ -21,13 +21,12 @@ use Lufox\HttpGuard\Client\GuardedClientFactory;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\{LifecyclePolicy, OfflineCurlMultiHandler};
 use Lufox\HttpGuard\Transport\{TransferDriver, TransferLease};
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 use WeakReference;
 
 /** Which transfers a driver moves, in which order and when: several requests, clients and delays at a time. */
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class TransferDriverContractTest extends TestCase
 {
     private array $proxies = [];

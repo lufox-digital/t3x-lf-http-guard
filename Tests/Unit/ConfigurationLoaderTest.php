@@ -14,7 +14,6 @@ use Lufox\HttpGuard\GuardConfig;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\LfHttpGuard\Configuration\ConfigurationLoader;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -261,7 +260,6 @@ final class ConfigurationLoaderTest extends TestCase
 
     /** The rules for addresses come with HTTP Guard: if they are damaged, the text must not send anybody to the policy. */
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAnErrorOutsideOfThePolicyKeepsItsOwnExplanation(): void
     {
         self::assertFalse(class_exists(GuardConfig::class, false));

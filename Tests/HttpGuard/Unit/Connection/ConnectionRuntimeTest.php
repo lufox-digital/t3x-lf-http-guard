@@ -15,7 +15,6 @@ use Lufox\HttpGuard\Transport\ConnectionRuntime;
 use Lufox\HttpGuard\Transport\NativeProbe;
 use Lufox\HttpGuard\Transport\RuntimeCapabilityProbe;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -27,7 +26,6 @@ final class ConnectionRuntimeTest extends TestCase
     /** @param array<string,mixed> $overrides */
     #[DataProvider('fileTransferCapabilities')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAFileTransferNeedsEveryCapabilityItsProtectionsAreWrittenIn(array $overrides, string $scheme, bool $supported): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';
@@ -44,7 +42,6 @@ final class ConnectionRuntimeTest extends TestCase
     /** @param array<string,mixed> $overrides */
     #[DataProvider('certificateChecks')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testATlsTransferToAnAddressNeedsABackendThatChecksItsCertificate(array $overrides, string $scheme, bool $literalTarget, bool $supported): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';
@@ -64,7 +61,6 @@ final class ConnectionRuntimeTest extends TestCase
      */
     #[DataProvider('operationsWithoutTls13')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAnOperationAvoidsTls13WhereItWouldFailWithThisLibcurl(array $overrides, array $avoiding): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';
@@ -199,7 +195,6 @@ final class ConnectionRuntimeTest extends TestCase
     /** @param array<string,mixed> $overrides */
     #[DataProvider('socketCapabilities')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testASocketNeedsTheStreamFunctionsAndTlsNeedsOpenSsl(array $overrides, bool $tls, bool $supported): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';
@@ -226,7 +221,6 @@ final class ConnectionRuntimeTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testEveryProxyVariableOfTheProcessIsNamedAndNoValueIsReturned(): void
     {
         foreach (getenv(null, true) as $name => $value) {
@@ -251,7 +245,6 @@ final class ConnectionRuntimeTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAVariableOfTheRequestIsNotAProxyVariableOfTheProcess(): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';
@@ -278,7 +271,6 @@ final class ConnectionRuntimeTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testTheRequestListAnswersLikePhpForEveryPrefixOfHttpProxy(): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';
@@ -321,7 +313,6 @@ final class ConnectionRuntimeTest extends TestCase
      */
     #[DataProvider('pins')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAnIpv6PinNeedsALibcurlThatCanUseIt(array $addresses, array $overrides, bool $supported): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';

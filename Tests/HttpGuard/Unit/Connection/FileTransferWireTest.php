@@ -21,7 +21,6 @@ use Lufox\HttpGuard\Tests\Unit\Connection\Fixtures\HostKeys;
 use Lufox\HttpGuard\Tests\Unit\Connection\Fixtures\TraceProbe;
 use Lufox\HttpGuard\TransferCredentials;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -1392,7 +1391,6 @@ final class FileTransferWireTest extends TestCase
 
     /** An exception that is no failure of the client, such as one of a signal handler, passes through it. */
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAnExceptionInsideACallbackCarriesNoReceivedData(): void
     {
         require_once __DIR__ . '/Fixtures/InterruptedCallback.php';

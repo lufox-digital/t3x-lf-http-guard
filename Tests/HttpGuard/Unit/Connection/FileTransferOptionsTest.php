@@ -17,7 +17,6 @@ use Lufox\HttpGuard\Transport\ConnectionRuntime;
 use Lufox\HttpGuard\Transport\FileTransferOptions;
 use Lufox\HttpGuard\Transport\RuntimeCapabilityProbe;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -106,7 +105,6 @@ final class FileTransferOptionsTest extends TestCase
      */
     #[DataProvider('limitedTlsVersions')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testOnlyAnOperationThatWouldFailOverTls13IsLimitedToTls12(string $scheme, int $libcurl, array $limited): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';

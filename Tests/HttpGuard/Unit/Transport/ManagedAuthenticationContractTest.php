@@ -14,7 +14,6 @@ use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Transport\OptionSanitizer;
 use Lufox\HttpGuard\Transport\RuntimeSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -28,7 +27,6 @@ final class ManagedAuthenticationContractTest extends TestCase
 {
     #[DataProvider('validNativeAuthentication')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testSdkSevenManagedAuthenticationPreservesOnlyExactNativeCredentials(
         array $auth,
         array $raw,
@@ -61,7 +59,6 @@ final class ManagedAuthenticationContractTest extends TestCase
 
     #[DataProvider('invalidNativeAuthentication')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testCallerCurlOptionsCannotPretendToBeSdkManagedAuthentication(array $options): void
     {
         $this->installUnitVersionDiscriminator();
