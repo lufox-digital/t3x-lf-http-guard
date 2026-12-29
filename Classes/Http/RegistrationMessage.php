@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Lufox\LfHttpGuard\Http;
 
+use GuzzleHttp\Client;
 use Lufox\HttpGuard\Transport\BoundaryMiddleware;
 use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -124,7 +125,7 @@ final class RegistrationMessage
     public static function client(object $client): string
     {
         return 'The client factory of the TYPO3 Core returned an object of the type ' . get_debug_type($client)
-            . '. It has to be a GuzzleHttp\Client with a handler stack: another extension replaces the factory.';
+            . '. It has to be a ' . Client::class . ' with a handler stack: another extension replaces the factory.';
     }
 
     /**
