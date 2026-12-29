@@ -100,6 +100,7 @@ the attestation of such a version and the ID of the organization instead:
     gh attestation verify "$file" \
         --bundle "sha256:$digest.jsonl" \
         --owner netresearch \
+        --signer-workflow netresearch/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml \
         --format json \
         --jq '.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier'
 
