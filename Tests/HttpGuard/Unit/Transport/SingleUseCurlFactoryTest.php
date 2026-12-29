@@ -24,7 +24,6 @@ use Lufox\HttpGuard\Transport\CurlOptionProbe;
 use Lufox\HttpGuard\Transport\LimitedBody;
 use Lufox\HttpGuard\Transport\SingleUseCurlFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
@@ -69,7 +68,6 @@ final class SingleUseCurlFactoryTest extends TestCase
      * the cache off on the handle that Guzzle has configured, before Guzzle adds it to its multi handle.
      */
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testEveryNativeHandleLeavesTheProcessWideDnsCacheOfLibcurl(): void
     {
         require_once __DIR__ . '/Fixtures/CurlOptionProbe.php';
@@ -82,7 +80,6 @@ final class SingleUseCurlFactoryTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAHandleThatKeepsTheProcessWideDnsCacheIsReleasedAndRefused(): void
     {
         require_once __DIR__ . '/Fixtures/CurlOptionProbe.php';

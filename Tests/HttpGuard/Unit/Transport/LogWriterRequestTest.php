@@ -31,13 +31,11 @@ use Lufox\HttpGuard\Transport\InvocationRegistry;
 use Lufox\HttpGuard\Transport\RuntimeSupport;
 use Lufox\HttpGuard\Transport\TransferDriver;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
 /** A log writer may send each entry to a log server without waiting for the answer. */
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class LogWriterRequestTest extends TestCase
 {
     /** @var list<array<string,mixed>> */

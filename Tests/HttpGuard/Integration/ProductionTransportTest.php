@@ -27,7 +27,7 @@ use LogicException;
 use Lufox\HttpGuard\{AddressClassifier, ClockInterface, DecisionEvent, DecisionReporterInterface, GuardConfig, NullDecisionReporter, OutboundPolicyExceptionInterface, PolicyEngine, PolicyException, PolicyRegistry, PublicFetchLimitException, PublicFetchLimits, Resolution, ResolverInterface, TargetNormalizer};
 use Lufox\HttpGuard\Client\{ClientStackConfiguration, ClientStackProviderInterface, GuardedClientFactory, Psr18Client};
 use Lufox\HttpGuard\Transport\{BoundaryMiddleware, TerminalGuardMiddleware};
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunInSeparateProcess};
+use PHPUnit\Framework\Attributes\{DataProvider, RunInSeparateProcess};
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Message\{RequestInterface, ResponseInterface, StreamInterface};
@@ -927,7 +927,6 @@ final class ProductionTransportTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAwaitFromAnOwnNativeCallbackFailsAndStopsTheTransfer(): void
     {
         // A regression would spin. The CPU limit then fails this test alone, in a process of its own.

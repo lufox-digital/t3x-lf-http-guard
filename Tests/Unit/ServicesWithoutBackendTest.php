@@ -15,7 +15,6 @@ use Lufox\LfHttpGuard\Backend\View\LabelsInterface;
 use Lufox\LfHttpGuard\Statistics\DecisionRecorder;
 use Lufox\LfHttpGuard\Statistics\RecordingDecisionReporter;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -38,7 +37,6 @@ final class ServicesWithoutBackendTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testWithoutTheBackendPackageOnlyTheModuleIsMissing(): void
     {
         foreach (spl_autoload_functions() as $loader) {

@@ -13,7 +13,6 @@ use Lufox\LfHttpGuard\Tests\Fixtures\AbiDoctorUnknownSdkInterface;
 use Lufox\LfHttpGuard\Tests\Fixtures\AbiShapeVersion;
 use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -24,7 +23,6 @@ use TYPO3\CMS\Core\Information\Typo3Version;
 final class DoctorVersionContractTest extends TestCase
 {
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     #[DataProvider('versionDrifts')]
     public function testDoctorDetectsUnsupportedVersionAfterSuccessfulRegistration(bool $nextMajor): void
     {
@@ -55,7 +53,6 @@ final class DoctorVersionContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testDoctorReportsUnsupportedSdkAfterValidCoreRegistration(): void
     {
         self::assertFalse(interface_exists(\GuzzleHttp\ClientInterface::class, false));

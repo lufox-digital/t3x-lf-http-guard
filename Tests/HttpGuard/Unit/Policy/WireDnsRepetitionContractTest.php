@@ -11,7 +11,7 @@ namespace Lufox\HttpGuard\Tests\Unit\Policy;
 
 use Lufox\HttpGuard\{PolicyException, WireDnsQuery};
 use Lufox\HttpGuard\Tests\Unit\Policy\Fixtures\WireIoBoundaryState as State;
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,7 +19,6 @@ use PHPUnit\Framework\TestCase;
  * them the waits that a signal interrupts.
  */
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class WireDnsRepetitionContractTest extends TestCase
 {
     protected function setUp(): void

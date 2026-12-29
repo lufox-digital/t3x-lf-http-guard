@@ -37,7 +37,6 @@ use Lufox\HttpGuard\Transport\BoundaryMiddleware;
 use Lufox\HttpGuard\Transport\LimitedBody;
 use Lufox\HttpGuard\Transport\TerminalGuardMiddleware;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -607,7 +606,6 @@ final class PublicFetchLimitsTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testEnforceModeAppliesTheLimitsToTheNativeTransfer(): void
     {
         self::assertTrue(class_alias(OfflineCurlMultiHandler::class, CurlMultiHandler::class));
@@ -642,7 +640,6 @@ final class PublicFetchLimitsTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testEnforceModeCountsLookupsAndWaits(): void
     {
         self::assertTrue(class_alias(OfflineCurlMultiHandler::class, CurlMultiHandler::class));

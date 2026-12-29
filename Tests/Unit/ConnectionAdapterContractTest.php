@@ -26,7 +26,6 @@ use Lufox\LfHttpGuard\Command\ConnectionCheckCommand;
 use Lufox\LfHttpGuard\EventListener\RegisterGuardListener;
 use Lufox\LfHttpGuard\Tests\Fixtures\AdapterRuntimeFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -135,7 +134,6 @@ final class ConnectionAdapterContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testTheAdapterFactoryIsBoundToTheSharedPolicyAndToConnectionProfilesOnly(): void
     {
         // From here on curl_exec() and stream_socket_client() of the transport raise an error.
@@ -322,7 +320,6 @@ final class ConnectionAdapterContractTest extends TestCase
     /** @param array<string,mixed> $overrides */
     #[DataProvider('missingCapabilities')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAnAllowedDestinationIsUnverifiableOnARuntimeThatCannotEnforceIt(string $identifier, array $overrides, int $exit, string $decision, ?string $reason): void
     {
         require_once dirname(__DIR__) . '/HttpGuard/Unit/Transport/Fixtures/RuntimeCapabilities.php';

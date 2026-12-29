@@ -15,7 +15,6 @@ use Lufox\LfHttpGuard\Http\GuardedRequestFactory14;
 use Lufox\LfHttpGuard\Http\RequestFactoryCompatibility;
 use Lufox\LfHttpGuard\Tests\Fixtures\AbiShapeVersion;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Http\RequestFactory;
@@ -25,7 +24,6 @@ use TYPO3\CMS\Core\Information\Typo3Version;
 final class RequestFactoryAbiContractTest extends TestCase
 {
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     #[DataProvider('shapes')]
     public function testStructuralAbiBeforeReplacementAutoload(
         string $shape,

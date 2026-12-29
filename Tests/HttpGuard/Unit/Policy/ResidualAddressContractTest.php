@@ -14,7 +14,6 @@ use Lufox\HttpGuard\Cidr;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Tests\Unit\Policy\Fixtures\AddressRulesBoundaryState as State;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +43,6 @@ final class ResidualAddressContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testMostSpecificTrustedIpv4RuleWinsRegardlessOfInputOrder(): void
     {
         $data = json_decode(

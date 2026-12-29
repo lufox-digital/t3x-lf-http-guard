@@ -13,12 +13,11 @@ use Composer\Autoload\ClassLoader;
 use Composer\InstalledVersions;
 use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Transport\RuntimeSupport;
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class RuntimeMutationBoundaryTest extends TestCase
 {
     #[DataProvider('spellings')]

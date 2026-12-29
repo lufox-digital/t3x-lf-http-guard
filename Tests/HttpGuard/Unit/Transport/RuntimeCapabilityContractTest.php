@@ -15,7 +15,6 @@ use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\MultiContractDestructorOnly;
 use Lufox\HttpGuard\Transport\RuntimeCapabilityProbe;
 use Lufox\HttpGuard\Transport\RuntimeSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -25,7 +24,6 @@ final class RuntimeCapabilityContractTest extends TestCase
     /** Unit-level missing-capability boundaries; no real SDK tuple or wire claim. */
     #[DataProvider('capabilityResults')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testMissingOrUnsupportedCapabilitiesDenyBeforeNativeConstruction(
         array $overrides,
         bool $supported,
@@ -62,7 +60,6 @@ final class RuntimeCapabilityContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testSevenFloorDiscriminatorUsesItsOwnCompatibleMetadataAndCleanupContract(): void
     {
         require_once __DIR__ . '/Fixtures/RuntimeCapabilities.php';

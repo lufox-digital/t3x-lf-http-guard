@@ -17,12 +17,11 @@ use Lufox\HttpGuard\PolicyException;
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures as Shapes;
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\LifecyclePolicy;
 use Lufox\HttpGuard\Transport\{TransferDriver, TransferLease};
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunTestsInSeparateProcesses};
+use PHPUnit\Framework\Attributes\{DataProvider, RunTestsInSeparateProcesses};
 use PHPUnit\Framework\TestCase;
 
 /** Deliberately invalid leaf ABIs test the public lease preflight; installed SDK metadata stays real. */
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class TransferLeaseRuntimeBoundaryContractTest extends TestCase
 {
     #[DataProvider('unsupportedNativeShapes')]

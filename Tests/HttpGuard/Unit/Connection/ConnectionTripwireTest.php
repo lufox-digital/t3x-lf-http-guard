@@ -19,7 +19,6 @@ use Lufox\HttpGuard\TransferCredentials;
 use Lufox\HttpGuard\Transport\NativeProbe;
 use Lufox\HttpGuard\Transport\RuntimeCapabilityProbe;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -85,7 +84,6 @@ final class ConnectionTripwireTest extends TestCase
 
     #[DataProvider('foreignTransferPeers')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testATransferWhosePeerIsNotAnApprovedAddressIsRefusedAfterwards(string $reported, bool $refused): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';
@@ -111,7 +109,6 @@ final class ConnectionTripwireTest extends TestCase
 
     /** A deletion opens no data connection, so only the check after the operation needs the peer. */
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testADeletionWithoutAKnownPeerIsRefusedAfterwards(): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';
@@ -135,7 +132,6 @@ final class ConnectionTripwireTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAFailedTransferWithoutAPeerStaysAConnectionFailure(): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';
@@ -150,7 +146,6 @@ final class ConnectionTripwireTest extends TestCase
 
     #[DataProvider('foreignSocketPeers')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testASocketWhosePeerIsNotTheDialledAddressIsClosedAndRefused(string $reported, bool $refused): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';
@@ -176,7 +171,6 @@ final class ConnectionTripwireTest extends TestCase
 
     #[DataProvider('foreignSocketPeers')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testTheKeyExchangeOfAnSshProfileRunsOnlyOnTheDialledAddress(string $reported, bool $refused): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';
@@ -212,7 +206,6 @@ final class ConnectionTripwireTest extends TestCase
     /** @param array<string,mixed> $overrides */
     #[DataProvider('missingCapabilities')]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAMissingCapabilityRefusesTheClientInEveryMode(string $mode, string $client, array $overrides, ?string $scheme = null): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';
@@ -266,7 +259,6 @@ final class ConnectionTripwireTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testAnIpv6PinIsRefusedOnALibcurlWithoutIpv6(): void
     {
         require_once dirname(__DIR__) . '/Transport/Fixtures/RuntimeCapabilities.php';
@@ -289,7 +281,6 @@ final class ConnectionTripwireTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testATlsSocketOffersTlsOnePointTwoAndOnePointThreeOnly(): void
     {
         require_once __DIR__ . '/Fixtures/NativeProbe.php';

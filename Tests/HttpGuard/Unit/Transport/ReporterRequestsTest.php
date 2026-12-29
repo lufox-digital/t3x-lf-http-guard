@@ -29,7 +29,6 @@ use Lufox\HttpGuard\GuardConfig;
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\LifecyclePolicy;
 use Lufox\HttpGuard\Tests\Unit\Transport\Fixtures\OfflineCurlMultiHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
@@ -37,7 +36,6 @@ use Psr\Http\Message\ResponseInterface;
 
 /** A log writer can send its records over HTTP, for example to a central log system, with the client of the application. */
 #[RunTestsInSeparateProcesses]
-#[PreserveGlobalState(false)]
 final class ReporterRequestsTest extends TestCase
 {
     private const LOG_SYSTEM = 'https://logs.example/collect';

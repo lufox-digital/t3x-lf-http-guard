@@ -16,7 +16,6 @@ use Lufox\HttpGuard\DecisionReporter;
 use Lufox\HttpGuard\GuardConfig;
 use Lufox\HttpGuard\Tests\Unit\Policy\Fixtures\ReporterFunctionProbe;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +38,6 @@ final class ReporterContractClock implements ClockInterface
 final class DecisionReporterContractTest extends TestCase
 {
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     #[DataProvider('samplingCases')]
     public function testAllowedSamplingKeepsBoundaryAndCountsEveryDecision(
         float $rate,
@@ -213,7 +211,6 @@ final class DecisionReporterContractTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function testOptionalNativeWipeIsInvokedOnceAndOnlyReporterOwnedRetentionEnds(): void
     {
         if (!function_exists('sodium_memzero')) {

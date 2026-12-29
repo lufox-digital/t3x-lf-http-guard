@@ -13,7 +13,7 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\{Request, Response};
 use Lufox\HttpGuard\{AddressClassifier, GuardConfig, NativeOperation, NullDecisionReporter, PolicyEngine, PolicyException, PolicyRegistry, ResolverInterface, SystemClock, TargetNormalizer};
 use Lufox\HttpGuard\Transport\{BoundaryMiddleware, InvocationRegistry, OptionSanitizer, RequestEnvelope, RuntimeSupport};
-use PHPUnit\Framework\Attributes\{DataProvider, PreserveGlobalState, RunInSeparateProcess, WithoutErrorHandler};
+use PHPUnit\Framework\Attributes\{DataProvider, RunInSeparateProcess, WithoutErrorHandler};
 use PHPUnit\Framework\TestCase;
 
 final class OwnershipMutationBoundaryTest extends TestCase
@@ -88,7 +88,6 @@ final class OwnershipMutationBoundaryTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     #[WithoutErrorHandler]
     public function testNativeOperationFallsThroughWhenThereIsNoPreviousErrorHandler(): void
     {
