@@ -6,7 +6,7 @@
  */
 
 declare(strict_types=1);
-defined('TYPO3') or exit;
+defined('TYPO3') or exit();
 
 use Lufox\LfHttpGuard\Http\RequestFactoryCompatibility;
 use TYPO3\CMS\Core\Http\RequestFactory;

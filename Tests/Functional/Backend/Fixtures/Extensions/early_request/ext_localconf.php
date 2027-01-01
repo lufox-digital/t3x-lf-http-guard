@@ -11,7 +11,7 @@ use Lufox\HttpGuard\OutboundPolicyExceptionInterface;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
-defined('TYPO3') or exit;
+defined('TYPO3') or exit();
 
 // Extensions build API clients here. TYPO3 has no database connection at this point.
 $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['early_request']['factory'] = GeneralUtility::makeInstance(RequestFactory::class)::class;
