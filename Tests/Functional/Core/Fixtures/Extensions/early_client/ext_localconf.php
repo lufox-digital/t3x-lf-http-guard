@@ -13,7 +13,7 @@ use Psr\Http\Client\ClientInterface;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
-defined('TYPO3') or exit;
+defined('TYPO3') or exit();
 
 // Extensions build API clients here. HTTP Guard registers its handlers later, when TYPO3 has started.
 (static function (): void {
